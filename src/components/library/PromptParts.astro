@@ -1,0 +1,209 @@
+---
+import { getDictionary, getLocale } from '../../i18n';
+import type { PromptEntry } from '../../lib/prompts';
+import InlineTemplate from './InlineTemplate.astro';
+
+interface Props {
+  entry: PromptEntry;
+}
+
+const t = getDictionary(getLocale(Astro));
+const a = t.library.detail.anatomy;
+const { entry } = Astro.props;
+const data = entry.data;
+---
+
+<dl class="parts">
+  <div class="parts__row">
+    <dt class="parts__term">{a.parts.purpose.label}</dt>
+    <dd class="parts__detail">
+      <p class="parts__help">{a.parts.purpose.help}</p>
+      <p class="parts__value">{data.purpose}</p>
+    </dd>
+  </div>
+
+  <div class="parts__row">
+    <dt class="parts__term">{a.parts.role.label}</dt>
+    <dd class="parts__detail">
+      <p class="parts__help">{a.parts.role.help}</p>
+      <p class="parts__value"><InlineTemplate text={data.role} /></p>
+    </dd>
+  </div>
+
+  <div class="parts__row">
+    <dt class="parts__term">{a.parts.context.label}</dt>
+    <dd class="parts__detail">
+      <p class="parts__help">{a.parts.context.help}</p>
+      <p class="parts__value"><InlineTemplate text={data.context} /></p>
+    </dd>
+  </div>
+
+  <div class="parts__row">
+    <dt class="parts__term">{a.parts.instructions.label}</dt>
+    <dd class="parts__detail">
+      <p class="parts__help">{a.parts.instructions.help}</p>
+      <ol class="parts__list">
+        {
+          data.instructions.map((step) => (
+            <li>
+              <InlineTemplate text={step} />
+            </li>
+          ))
+        }
+      </ol>
+    </dd>
+  </div>
+
+  {
+    data.examples.length > 0 && (
+      <div class="parts__row">
+        <dt class="parts__term">{a.parts.examples.label}</dt>
+        <dd class="parts__detail">
+          <p class="parts__help">{a.parts.examples.help}</p>
+          <ul class="parts__examples">
+            {data.examples.map((example) => (
+              <li class="parts__example">
+                <p>
+                  <span class="parts__example-label">{a.exampleInput}:</span> <InlineTemplate text={example.input} />
+                </p>
+                <p>
+                  <span class="parts__example-label">{a.exampleOutput}:</span> <InlineTemplate text={example.output} />
+                </p>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+
+  {
+    data.constraints.length > 0 && (
+      <div class="parts__row">
+        <dt class="parts__term">{a.parts.constraints.label}</dt>
+        <dd class="parts__detail">
+          <p class="parts__help">{a.parts.constraints.help}</p>
+          <ul class="parts__list">
+            {data.constraints.map((item) => (
+              <li>
+                <InlineTemplate text={item} />
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+
+  <div class="parts__row">
+    <dt class="parts__term">{a.parts.outputFormat.label}</dt>
+    <dd class="parts__detail">
+      <p class="parts__help">{a.parts.outputFormat.help}</p>
+      <p class="parts__value parts__value--pre"><InlineTemplate text={data.outputFormat} /></p>
+    </dd>
+  </div>
+
+  {
+    data.exitPath && (
+      <div class="parts__row">
+        <dt class="parts__term">{a.parts.exitPath.label}</dt>
+        <dd class="parts__detail">
+          <p class="parts__help">{a.parts.exitPath.help}</p>
+          <p class="parts__value"><InlineTemplate text={data.exitPath} /></p>
+        </dd>
+      </div>
+    )
+  }
+
+  {
+    data.input && (
+      <div class="parts__row">
+        <dt class="parts__term">{a.parts.input.label}</dt>
+        <dd class="parts__detail">
+          <p class="parts__help">{a.parts.input.help}</p>
+          <p class="parts__value parts__value--pre parts__value--code"><InlineTemplate text={data.input} /></p>
+        </dd>
+      </div>
+    )
+  }
+</dl>
+
+<style>
+  .parts {
+    display: grid;
+    gap: 0;
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .parts__row {
+    display: grid;
+    gap: var(--space-2xs) var(--space-l);
+    padding-block: var(--space-m);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  @media (min-width: 48rem) {
+    .parts__row {
+      grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+    }
+  }
+
+  .parts__term {
+    font-weight: 750;
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+
+  .parts__detail {
+    min-width: 0;
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  .parts__detail > * + * {
+    margin-block-start: var(--space-2xs);
+  }
+
+  .parts__help {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .parts__value--pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .parts__value--code {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .parts__list {
+    padding-inline-start: 1.4em;
+  }
+
+  .parts__list li + li {
+    margin-block-start: var(--space-3xs);
+  }
+
+  .parts__examples {
+    display: grid;
+    gap: var(--space-xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .parts__example {
+    padding: var(--space-xs) var(--space-s);
+    border-inline-start: 3px solid var(--color-rule);
+    background-color: var(--color-page);
+    overflow-wrap: anywhere;
+  }
+
+  .parts__example-label {
+    font-weight: 700;
+  }
+</style>

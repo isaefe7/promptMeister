@@ -1,0 +1,102 @@
+---
+title: Gizlilik Politikası
+description: Bu sitede hangi kişisel verilerin işlendiği, neden işlendiği ve KVKK kapsamındaki haklarınız.
+updated: 2026-11-30
+---
+
+## Bu metnin kapsamı
+
+Bu metin, bu siteyi ziyaret ettiğinizde ve bize e-postayla yazdığınızda kişisel verilerinize ne olduğunu açıklar. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca veri sorumlusunun aydınlatma yükümlülüğü kapsamında hazırlanmıştır.
+
+Site şu anda tanıtım sayfalarından ve Prompt Kütüphanesi önizlemesinden oluşur. Prompt, yapay zekâ (YZ) araçlarına ne istediğinizi anlatan yazılı talimattır; kütüphane bu talimatlardan örnekler sunar. Sitede üyelik, hesap ya da oturum açma yoktur ve site sizden form verisi toplamaz.
+
+## Veri sorumlusu
+
+- Veri sorumlusu: Prompt Meister
+- E-posta: [admin@prompt-meister.com](mailto:admin@prompt-meister.com)
+
+Prompt Meister, erken aşamadaki bir girişim projesidir. Veri sorumlusunun unvan, adres ve kayıt bilgileri kesinleştiğinde bu bölüme eklenecektir. O zamana kadar bu metinle ilgili tüm soru ve başvurularınız için yukarıdaki e-posta adresini kullanabilirsiniz.
+
+## Çerez, analitik ve tarayıcı depolama
+
+Bu site:
+
+- çerez (cookie) kullanmaz;
+- ziyaretçi sayan ya da davranış izleyen analitik araçlar, reklam araçları, izleme pikselleri veya sosyal medya eklentileri içermez;
+- tarayıcınızda bilgi saklamaz; yerel depolama (localStorage), oturum depolaması (sessionStorage) ya da benzeri bir yöntem kullanmaz;
+- yazı tiplerini kendi sunucusundan yükler; sayfalar açılırken üçüncü taraf hizmetlere istek gönderilmez.
+
+Bu nedenle sitede çerez izni istenmez.
+
+Prompt Kütüphanesi sayfasında yaptığınız arama ve filtre seçimleri sayfanın adresine (URL) eklenir. Böylece bağlantıyı kaydedebilir ya da paylaşabilirsiniz. Bu seçimler tarayıcınızda saklanmaz. Ancak sayfayı bu adresle yeniden açtığınızda adres, aşağıda anlatılan erişim kayıtlarında görünebilir.
+
+Sitedeki kopyalama düğmeleri metni yalnızca cihazınızın panosuna (kopyala-yapıştır belleği) yazar; bu sırada hiçbir yere veri gönderilmez.
+
+## Barındırma ve erişim kayıtları
+
+Site, sabit (statik) sayfalardan oluşur ve bir barındırma (hosting) sağlayıcısının sunucularından yayınlanır. Bir sayfayı açtığınızda tarayıcınız bu sunuculara istek gönderir. Barındırma sağlayıcıları hizmeti işletmek, güvenliği sağlamak, kötüye kullanımı ve teknik hataları tespit etmek için bu isteklere ilişkin teknik kayıtlar (erişim kayıtları) tutabilir. Bu kayıtlarda genellikle şunlar bulunur:
+
+- IP adresi,
+- isteğin tarihi ve saati,
+- istenen sayfanın adresi,
+- tarayıcı ve işletim sistemi bilgisi.
+
+Bu kayıtlar, sitenin güvenli ve çalışır durumda tutulması amacıyla KVKK m.5/2-(f) bendindeki meşru menfaate dayanılarak işlenir. Kayıtları ziyaretçi analizi, profil oluşturma ya da reklam için kullanmayız. Kayıtların ne kadar süre saklandığı sağlayıcının politikasına ve yasal yükümlülüklere bağlıdır. Sağlayıcının sunucuları yurt dışında bulunabilir; bu durumda aktarım, KVKK'nın 9. maddesindeki şartlara uygun olarak yapılır.
+
+Barındırma sağlayıcısı kesinleştiğinde sağlayıcının adı, sunucularının bulunduğu ülke ve kayıtların saklama süresi bu bölüme eklenecektir.
+
+## E-postayla iletişim
+
+Bize [admin@prompt-meister.com](mailto:admin@prompt-meister.com) adresine doğrudan ya da İletişim sayfasındaki form aracılığıyla yazabilirsiniz. Form hiçbir veriyi bir sunucuya göndermez ve hiçbir şey kaydetmez: yazdıklarınız yalnızca kendi e-posta programınızda açılan bir taslağa aktarılır. Taslağı göndermek ya da göndermekten vazgeçmek size kalmıştır. Kişisel verileriniz, bize gönderdiğiniz e-posta aracılığıyla elektronik ortamda toplanır.
+
+### Hangi veriler işlenir
+
+Yalnızca bize göndermeyi seçtiğiniz bilgiler işlenir: e-posta adresiniz, yazdıysanız adınız, mesajınızın konusu ve içeriği, e-postanın gönderilme zamanı gibi teknik bilgiler. Lütfen mesajınıza parola, API anahtarı (bir hizmete erişim için kullanılan gizli kod), sağlık bilgisi gibi özel nitelikli kişisel veriler ya da başkalarına ait kişisel veriler eklemeyin.
+
+### Amaç ve hukuki sebep
+
+Bu verileri mesajınızı okumak, yanıtlamak ve talebinizi sonuçlandırmak için işleriz. Hukuki sebep, KVKK m.5/2-(f) bendinde yer alan meşru menfaattir: temel hak ve özgürlüklerinize zarar vermemek kaydıyla, bize ilettiğiniz talebi yanıtlayabilmemiz için verilerin işlenmesi zorunludur.
+
+### Saklama süresi
+
+Yazışmaları talebiniz sonuçlanana kadar saklarız. Talep sonuçlandıktan sonra, saklamamızı gerektiren yasal bir yükümlülük yoksa yazışmayı sileriz.
+
+### Aktarım
+
+E-postalar bir e-posta hizmet sağlayıcısının sunucularında tutulur ve bu sağlayıcı verileri bizim adımıza işler. Sağlayıcının sunucuları yurt dışında bulunabilir; bu durumda verilerinizin yurt dışına aktarımı KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır. Verilerinizi bunun dışında kimseyle paylaşmayız ve satmayız. Yalnızca yasal bir zorunluluk olduğunda yetkili kamu kurumlarına aktarabiliriz.
+
+Bize yazdığınızda sizin kullandığınız e-posta hizmeti de mesajınızı işler. Bu işleme, o hizmetin kendi gizlilik koşullarına tabidir.
+
+## Gelecekteki özellikler
+
+Prompt Laboratuvarı (promptlarınızı tarayıcıda geliştirebileceğiniz alan), Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ve Topluluk (prompt paylaşımı ve katkı) henüz yayında değildir. Bu özellikler hesap bilgileri, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
+
+Bugünden taahhüt ettiğimiz ilke şudur: yazdığınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz.
+
+## KVKK kapsamındaki haklarınız
+
+KVKK'nın 11. maddesi uyarınca veri sorumlusuna başvurarak:
+
+- kişisel verilerinizin işlenip işlenmediğini öğrenebilir,
+- işlenmişse buna ilişkin bilgi isteyebilir,
+- verilerinizin hangi amaçla işlendiğini ve bu amaca uygun kullanılıp kullanılmadığını öğrenebilir,
+- verilerinizin yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilebilir,
+- eksik veya yanlış işlenmişse düzeltilmesini isteyebilir,
+- KVKK'nın 7. maddesindeki şartlar çerçevesinde silinmesini veya yok edilmesini isteyebilir,
+- düzeltme, silme ve yok etme işlemlerinin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteyebilir,
+- işlenen verilerin yalnızca otomatik sistemlerle analiz edilmesi sonucunda aleyhinize bir sonuç çıkmasına itiraz edebilir,
+- verilerinizin kanuna aykırı işlenmesi nedeniyle zarara uğradıysanız zararın giderilmesini talep edebilirsiniz.
+
+## Başvuru yolu
+
+Haklarınızı kullanmak için [admin@prompt-meister.com](mailto:admin@prompt-meister.com) adresine e-posta gönderebilirsiniz. Başvurunuzda adınızı ve soyadınızı, talebinizi ve size ulaşabileceğimiz iletişim bilgisini belirtin. Başvurunun size ait olduğunu doğrulamak için gerekirse ek bilgi isteyebiliriz; yalnızca doğrulama için gereken kadarını isteriz.
+
+Başvurunuzu niteliğine göre en kısa sürede ve en geç 30 gün içinde sonuçlandırırız. Başvurular kural olarak ücretsizdir; işlem ayrıca bir maliyet gerektirirse Kişisel Verileri Koruma Kurulunun belirlediği tarifeye göre ücret alınabilir. Başvurunuz reddedilirse, yanıtı yetersiz bulursanız ya da süresi içinde yanıt verilmezse Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.
+
+## Avrupa Birliğindeki ziyaretçiler için GDPR notu
+
+Avrupa Birliğinden ziyaret ediyorsanız, Genel Veri Koruma Tüzüğü (GDPR) uygulandığı ölçüde şu haklara da sahipsiniz: verilerinize erişme, düzeltilmesini ya da silinmesini isteme, işlenmesini kısıtlatma, işlenmesine itiraz etme ve verilerinizi taşıma. Bu metinde anlatılan e-posta yazışmaları ve erişim kayıtları için dayanak, GDPR madde 6/1-(f) kapsamındaki meşru menfaattir. Haklarınızı kullanmak için aynı e-posta adresine yazabilirsiniz. Yaşadığınız ülkedeki veri koruma denetim makamına şikâyette bulunma hakkınız da vardır.
+
+## Bu metindeki değişiklikler
+
+Siteye yeni bir özellik eklendiğinde ya da verileri işleme biçimimiz değiştiğinde bu metni güncelleriz. Yeni bir veri işleme faaliyeti, bu metin güncellenmeden başlamaz. Güncel metin her zaman bu sayfadadır; son değişikliğin tarihini sayfanın başındaki "Son güncelleme" satırında görebilirsiniz.

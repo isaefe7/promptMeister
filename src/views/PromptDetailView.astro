@@ -1,0 +1,245 @@
+---
+import PromptParts from '../components/library/PromptParts.astro';
+import PromptWorkbench from '../components/library/PromptWorkbench.astro';
+import TestRecords from '../components/library/TestRecords.astro';
+import PromptSummaryCard from '../components/prompt/PromptSummaryCard.astro';
+import PromptTags from '../components/prompt/PromptTags.astro';
+import TestStatus from '../components/prompt/TestStatus.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Button from '../components/ui/Button.astro';
+import Callout from '../components/ui/Callout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale, pathTo } from '../i18n';
+import { formatDate, isoDate } from '../lib/format';
+import { getPrompts, type PromptEntry } from '../lib/prompts';
+
+interface Props {
+  entry: PromptEntry;
+}
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const d = t.library.detail;
+const { entry } = Astro.props;
+const data = entry.data;
+const libraryPath = pathTo('library', locale);
+
+// Related prompts share at least one technique; more shared techniques rank higher,
+// then the same use case and level.
+const related = (await getPrompts(locale))
+  .filter((other) => other.id !== entry.id)
+  .filter((other) => other.data.techniques.some((id) => data.techniques.includes(id)))
+  .map((other) => ({
+    other,
+    score:
+      other.data.techniques.filter((id) => data.techniques.includes(id)).length * 3 +
+      (other.data.useCase === data.useCase ? 2 : 0) +
+      (other.data.level === data.level ? 1 : 0),
+  }))
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map(({ other }) => other);
+---
+
+<PageHeader title={data.title} lead={data.summary}>
+  <Breadcrumbs slot="before" items={[{ label: t.common.nav.library, href: libraryPath }, { label: data.title }]} />
+  <div class="detail-meta">
+    <PromptTags entry={entry} />
+    <div class="detail-meta__status">
+      <TestStatus entry={entry} />
+      <p class="muted">
+        {d.updated}: <time datetime={isoDate(data.updated)}>{formatDate(data.updated, locale)}</time>
+      </p>
+    </div>
+  </div>
+</PageHeader>
+
+<Section tone="surface" labelledBy="workbench-heading">
+  <div class="detail-block">
+    <h2 id="workbench-heading">{d.workbench.heading}</h2>
+    <p class="detail-intro js-only">{d.workbench.intro}</p>
+    <p class="detail-intro nojs-only">{d.workbench.introNoJs}</p>
+    <PromptWorkbench entry={entry} />
+  </div>
+</Section>
+
+<Section labelledBy="why-heading">
+  <div class="detail-columns">
+    <div class="detail-block">
+      <h2 id="why-heading">{d.why.heading}</h2>
+      <p class="lead">{data.whyItWorks.summary}</p>
+      <ul class="detail-points">
+        {data.whyItWorks.points.map((point) => <li>{point}</li>)}
+      </ul>
+    </div>
+    <div class="detail-block">
+      <h3>{d.why.techniquesHeading}</h3>
+      <dl class="technique-list">
+        {
+          data.techniques.map((id) => (
+            <div>
+              <dt>{t.common.taxonomy.techniques[id].label}</dt>
+              <dd>{t.common.taxonomy.techniques[id].description}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</Section>
+
+<Section tone="surface" labelledBy="anatomy-heading">
+  <div class="detail-block">
+    <h2 id="anatomy-heading">{d.anatomy.heading}</h2>
+    <p class="detail-intro">{d.anatomy.intro}</p>
+    <PromptParts entry={entry} />
+  </div>
+</Section>
+
+<Section labelledBy="tests-heading">
+  <div class="detail-columns">
+    <div class="detail-block">
+      <h2 id="tests-heading">{d.tests.heading}</h2>
+      <TestRecords entry={entry} />
+      {
+        data.modelNotes.length > 0 && (
+          <div class="detail-block model-notes">
+            <h3>{d.modelNotes.heading}</h3>
+            <p class="muted">{d.modelNotes.intro}</p>
+            <dl class="technique-list">
+              {data.modelNotes.map((note) => (
+                <div>
+                  <dt>{note.model}</dt>
+                  <dd>{note.note}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )
+      }
+    </div>
+    <div class="detail-block">
+      <Callout tone="warning" title={d.cautions.heading}>
+        <p>{d.cautions.general}</p>
+        {
+          data.cautions.length > 0 && (
+            <ul class="detail-points">
+              {data.cautions.map((caution) => (
+                <li>{caution}</li>
+              ))}
+            </ul>
+          )
+        }
+      </Callout>
+    </div>
+  </div>
+</Section>
+
+{
+  related.length > 0 && (
+    <Section tone="surface" labelledBy="related-heading">
+      <div class="detail-block">
+        <h2 id="related-heading">{d.related.heading}</h2>
+        <ul class="related-grid">
+          {related.map((other) => (
+            <li>
+              <PromptSummaryCard entry={other} headingLevel={3} />
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Button href={libraryPath} variant="secondary">
+            {d.backToLibrary}
+          </Button>
+        </p>
+      </div>
+    </Section>
+  )
+}
+
+<style>
+  .detail-meta {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  /* Must beat PageHeader's `* + *` spacing rule. */
+  :global(.page-header__inner) > .detail-meta {
+    margin-block-start: var(--space-m);
+  }
+
+  .detail-meta__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-m);
+  }
+
+  .detail-block {
+    min-width: 0;
+  }
+
+  /* :global so the spacing also reaches child components' root elements. */
+  .detail-block > :global(* + *) {
+    margin-block-start: var(--space-s);
+  }
+
+  .detail-intro {
+    max-width: var(--measure);
+    color: var(--color-ink-soft);
+  }
+
+  .detail-block > :global(.workbench),
+  .detail-block > :global(.parts) {
+    margin-block-start: var(--space-l);
+  }
+
+  .detail-columns {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 64rem) {
+    .detail-columns {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+    }
+  }
+
+  .detail-points {
+    padding-inline-start: 1.4em;
+    max-width: var(--measure);
+  }
+
+  .detail-points li + li {
+    margin-block-start: var(--space-2xs);
+  }
+
+  .technique-list {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .technique-list dt {
+    font-weight: 700;
+  }
+
+  .technique-list dd {
+    margin: 0;
+    color: var(--color-ink-soft);
+  }
+
+  .model-notes {
+    margin-block-start: var(--space-l);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+</style>

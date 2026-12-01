@@ -1,0 +1,20 @@
+---
+/** Inline text with {{variables}} marked up as code, for the prompt parts list. */
+import { splitTemplate } from '../../lib/prompt';
+
+interface Props {
+  text: string;
+}
+
+const segments = splitTemplate(Astro.props.text.trim());
+---
+
+{segments.map((segment) => segment.type === 'text' ? segment.value : <code class="inline-var">{`{{${segment.name}}}`}</code>)}
+
+<style>
+  .inline-var {
+    color: var(--color-ink);
+    background-color: var(--color-white);
+    border: var(--border-width) solid var(--color-rule);
+  }
+</style>

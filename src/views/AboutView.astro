@@ -1,0 +1,258 @@
+---
+import Button from '../components/ui/Button.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale, pathTo } from '../i18n';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const a = t.about;
+
+const featuresPath = pathTo('features', locale);
+const communityPath = `${featuresPath}#${t.features.sections.community.anchor}`;
+const privacyPath = pathTo('privacy', locale);
+const contactPath = pathTo('contact', locale);
+---
+
+<PageHeader title={a.title} lead={a.lead} />
+
+<Section labelledBy="about-mission-heading">
+  <div class="about-block">
+    <h2 id="about-mission-heading">{a.mission.heading}</h2>
+    {a.mission.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+</Section>
+
+<Section tone="surface" labelledBy="about-problems-heading">
+  <div class="about-block">
+    <h2 id="about-problems-heading">{a.problems.heading}</h2>
+    <p>{a.problems.intro}</p>
+    <div class="about-pairs">
+      <div class="about-pairs__column">
+        <h3>{a.problems.problemsHeading}</h3>
+        <dl class="term-list">
+          {
+            a.problems.problems.map((item) => (
+              <div>
+                <dt>{item.term}</dt>
+                <dd>{item.description}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="about-pairs__column">
+        <h3>{a.problems.solutionsHeading}</h3>
+        <dl class="term-list">
+          {
+            a.problems.solutions.map((item) => (
+              <div>
+                <dt>{item.term}</dt>
+                <dd>{item.description}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<Section labelledBy="about-community-heading">
+  <div class="about-block">
+    <h2 id="about-community-heading">{a.community.heading}</h2>
+    {a.community.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    <p>
+      {a.community.sloganIntro}{' '}
+      <strong class="about-slogan">{a.community.slogan}</strong>
+    </p>
+    <p>
+      <a class="about-link" href={communityPath}>{a.community.featuresLink}</a>
+    </p>
+  </div>
+</Section>
+
+<Section tone="surface" labelledBy="about-principles-heading">
+  <div class="about-block">
+    <h2 id="about-principles-heading">{a.principles.heading}</h2>
+    <dl class="term-list term-list--grid">
+      {
+        a.principles.items.map((item) => (
+          <div>
+            <dt>{item.term}</dt>
+            <dd>{item.description}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p>
+      <a class="about-link" href={privacyPath}>{a.principles.privacyLink}</a>
+    </p>
+  </div>
+</Section>
+
+<Section labelledBy="about-status-heading">
+  <div class="about-block">
+    <h2 id="about-status-heading">{a.status.heading}</h2>
+    {a.status.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    <p>
+      <a class="about-link" href={featuresPath}>{a.status.featuresLink}</a>
+    </p>
+    <h3>{a.status.goalsHeading}</h3>
+    <p>{a.status.goalsIntro}</p>
+    <dl class="term-list">
+      {
+        a.status.goals.map((item) => (
+          <div>
+            <dt>{item.term}</dt>
+            <dd>{item.description}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</Section>
+
+<Section tone="surface" labelledBy="about-team-heading">
+  <div class="about-block">
+    <h2 id="about-team-heading">{a.team.heading}</h2>
+    <p>{a.team.intro}</p>
+    <dl class="term-list term-list--grid">
+      {
+        a.team.roles.map((item) => (
+          <div>
+            <dt>{item.term}</dt>
+            <dd>{item.description}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</Section>
+
+<Section labelledBy="about-vision-heading">
+  <div class="about-block">
+    <h2 id="about-vision-heading">{a.vision.heading}</h2>
+    {a.vision.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+</Section>
+
+<Section tone="surface" labelledBy="about-difference-heading">
+  <div class="about-block">
+    <h2 id="about-difference-heading">{a.difference.heading}</h2>
+    <p>{a.difference.intro}</p>
+    <ul class="about-steps">
+      {a.difference.steps.map((step) => <li>{step}</li>)}
+    </ul>
+    <p>{a.difference.closing}</p>
+  </div>
+</Section>
+
+<Section labelledBy="about-cta-heading">
+  <div class="about-block">
+    <h2 id="about-cta-heading">{a.cta.heading}</h2>
+    <p>{a.cta.body}</p>
+    <p class="about-action">
+      <Button href={contactPath} icon="mail">{a.cta.button}</Button>
+    </p>
+  </div>
+</Section>
+
+<style>
+  .about-block {
+    min-width: 0;
+  }
+
+  .about-block > * + * {
+    margin-block-start: var(--space-s);
+  }
+
+  .about-block > h2 + * {
+    margin-block-start: var(--space-m);
+  }
+
+  .about-block > * + h3 {
+    margin-block-start: var(--space-xl);
+  }
+
+  /* Standalone links: keep the 44px touch target. */
+  .about-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+
+  .about-block p {
+    max-width: var(--measure);
+  }
+
+  .about-block > .about-pairs,
+  .about-block > .term-list,
+  .about-block > .about-action {
+    margin-block-start: var(--space-l);
+  }
+
+  .about-slogan {
+    font-weight: 750;
+  }
+
+  /* Problems and solutions side by side on wider screens. */
+  .about-pairs {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .about-pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .about-pairs__column {
+    min-width: 0;
+  }
+
+  .about-pairs__column > * + * {
+    margin-block-start: var(--space-s);
+  }
+
+  .about-pairs h3 {
+    font-size: var(--step-1);
+  }
+
+  .term-list {
+    display: grid;
+    max-width: var(--measure);
+  }
+
+  .term-list > div {
+    min-width: 0;
+    padding-block: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .term-list dt {
+    font-weight: 700;
+  }
+
+  .term-list dd {
+    margin: 0;
+    margin-block-start: var(--space-3xs);
+    color: var(--color-ink-soft);
+  }
+
+  .term-list--grid {
+    max-width: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    column-gap: var(--space-xl);
+  }
+
+  .about-steps {
+    max-width: var(--measure);
+    padding-inline-start: 1.25em;
+  }
+
+  .about-steps li + li {
+    margin-block-start: var(--space-2xs);
+  }
+</style>

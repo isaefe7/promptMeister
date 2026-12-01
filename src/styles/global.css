@@ -1,0 +1,415 @@
+@import './tokens.css';
+
+/* ---------- Sıfırlama ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background-color: var(--color-page);
+  scroll-padding-top: calc(var(--header-height) + var(--space-s));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+  background-color: var(--color-page);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+main:focus {
+  outline: none;
+}
+
+img,
+svg,
+picture,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Tipografi ---------- */
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: var(--color-ink);
+}
+
+h1 {
+  font-size: var(--step-5);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: var(--step-4);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+h3 {
+  font-size: var(--step-2);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: var(--leading-snug);
+}
+
+h4 {
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: var(--leading-snug);
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-tag);
+  background-color: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+::selection {
+  background-color: var(--color-code-accent);
+  color: var(--color-ink);
+}
+
+/* ---------- Odak ---------- */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------- Yardımcılar ---------- */
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container-max));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.stack > * + * {
+  margin-block-start: var(--stack-space, var(--space-s));
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-xs));
+}
+
+/* Content that only makes sense with or without JavaScript (BaseLayout sets html.js). */
+html:not(.js) .js-only,
+html.js .nojs-only {
+  display: none !important;
+}
+
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+  max-width: var(--measure);
+}
+
+.muted {
+  color: var(--color-ink-soft);
+}
+
+/* Uzun düz metin */
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-block-start: 1em;
+}
+
+.prose h2 {
+  font-size: var(--step-3);
+  margin-block-start: 2.2em;
+}
+
+.prose h3 {
+  font-size: var(--step-1);
+  margin-block-start: 1.8em;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-block-start: 0.6em;
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.4em;
+}
+
+.prose li + li {
+  margin-block-start: 0.4em;
+}
+
+/* ---------- Düğmeler (birden çok bileşen kullandığı için global) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: var(--touch-target);
+  padding: 0.625rem 1.125rem;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--step-0);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  background-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.btn svg {
+  flex: none;
+}
+
+.btn--primary {
+  background-color: var(--color-cta);
+  color: var(--color-on-cta);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-cta-hover);
+}
+
+.btn--secondary {
+  color: var(--color-ink);
+  border-color: var(--color-ink-soft);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-page);
+}
+
+.btn--ghost {
+  color: var(--color-link);
+  padding-inline: var(--space-2xs);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.btn--ghost:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Koyu prompt paneli içinde */
+.btn--on-dark {
+  color: var(--color-code-text);
+  border-color: var(--color-code-muted);
+}
+
+.btn--on-dark:hover {
+  background-color: var(--color-code-text);
+  border-color: var(--color-code-text);
+  color: var(--color-code-bg);
+}
+
+.btn--on-dark:focus-visible {
+  outline-color: var(--color-code-focus);
+}
+
+/* Smaller text and padding, but the touch target stays 44px. */
+.btn--sm {
+  min-height: var(--touch-target);
+  padding: 0.375rem 0.75rem;
+  font-size: var(--step--1);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Form alanları (ortak görünüm) ---------- */
+.field {
+  display: grid;
+  gap: var(--space-3xs);
+}
+
+.field__label {
+  font-weight: 650;
+}
+
+.field__hint {
+  font-size: var(--step--1);
+  color: var(--color-ink-soft);
+}
+
+.field__error {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--color-error);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0.5rem 0.75rem;
+  border: var(--border-width) solid var(--color-ink-soft);
+  border-radius: var(--radius-control);
+  background-color: var(--color-white);
+  color: var(--color-ink);
+  line-height: 1.4;
+}
+
+.input::placeholder {
+  color: var(--color-ink-soft);
+  opacity: 1;
+}
+
+textarea.input {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+select.input {
+  padding-inline-end: 2rem;
+}
+
+.input:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 1px;
+  border-color: var(--color-focus);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-error);
+  border-width: 2px;
+}
+
+/* İzometrik ızgara dokusu: logonun izometrik geometrisine gönderme (dekoratif). */
+.iso-grid {
+  background-image:
+    repeating-linear-gradient(30deg, transparent 0 31px, var(--color-rule) 31px 32px),
+    repeating-linear-gradient(150deg, transparent 0 31px, var(--color-rule) 31px 32px);
+}
+
+/* Logodaki yüzeyli geometriye gönderme: sağ üst köşesi 45° kesik panel. */
+.bevel {
+  clip-path: polygon(0 0, calc(100% - var(--bevel)) 0, 100% var(--bevel), 100% 100%, 0 100%);
+}
+
+/* ---------- Hareket tercihi ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

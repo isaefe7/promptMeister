@@ -1,0 +1,114 @@
+---
+import { getDictionary, getLocale, promptPath } from '../../i18n';
+import { promptSlug, type PromptEntry } from '../../lib/prompts';
+import { normalizeForSearch } from '../../lib/search';
+import PromptTags from './PromptTags.astro';
+import TestStatus from './TestStatus.astro';
+
+interface Props {
+  entry: PromptEntry;
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const { entry, headingLevel = 3, class: className } = Astro.props;
+const data = entry.data;
+const href = promptPath(locale, promptSlug(entry));
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+
+const taxonomy = t.common.taxonomy;
+// Pre-normalized text for the Prompt Kütüphanesi search (see src/lib/search.ts).
+const searchText = normalizeForSearch(
+  [
+    data.title,
+    data.summary,
+    data.purpose,
+    ...data.techniques.map((id) => taxonomy.techniques[id].label),
+    taxonomy.useCases[data.useCase].label,
+    taxonomy.levels[data.level].label,
+  ].join(' '),
+);
+---
+
+<article
+  class:list={['prompt-card', className]}
+  data-prompt-card
+  data-search={searchText}
+  data-techniques={data.techniques.join(' ')}
+  data-use-case={data.useCase}
+  data-level={data.level}
+  data-title={data.title}
+>
+  <Heading class="prompt-card__title">
+    <a class="prompt-card__link" href={href}>{data.title}</a>
+  </Heading>
+  <p class="prompt-card__summary">{data.summary}</p>
+  <PromptTags entry={entry} class="prompt-card__tags" />
+  <div class="prompt-card__status">
+    <TestStatus entry={entry} />
+  </div>
+</article>
+
+<style>
+  .prompt-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    height: 100%;
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-page);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .prompt-card:hover {
+    border-color: var(--color-ink-soft);
+  }
+
+  .prompt-card__title {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+
+  .prompt-card__link {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  /* The whole card is clickable; the link stays the only focus stop. */
+  .prompt-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .prompt-card__link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .prompt-card__summary {
+    color: var(--color-ink-soft);
+  }
+
+  .prompt-card__status {
+    margin-block-start: auto;
+    padding-block-start: var(--space-2xs);
+  }
+
+  @supports selector(:has(*)) {
+    .prompt-card__link:focus-visible {
+      outline: none;
+    }
+
+    .prompt-card:has(.prompt-card__link:focus-visible) {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+</style>

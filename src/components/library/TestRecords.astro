@@ -1,0 +1,127 @@
+---
+import { getDictionary, getLocale } from '../../i18n';
+import { formatDate, isoDate } from '../../lib/format';
+import { lastTestDate, type PromptEntry } from '../../lib/prompts';
+
+interface Props {
+  entry: PromptEntry;
+}
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const copy = t.library.detail.tests;
+const { entry } = Astro.props;
+const records = [...entry.data.tests].sort((a, b) => b.date.getTime() - a.date.getTime());
+const latest = lastTestDate(entry);
+---
+
+{
+  records.length === 0 ? (
+    <div class="tests">
+      <p class="tests__status">{copy.untested}</p>
+      <p>{copy.willRecord}</p>
+      <ul class="tests__list">
+        {copy.recordItems.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <p class="muted">{copy.reTest}</p>
+    </div>
+  ) : (
+    <div class="tests">
+      {latest && (
+        <p class="tests__status">
+          {copy.lastTested}: <time datetime={isoDate(latest)}>{formatDate(latest, locale)}</time>
+        </p>
+      )}
+      <div class="tests__scroll" role="region" aria-labelledby="tests-table-caption" tabindex="0">
+        <table class="tests__table">
+          <caption id="tests-table-caption">{copy.tableCaption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{copy.columns.model}</th>
+              <th scope="col">{copy.columns.version}</th>
+              <th scope="col">{copy.columns.date}</th>
+              <th scope="col">{copy.columns.parameters}</th>
+              <th scope="col">{copy.columns.runs}</th>
+              <th scope="col">{copy.columns.result}</th>
+              <th scope="col">{copy.columns.notes}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((record) => (
+              <tr>
+                <th scope="row">{record.model}</th>
+                <td>{record.version}</td>
+                <td>
+                  <time datetime={isoDate(record.date)}>{formatDate(record.date, locale)}</time>
+                </td>
+                <td>
+                  <ul class="tests__params">
+                    {Object.entries(record.parameters).map(([key, value]) => (
+                      <li>
+                        <code>{key}</code>: {String(value)}
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+                <td>{record.runs}</td>
+                <td>{copy.results[record.result]}</td>
+                <td>{record.notes ?? ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .tests > * + * {
+    margin-block-start: var(--space-xs);
+  }
+
+  .tests__status {
+    font-weight: 700;
+  }
+
+  .tests__list {
+    padding-inline-start: 1.4em;
+    max-width: var(--measure);
+  }
+
+  .tests__list li + li {
+    margin-block-start: var(--space-3xs);
+  }
+
+  .tests__scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .tests__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+
+  .tests__table caption {
+    text-align: start;
+    font-weight: 700;
+    padding-block-end: var(--space-2xs);
+  }
+
+  .tests__table th,
+  .tests__table td {
+    padding: var(--space-2xs) var(--space-xs);
+    border-block-end: var(--border-width) solid var(--color-rule);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .tests__params {
+    list-style: none;
+    padding: 0;
+  }
+</style>

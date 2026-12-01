@@ -1,0 +1,79 @@
+---
+import { TOPIC_QUERY_PARAM } from '../components/contact/topics';
+import Button from '../components/ui/Button.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale, pathTo } from '../i18n';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const n = t.notFound;
+
+const links = [
+  { href: pathTo('library', locale), label: t.common.nav.library, description: n.links.library.description },
+  {
+    // Opens the contact form with "Hata bildirimi" preselected.
+    href: `${pathTo('contact', locale)}?${TOPIC_QUERY_PARAM}=hata-bildirimi`,
+    label: t.common.nav.contact,
+    description: n.links.contact.description,
+  },
+];
+---
+
+<PageHeader title={n.title} lead={n.lead}>
+  <div class="notfound-actions">
+    <Button href={pathTo('home', locale)} variant="primary">{n.home}</Button>
+  </div>
+</PageHeader>
+
+<Section labelledBy="notfound-links-heading">
+  <h2 id="notfound-links-heading" class="notfound-heading">{n.linksHeading}</h2>
+  <ul class="notfound-links">
+    {
+      links.map((link) => (
+        <li class="notfound-link">
+          <a class="notfound-link__title" href={link.href}>
+            {link.label}
+          </a>
+          <p class="notfound-link__text">{link.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .notfound-actions {
+    margin-block-start: var(--space-l);
+  }
+
+  .notfound-heading {
+    font-size: var(--step-3);
+  }
+
+  .notfound-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-l) var(--space-xl);
+    margin-block-start: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .notfound-link {
+    min-width: 0;
+    max-width: var(--measure);
+  }
+
+  .notfound-link__title {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .notfound-link__text {
+    color: var(--color-ink-soft);
+  }
+</style>

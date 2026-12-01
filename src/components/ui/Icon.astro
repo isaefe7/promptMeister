@@ -1,0 +1,32 @@
+---
+import { ICON_PATHS, type IconName } from './icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  /** When set, the icon is announced with this text; otherwise it is decorative. */
+  title?: string;
+  class?: string;
+}
+
+const { name, size = 20, title, class: className } = Astro.props;
+const paths = ICON_PATHS[name];
+---
+
+<svg
+  class:list={['icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  focusable="false"
+  aria-hidden={title ? undefined : 'true'}
+  role={title ? 'img' : undefined}
+>
+  {title && <title>{title}</title>}
+  {paths.map((d) => <path d={d} />)}
+</svg>

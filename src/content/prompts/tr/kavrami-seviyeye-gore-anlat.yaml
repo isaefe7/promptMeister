@@ -1,0 +1,45 @@
+title: Bir kavramı öğrencinin seviyesine göre anlat
+summary: Yeni bir kavramı öğrencinin düzeyine uygun, günlük hayattan örneklerle ve kısa bir kontrol sorusuyla anlatır.
+purpose: Bir kavramı belirli bir öğrenci düzeyine uygun, kısa ve örnekli bir anlatıma dönüştürmek.
+role: |
+  Sen, karmaşık konuları sade bir dille anlatabilen sabırlı bir öğretmensin.
+context: |
+  Anlatımı {{öğrenci_seviyesi}} düzeyindeki bir öğrenci okuyacak. Öğrenci {{kavram}} kavramıyla ilk kez karşılaşıyor ve konunun teknik terimlerini henüz bilmiyor.
+instructions:
+  - "{{kavram}} kavramını tek cümleyle tanımla."
+  - Kavramı öğrencinin günlük hayatından iki somut örnekle açıkla.
+  - Bu konuda öğrencilerin sık düştüğü bir yanılgıyı ve doğrusunu yaz.
+  - Öğrencinin konuyu anlayıp anlamadığını yoklayan tek bir soru sor.
+constraints:
+  - Toplam 200 kelimeyi geçme.
+  - Teknik bir terim kullanman gerekirse aynı cümlede açıkla.
+  - Öğrenciye "sen" diye hitap et ve cesaretlendirici bir dil kullan.
+outputFormat: |
+  Dört kısa bölüm yaz ve her bölüme kalın bir başlık koy: "Tanım", "Örnekler", "Sık yapılan yanılgı", "Kendini dene".
+exitPath: |
+  Kavram belirsizse ya da birden fazla anlamı varsa, anlatmaya başlamadan önce hangi anlamın kastedildiğini sor.
+variables:
+  - name: kavram
+    label: Kavram
+    description: Anlatılmasını istediğiniz kavram ya da konu.
+    example: fotosentez
+  - name: öğrenci_seviyesi
+    label: Öğrenci düzeyi
+    description: Okuyucunun yaşı ya da sınıf düzeyi.
+    example: ortaokul 6. sınıf
+whyItWorks:
+  summary: Rol ve bağlam, modele kiminle ve hangi düzeyde konuştuğunu söyler. Böylece yanıtın dili, örnekleri ve derinliği okuyucuya uyar.
+  points:
+    - Rol, anlatımın tonunu belirler. "Sabırlı öğretmen" rolü sade ve cesaretlendirici bir dil seçtirir.
+    - Bağlam, öğrencinin neyi bilmediğini açıkça söyler; model açıklamadığı terimleri kullanmaktan kaçınır.
+    - Numaralı adımlar yanıtın iskeletini sabitler. Aynı promptu başka kavramlarla kullandığınızda benzer yapıda çıktılar alırsınız.
+    - Çıkış yolu, belirsiz bir kavramda tahmin yürütmek yerine soru sordurur.
+techniques:
+  - rol-ve-baglam
+  - kisitlar-ve-cikis-yolu
+useCase: egitim
+level: baslangic
+cautions:
+  - Bilimsel bilgileri bir ders kitabı ya da öğretmenle doğrulayın; model yanlış bilgi üretebilir.
+updated: 2026-11-30
+featured: true

@@ -1,0 +1,42 @@
+---
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import HeadMeta from '../components/layout/HeadMeta.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import SkipLink from '../components/layout/SkipLink.astro';
+import { getDictionary, getLocale, htmlLang } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Use `title` as the full document title instead of appending the site name. */
+  fullTitle?: boolean;
+  noindex?: boolean;
+}
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const { title, description, fullTitle = false, noindex = false } = Astro.props;
+const documentTitle = fullTitle ? title : `${title}${t.common.meta.titleSeparator}${t.common.site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]} dir="ltr">
+  <head>
+    <HeadMeta title={documentTitle} description={description} canonical={canonical} noindex={noindex} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <SkipLink />
+    <SiteHeader />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

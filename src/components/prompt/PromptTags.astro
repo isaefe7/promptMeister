@@ -1,0 +1,73 @@
+---
+import { getDictionary, getLocale } from '../../i18n';
+import type { PromptEntry } from '../../lib/prompts';
+
+interface Props {
+  entry: PromptEntry;
+  class?: string;
+}
+
+const t = getDictionary(getLocale(Astro));
+const { entry, class: className } = Astro.props;
+const { techniques, useCase, level } = entry.data;
+const taxonomy = t.common.taxonomy;
+---
+
+<ul class:list={['tags', className]} aria-label={t.common.prompt.tagsLabel}>
+  {
+    techniques.map((id) => (
+      <li class="tag tag--technique">
+        <span class="visually-hidden">{taxonomy.techniqueHeading}: </span>
+        {taxonomy.techniques[id].label}
+      </li>
+    ))
+  }
+  <li class="tag tag--use-case">
+    <span class="visually-hidden">{taxonomy.useCaseHeading}: </span>
+    {taxonomy.useCases[useCase].label}
+  </li>
+  <li class="tag tag--level">
+    <span class="visually-hidden">{taxonomy.levelHeading}: </span>
+    {taxonomy.levels[level].label}
+  </li>
+</ul>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .tag {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.125rem 0.5rem;
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-tag);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  /* Teknik: çerçeveli */
+  .tag--technique {
+    border-color: var(--color-ink-soft);
+    color: var(--color-ink);
+  }
+
+  /* Kullanım alanı: açık zemin, dekoratif çerçeve */
+  .tag--use-case {
+    background-color: var(--color-white);
+    border-color: var(--color-rule);
+    color: var(--color-ink);
+  }
+
+  /* Seviye: koyu zemin */
+  .tag--level {
+    background-color: var(--color-ink);
+    color: var(--color-page);
+  }
+</style>

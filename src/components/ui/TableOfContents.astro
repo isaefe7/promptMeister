@@ -1,0 +1,153 @@
+---
+interface Props {
+  /** Visible heading of the list; also names the <nav>. */
+  title: string;
+  items: { id: string; label: string }[];
+  /** Sticks below the header on wide screens. */
+  sticky?: boolean;
+  class?: string;
+}
+
+const { title, items, sticky = true, class: className } = Astro.props;
+const headingId = `toc-${Math.abs(hashCode(items.map((item) => item.id).join('|')))}`;
+
+function hashCode(value: string): number {
+  let hash = 0;
+  for (const char of value) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  return hash;
+}
+---
+
+<nav class:list={['toc', sticky && 'toc--sticky', className]} aria-labelledby={headingId} data-toc>
+  <p class="toc__title" id={headingId}>{title}</p>
+  <ol class="toc__list">
+    {
+      items.map((item) => (
+        <li>
+          <a class="toc__link" href={`#${item.id}`} data-toc-link={item.id}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .toc__title {
+    font-weight: 700;
+    margin-block-end: var(--space-2xs);
+  }
+
+  .toc__list {
+    list-style: none;
+    padding: 0;
+    border-inline-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .toc__link {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0.25rem 0 0.25rem var(--space-s);
+    margin-inline-start: -1px;
+    border-inline-start: 3px solid transparent;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+
+  /* Drawn inside the link: the sticky list scrolls and would clip an outer ring. */
+  .toc__link:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .toc__link:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
+
+  .toc__link[aria-current='true'] {
+    border-inline-start-color: var(--color-link);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  @media (min-width: 64rem) {
+    .toc--sticky {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-m));
+      max-height: calc(100vh - var(--header-height) - var(--space-xl));
+      overflow-y: auto;
+    }
+  }
+</style>
+
+<script>
+  function setupToc(nav: HTMLElement) {
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[data-toc-link]'));
+    const targets = links
+      .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+      .filter((target): target is HTMLElement => target !== null);
+    if (targets.length === 0) return;
+
+    let current: string | null = null;
+    let scheduled = false;
+    // Section chosen from the list. Near the page end it may never reach the reading line,
+    // so it stays active until the visitor scrolls by hand.
+    let chosen: string | null = null;
+
+    nav.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-toc-link]') : null;
+      if (link) chosen = link.dataset.tocLink ?? null;
+    });
+    const releaseChoice = () => {
+      chosen = null;
+    };
+    window.addEventListener('wheel', releaseChoice, { passive: true });
+    window.addEventListener('touchmove', releaseChoice, { passive: true });
+    window.addEventListener('keydown', (event) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) releaseChoice();
+    });
+
+    const setActive = (id: string | null) => {
+      if (id === current) return;
+      current = id;
+      for (const link of links) {
+        if (id !== null && link.dataset.tocLink === id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    // The active section is the last one whose top has passed the reading line
+    // (a third of the viewport). At the very bottom of the page the last section wins.
+    const update = () => {
+      scheduled = false;
+      const line = window.innerHeight / 3;
+      let active: HTMLElement | null = null;
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top <= line) active = target;
+        else break;
+      }
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+        const picked = chosen ? targets.find((target) => target.id === chosen) : undefined;
+        const pickedVisible = picked && picked.getBoundingClientRect().top < window.innerHeight;
+        active = pickedVisible ? picked : (targets[targets.length - 1] ?? active);
+      }
+      setActive(active?.id ?? null);
+    };
+
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-toc]').forEach(setupToc);
+</script>

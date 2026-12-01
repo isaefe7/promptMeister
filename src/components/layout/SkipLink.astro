@@ -1,0 +1,27 @@
+---
+import { getDictionary, getLocale } from '../../i18n';
+
+const t = getDictionary(getLocale(Astro));
+---
+
+<a class="skip-link" href="#main-content">{t.common.a11y.skipToContent}</a>
+
+<style>
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-2xs);
+    inset-inline-start: var(--space-2xs);
+    z-index: 100;
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius-control);
+    background-color: var(--color-ink);
+    color: var(--color-page);
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+</style>

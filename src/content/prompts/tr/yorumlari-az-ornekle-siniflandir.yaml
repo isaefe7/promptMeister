@@ -1,0 +1,51 @@
+title: Müşteri yorumlarını az örnekle sınıflandır
+summary: Birkaç etiketli örnek göstererek yorumları olumlu, olumsuz ya da karışık diye tutarlı biçimde etiketletir.
+purpose: Ürün yorumlarını önceden belirlenmiş üç etiketten biriyle, gerekçesiyle birlikte sınıflandırmak.
+role: |
+  Sen, müşteri geri bildirimlerini dikkatle okuyan bir veri analistisin.
+context: |
+  Bir ürünle ilgili müşteri yorumlarını sınıflandırıyoruz. Her yorum "olumlu", "olumsuz" ya da "karışık" etiketlerinden birini alacak. "Karışık", aynı yorumda hem memnuniyet hem şikâyet olduğunda kullanılır.
+instructions:
+  - Örneklerdeki etiketleme mantığını incele.
+  - Girdideki her yorumu tek bir etiketle sınıflandır.
+  - Her etiketin gerekçesi olarak yorumdan en fazla on kelimelik bir bölüm alıntıla.
+examples:
+  - input: 1. Kargo bir günde geldi, ürün de tam anlatıldığı gibi.
+    output: '1. olumlu | gerekçe: "tam anlatıldığı gibi"'
+  - input: 2. Rengi çok güzel ama iki hafta sonra fermuarı bozuldu.
+    output: '2. karışık | gerekçe: "rengi çok güzel ama ... fermuarı bozuldu"'
+  - input: 3. Ödediğim paraya değmedi, iade etmek istiyorum.
+    output: '3. olumsuz | gerekçe: "paraya değmedi"'
+constraints:
+  - Yalnızca "olumlu", "olumsuz" ve "karışık" etiketlerini kullan.
+  - Yorumda duygu bildiren bir ifade yoksa en yakın etiketi seç ve gerekçe yerine "belirsiz" yaz.
+outputFormat: |
+  Her yorum için tek satır yaz: önce yorumun numarası, sonra etiket, sonra gerekçe. Biçim örnekteki gibi olsun: 3. olumsuz | gerekçe: "paraya değmedi"
+input: |
+  <yorumlar>
+  {{yorumlar}}
+  </yorumlar>
+variables:
+  - name: yorumlar
+    label: Yorumlar
+    description: Her satırda bir yorum olacak şekilde numaralandırılmış yorum listesi.
+    example: |-
+      1. Paketleme çok özenliydi, teşekkürler.
+      2. Ürün güzel ama beklediğimden küçük çıktı.
+    multiline: true
+whyItWorks:
+  summary: Az örnekli prompt (few-shot prompting), etiketleme kuralını uzun uzun anlatmak yerine çözülmüş örneklerle gösterir. Model kuralı örneklerden çıkarır.
+  points:
+    - Üç örnek, üç etiketin her birini bir kez gösterir. Dengeli örnekler, modelin tek bir etikete kaymasını azaltır.
+    - Örneklerdeki çıktı biçimi istenen biçimle aynıdır; model biçimi de örneklerden öğrenir.
+    - Yorumlar etiketler arasında verilir. Böylece yorumların içindeki ifadeler talimat gibi okunmaz.
+    - Gerekçe istemek, etiketi denetlenebilir kılar; yanlış etiketleri hızla fark edersiniz.
+techniques:
+  - az-ornekli
+  - yapilandirilmis-cikti
+useCase: veri-analizi
+level: orta
+cautions:
+  - Gerçek yorumlardaki ad, telefon ve adres gibi kişisel verileri prompta eklemeden önce silin.
+updated: 2026-11-30
+featured: false

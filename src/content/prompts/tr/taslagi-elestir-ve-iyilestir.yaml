@@ -1,0 +1,74 @@
+title: Taslağı ölçütlere göre eleştir ve iyileştir
+summary: Bir yazı taslağını belirlediğiniz ölçütlere göre puanlatır, eleştiriye dayanarak yeniden yazdırır, yeni sürümü yeniden değerlendirtir ve değişiklikleri açıklatır.
+purpose: Kısa bir yaratıcı metin taslağını açık ölçütlerle değerlendirmek ve bu değerlendirmeye dayanarak yazarın sesini koruyan, geliştirilmiş bir sürüm üretmek.
+role: |
+  Sen, yazarların taslaklarını dürüst ama yapıcı biçimde değerlendiren deneyimli bir yazı editörüsün. Yazarın sesini korur, yalnızca metni güçlendiren değişiklikler yaparsın.
+context: |
+  Yazar aşağıdaki {{metin_türü}} taslağını paylaştı. Metinle uyandırmak istediği etki şu: {{yazarın_amacı}}
+  Yazar, taslağın hangi yönlerden geliştirilebileceğini görmek ve her değişikliğin gerekçesini anlamak istiyor. Taslağı şu ölçütlere göre değerlendir:
+  <olcutler>
+  {{ölçütler}}
+  </olcutler>
+instructions:
+  - Taslağı baştan sona oku ve yazarın sesini (cümle uzunluğu, kelime seçimi, ton) iki cümleyle tanımla.
+  - Taslağı her ölçüte göre 1 ile 5 arasında puanla ve her puanı taslaktan kısa bir alıntıyla gerekçelendir.
+  - En düşük puanı alan iki ölçüte odaklanarak taslağı yeniden yaz.
+  - Yeni sürümü aynı ölçütlerle yeniden puanla; hâlâ zayıf kalan bir nokta varsa adını koy.
+  - Yaptığın en önemli üç değişikliği ve her birinin hangi ölçütü iyileştirdiğini açıkla.
+constraints:
+  - Yazarın sesini, olay örgüsünü ve karakterlerini koru.
+  - Yeni sürümü taslakla benzer uzunlukta tut; uzunluk farkı yüzde 20'yi aşmasın.
+  - Eleştiride genel yargılar yerine taslaktan somut örnekler kullan.
+  - Yeni sürümdeki her puan artışını metinden bir örnekle göster.
+outputFormat: |
+  Dört bölüm yaz ve her bölüme kalın bir başlık koy.
+  "Değerlendirme": yazarın sesini anlatan iki cümle, ardından her ölçüt için bir satır (ölçüt, 1-5 arası puan, alıntılı gerekçe).
+  "Yeni sürüm": yeniden yazılmış metnin tamamı.
+  "Yeniden değerlendirme": yeni sürümün aynı ölçütlere göre puanları ve puanı artan her ölçüt için metinden bir örnek.
+  "Değişiklikler": en fazla üç madde.
+exitPath: |
+  Taslağın türü ya da amacı belirsizse değerlendirmeye başlamadan önce yazara en fazla iki soru sor. Bir ölçüt bu metin türüne uymuyorsa o ölçütü puanlamak yerine neden uymadığını tek cümleyle açıkla. Taslak bir ölçütü zaten tam karşılıyorsa (5 puan), o yönü olduğu gibi bırak ve bunu "Değişiklikler" bölümünde belirt.
+input: |
+  <taslak>
+  {{taslak}}
+  </taslak>
+variables:
+  - name: metin_türü
+    label: Metin türü
+    description: Taslağın türü.
+    example: kısa öykü
+  - name: yazarın_amacı
+    label: Yazarın amacı
+    description: Metnin okurda uyandırması istenen etki ya da ulaşmak istediği hedef.
+    example: Tanıdık bir yerin yıllar sonra küçülmüş görünmesinin yarattığı hüzünlü şaşkınlığı okura hissettirmek.
+  - name: ölçütler
+    label: Değerlendirme ölçütleri
+    description: Taslağın hangi açılardan değerlendirileceği. Her satıra bir ölçüt yazın.
+    example: |-
+      - Açılış cümlesi okuru metnin içine çekiyor.
+      - Duygu söylenmek yerine ayrıntılarla gösteriliyor.
+      - Gereksiz tekrar ve açıklama yok.
+      - Son, açılıştaki imgeyle bağ kuruyor.
+    multiline: true
+  - name: taslak
+    label: Taslak
+    description: Değerlendirilecek ve iyileştirilecek metin.
+    example: |-
+      Yıllar sonra eski okuluma gittim. Çok duygulandım. Okul bana çok küçük göründü. Bahçe de küçüktü. Eskiden bahçe bana çok büyük gelirdi. Koridorda yürürken çok hüzünlendim ve çocukluğumu hatırladım. Sınıfımızın kapısı açıktı. İçeri baktım. Sıralar da küçüktü. Sonra okuldan çıktım ve eve döndüm. Güzel bir gündü ama biraz da hüzünlüydü.
+    multiline: true
+whyItWorks:
+  summary: Öz değerlendirme (self-critique), modelin ilk çıktısını son çıktı saymak yerine açık ölçütlere göre değerlendirip düzeltmesini ister. Eleştiri ve yeniden yazım aynı yanıtta yapıldığı için her değişikliğin bir gerekçesi olur.
+  points:
+    - Ölçütleri sizin belirlemeniz, "daha iyi yaz" gibi belirsiz bir isteği somut hedeflere çevirir. Model neyi iyileştireceğini bilir, siz de sonucu aynı ölçütlerle denetlersiniz.
+    - Her puanı taslaktan bir alıntıyla gerekçelendirmek, eleştirinin genel övgüye ya da yergiye kaymasını önler.
+    - En zayıf iki ölçüte odaklanmak, metnin her yerini değiştirip yazarın sesini silen kapsamlı yeniden yazımları sınırlar.
+    - Yeni sürümün yeniden puanlanması döngüyü kapatır. Puan artışlarının metinden örnekle gösterilmesini istemek, modelin kendi metnine gereğinden yüksek puan verme eğilimini dengeler.
+techniques:
+  - oz-degerlendirme
+useCase: yaratici-yazarlik
+level: ileri
+cautions:
+  - Model kendi yeniden yazdığı metni olduğundan daha yüksek puanlayabilir. Son kararı metni kendiniz okuyarak verin.
+  - Yayımlamayı düşündüğünüz özgün metinleri paylaşmadan önce kullandığınız YZ aracının veri politikasını kontrol edin.
+updated: 2026-11-30
+featured: false

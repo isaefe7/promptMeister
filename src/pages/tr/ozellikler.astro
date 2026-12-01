@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDictionary } from '../../i18n';
+import FeaturesView from '../../views/FeaturesView.astro';
+
+const t = getDictionary('tr');
+---
+
+<BaseLayout title={t.features.meta.title} description={t.features.meta.description}>
+  <FeaturesView />
+</BaseLayout>

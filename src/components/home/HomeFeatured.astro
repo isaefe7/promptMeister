@@ -1,0 +1,64 @@
+---
+import { getDictionary, getLocale, pathTo } from '../../i18n';
+import { getPrompts } from '../../lib/prompts';
+import PromptSummaryCard from '../prompt/PromptSummaryCard.astro';
+import TechniqueGlossary from '../prompt/TechniqueGlossary.astro';
+import Button from '../ui/Button.astro';
+import Section from '../ui/Section.astro';
+import SectionIntro from './SectionIntro.astro';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const library = t.home.library;
+const featured = (await getPrompts(locale)).filter((entry) => entry.data.featured).slice(0, 3);
+---
+
+<Section tone="page" labelledBy="home-library-title">
+  <SectionIntro id="home-library-title" title={library.title} lead={library.lead} />
+  {
+    featured.length > 0 ? (
+      <ul class="featured" role="list">
+        {featured.map((entry) => (
+          <li class="featured__item">
+            <PromptSummaryCard entry={entry} headingLevel={3} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="featured__empty">{library.empty}</p>
+    )
+  }
+  <TechniqueGlossary class="featured__glossary" techniques={featured.flatMap((entry) => entry.data.techniques)} />
+  <div class="featured__more">
+    <Button href={pathTo('library', locale)} variant="secondary">{library.link}</Button>
+  </div>
+</Section>
+
+<style>
+  .featured {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
+    margin-block-start: var(--space-xl);
+    list-style: none;
+    padding: 0;
+  }
+
+  .featured__item {
+    display: grid;
+    min-width: 0;
+  }
+
+  .featured__empty {
+    margin-block-start: var(--space-l);
+    max-width: var(--measure);
+  }
+
+  .featured__more {
+    margin-block-start: var(--space-l);
+  }
+
+  :global(.glossary.featured__glossary) {
+    margin-block-start: var(--space-l);
+  }
+</style>

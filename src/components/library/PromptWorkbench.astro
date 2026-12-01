@@ -1,0 +1,294 @@
+---
+import { getDictionary, getLocale, intlLocale } from '../../i18n';
+import { formatNumber } from '../../lib/format';
+import { formatCount } from '../../lib/library-state';
+import { assemblePrompt } from '../../lib/prompt';
+import { promptSlug, toPromptParts, type PromptEntry } from '../../lib/prompts';
+import CopyButton from '../ui/CopyButton.astro';
+import PromptText from './PromptText.astro';
+
+interface Props {
+  entry: PromptEntry;
+}
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const w = t.library.detail.workbench;
+const { entry } = Astro.props;
+const slug = promptSlug(entry);
+const variables = entry.data.variables;
+const promptText = assemblePrompt(toPromptParts(entry), t.common.prompt.labels);
+const textId = `prompt-text-${slug}`;
+const charCount = formatCount(w.characters, { count: formatNumber(Array.from(promptText).length, locale) });
+---
+
+<div
+  class:list={['workbench', variables.length === 0 && 'workbench--static']}
+  data-workbench
+  data-intl-locale={intlLocale[locale]}
+  data-characters={w.characters}
+>
+  {
+    variables.length > 0 ? (
+      <form class="workbench__form" aria-labelledby="workbench-variables-heading" data-workbench-form hidden>
+        <h3 class="workbench__subheading" id="workbench-variables-heading">
+          {w.variablesHeading}
+        </h3>
+        {variables.map((variable) => (
+          <div class="field">
+            <label class="field__label" for={`var-${variable.name}`}>
+              {variable.label}
+            </label>
+            {variable.multiline ? (
+              <div class="field__hint" id={`var-${variable.name}-hint`}>
+                <p>{variable.description}</p>
+                <p>{w.exampleLabel}</p>
+                <pre class="workbench__example workbench__example--block">{variable.example}</pre>
+              </div>
+            ) : (
+              <p class="field__hint" id={`var-${variable.name}-hint`}>
+                {variable.description} {w.exampleLabel} <span class="workbench__example">{variable.example}</span>
+              </p>
+            )}
+            {variable.multiline ? (
+              <textarea
+                class="input"
+                id={`var-${variable.name}`}
+                name={variable.name}
+                rows="5"
+                aria-describedby={`var-${variable.name}-hint`}
+                data-var-input={variable.name}
+                data-example={variable.example}
+              ></textarea>
+            ) : (
+              <input
+                class="input"
+                type="text"
+                id={`var-${variable.name}`}
+                name={variable.name}
+                autocomplete="off"
+                aria-describedby={`var-${variable.name}-hint`}
+                data-var-input={variable.name}
+                data-example={variable.example}
+              />
+            )}
+          </div>
+        ))}
+        <div class="cluster workbench__form-actions">
+          <button type="button" class="btn btn--secondary btn--sm" data-workbench-examples>
+            {w.fillExamples}
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-workbench-reset>
+            {w.reset}
+          </button>
+        </div>
+      </form>
+    ) : (
+      <p class="workbench__note">{w.noVariables}</p>
+    )
+  }
+
+  <div class="workbench__output">
+    <div class="workbench__panel bevel" role="group" aria-labelledby="workbench-prompt-heading">
+      <div class="workbench__bar">
+        <h3 class="workbench__panel-title" id="workbench-prompt-heading">{w.promptHeading}</h3>
+        <span class="workbench__count" data-workbench-count>{charCount}</span>
+        <CopyButton
+          class="workbench__copy"
+          targetSelector={`#${textId}`}
+          label={w.copy}
+          copiedLabel={w.copied}
+          failedLabel={w.copyFailed}
+          variant="on-dark"
+        />
+      </div>
+      <PromptText
+        text={promptText}
+        id={textId}
+        class="workbench__text"
+        interactive
+      />
+    </div>
+    {variables.length > 0 && <p class="workbench__note">{w.placeholderNote}</p>}
+  </div>
+</div>
+
+<style>
+  .workbench {
+    display: grid;
+    gap: var(--space-l);
+    align-items: start;
+  }
+
+  @media (min-width: 60rem) {
+    .workbench:not(.workbench--static) {
+      grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    }
+  }
+
+  .workbench > * {
+    min-width: 0;
+  }
+
+  .workbench__form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .workbench__subheading {
+    font-size: var(--step-1);
+  }
+
+  .workbench__example {
+    color: var(--color-ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .workbench__form-actions {
+    --cluster-gap: var(--space-2xs);
+  }
+
+  .workbench__output {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .workbench__panel {
+    border-radius: var(--radius-panel);
+    background-color: var(--color-code-bg);
+    color: var(--color-code-text);
+  }
+
+  .workbench__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    padding: var(--space-xs) calc(var(--bevel) + var(--space-s)) var(--space-xs) var(--space-m);
+    border-block-end: var(--border-width) solid var(--color-code-rule);
+  }
+
+  .workbench__panel-title {
+    font-size: var(--step-0);
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--color-code-text);
+  }
+
+  .workbench__count {
+    font-size: var(--step--1);
+    color: var(--color-code-muted);
+  }
+
+  .workbench__bar :global(.workbench__copy) {
+    margin-inline-start: auto;
+  }
+
+  .workbench__panel :global(.workbench__text) {
+    padding: var(--space-m);
+  }
+
+  .workbench__panel :global(.prompt-text__line--heading) {
+    color: var(--color-code-accent);
+  }
+
+  .workbench__panel :global(.prompt-text__var) {
+    color: var(--color-code-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-code-bar);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .workbench__panel :global(.prompt-text__var[data-empty]) {
+    color: var(--color-code-accent);
+    text-decoration-style: dotted;
+  }
+
+  .workbench__note {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .workbench__example--block {
+    display: block;
+    margin-block-start: var(--space-3xs);
+    padding: var(--space-2xs) var(--space-xs);
+    border-inline-start: 3px solid var(--color-rule);
+    background-color: var(--color-white);
+    font-size: var(--step--1);
+    font-weight: 500;
+    white-space: pre-wrap;
+  }
+</style>
+
+<script>
+  import { formatCount } from '../../lib/library-state';
+
+  function initWorkbench(root: HTMLElement) {
+    const text = root.querySelector<HTMLElement>('[data-prompt-text]');
+    const count = root.querySelector<HTMLElement>('[data-workbench-count]');
+    const form = root.querySelector<HTMLFormElement>('[data-workbench-form]');
+    if (!text) return;
+
+    const numbers = new Intl.NumberFormat(root.dataset.intlLocale || 'tr-TR');
+    const countTemplate = root.dataset.characters ?? '{count}';
+    const spans = Array.from(text.querySelectorAll<HTMLElement>('[data-var]'));
+
+    const updateCount = () => {
+      if (!count) return;
+      const length = Array.from(text.textContent ?? '').length;
+      count.textContent = formatCount(countTemplate, { count: numbers.format(length) });
+    };
+
+    // Values are written with textContent, so they always stay literal text.
+    const fill = (name: string, value: string) => {
+      const filled = value.trim() !== '';
+      for (const span of spans) {
+        if (span.dataset.var !== name) continue;
+        span.textContent = filled ? value : `{{${name}}}`;
+        span.toggleAttribute('data-empty', !filled);
+      }
+    };
+
+    if (!form) {
+      updateCount();
+      return;
+    }
+
+    const inputs = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-var-input]'),
+    );
+    const sync = () => {
+      for (const input of inputs) fill(input.dataset.varInput ?? '', input.value);
+      updateCount();
+    };
+
+    form.hidden = false;
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('input', (event) => {
+      const input = event.target;
+      if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) {
+        fill(input.dataset.varInput ?? '', input.value);
+        updateCount();
+      }
+    });
+
+    form.querySelector('[data-workbench-examples]')?.addEventListener('click', () => {
+      for (const input of inputs) input.value = input.dataset.example ?? '';
+      sync();
+    });
+
+    form.querySelector('[data-workbench-reset]')?.addEventListener('click', () => {
+      for (const input of inputs) input.value = '';
+      sync();
+      inputs[0]?.focus();
+    });
+
+    // Browsers may restore field values when the visitor comes back to the page.
+    sync();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-workbench]').forEach(initWorkbench);
+</script>
