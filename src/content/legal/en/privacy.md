@@ -13,7 +13,7 @@ The site currently consists of introductory pages, a preview of the Prompt Libra
 ## Data controller
 
 - Data controller: Prompt Meister
-- Email: [support@prompt-meister.com](mailto:support@prompt-meister.com)
+- Email: [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com)
 
 Prompt Meister is an early-stage start-up project. The data controller's legal name, address and registration details will be added to this section once they are finalised. Until then, please use the email address above for any questions or requests about this notice.
 
@@ -35,7 +35,7 @@ The copy buttons on the site write text only to your device's clipboard (copy-an
 
 ## Hosting and access logs
 
-The site is made up of fixed (static) pages and is served from the servers of a hosting provider. When you open a page, your browser sends a request to these servers. Hosting providers may keep technical records of these requests (access logs) to operate the service, keep it secure, and detect abuse and technical faults. These records usually contain:
+The site is made up of fixed (static) pages and is served from the servers of our hosting provider, Cloudflare, Inc. (Cloudflare Workers & Pages). The DNS for the domain is also managed at Cloudflare. When you open a page, your browser sends a request to these servers. Hosting providers may keep technical records of these requests (access logs) to operate the service, keep it secure, and detect abuse and technical faults. These records usually contain:
 
 - your IP address,
 - the date and time of the request,
@@ -44,7 +44,7 @@ The site is made up of fixed (static) pages and is served from the servers of a 
 
 These records are processed to keep the site secure and working, on the basis of legitimate interest under KVKK Article 5(2)(f). We do not use them for visitor analysis, profiling or advertising. How long the records are kept depends on the provider's policy and on legal obligations. The provider's servers may be located outside Turkey; in that case, the transfer is carried out in accordance with the conditions in Article 9 of KVKK.
 
-Once the hosting provider has been chosen, the provider's name, the country where its servers are located and the retention period of the records will be added to this section.
+Cloudflare serves pages from servers in many countries, so your requests may be processed on servers outside Turkey. The retention period of the records depends on Cloudflare's policy and will be added to this section once confirmed.
 
 ## Creating an account and logging in
 
@@ -72,7 +72,7 @@ Account data are kept on Supabase's servers. These servers may be located outsid
 
 ## Contacting us by email
 
-You can write to us directly at [support@prompt-meister.com](mailto:support@prompt-meister.com) or through the form on the Contact page. The form does not send any data to a server and does not save anything: what you write is only passed to a draft that opens in your own email program. Whether you send the draft or not is up to you. Your personal data are collected electronically through the email you send us.
+You can write to us directly at [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com) or through the form on the Contact page. The form does not send any data to a server and does not save anything: what you write is only passed to a draft that opens in your own email program. Whether you send the draft or not is up to you. Your personal data are collected electronically through the email you send us.
 
 ### Which data are processed
 
@@ -88,7 +88,7 @@ We keep the correspondence until your request has been resolved. Once it has bee
 
 ### Transfers
 
-Emails are kept on the servers of an email service provider, which processes the data on our behalf. The provider's servers may be located outside Turkey; in that case, the transfer of your data abroad is carried out in accordance with the conditions laid down in Article 9 of KVKK. We do not otherwise share your data with anyone, and we do not sell them. We may transfer them to the competent public authorities only where there is a legal obligation to do so.
+Emails sent to our contact address are forwarded to our mailbox by Cloudflare Email Routing; Cloudflare and the email service provider that stores the messages process the data on our behalf. These providers' servers may be located outside Turkey; in that case, the transfer of your data abroad is carried out in accordance with the conditions laid down in Article 9 of KVKK. We do not otherwise share your data with anyone, and we do not sell them. We may transfer them to the competent public authorities only where there is a legal obligation to do so.
 
 When you write to us, the email service you use also processes your message. That processing is subject to that service's own privacy terms.
 
@@ -114,7 +114,7 @@ Under Article 11 of KVKK, you may apply to the data controller to:
 
 ## How to apply
 
-To exercise your rights, you can send an email to [support@prompt-meister.com](mailto:support@prompt-meister.com). In your application, state your first name and surname, your request and contact details at which we can reach you. If necessary, we may ask for additional information to confirm that the application is yours; we will ask only for as much as is needed for that verification.
+To exercise your rights, you can send an email to [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com). In your application, state your first name and surname, your request and contact details at which we can reach you. If necessary, we may ask for additional information to confirm that the application is yours; we will ask only for as much as is needed for that verification.
 
 We will resolve your application as soon as possible depending on its nature, and within 30 days at the latest. Applications are free of charge as a rule; if handling the request involves an additional cost, a fee may be charged according to the tariff set by the Personal Data Protection Board (Kişisel Verileri Koruma Kurulu). If your application is refused, if you find the answer insufficient, or if no answer is given in time, you may lodge a complaint with the Personal Data Protection Board.
 

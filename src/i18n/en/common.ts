@@ -89,7 +89,7 @@ const common = {
     tagline: 'Learn to talk, share what you learn.',
     description:
       'A learning project that teaches the logic of talking to artificial intelligence (AI). Learn why a prompt works, and share what you learn.',
-    email: 'support@prompt-meister.com',
+    email: 'iletisim@prompt-meister.com',
     copyright: (year: number) => `© ${year} Prompt Meister`,
   },
   meta: {

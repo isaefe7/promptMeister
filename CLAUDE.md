@@ -49,12 +49,13 @@ Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm a
   - Gizlilik metni `src/content/legal/tr/gizlilik.md` ve `src/content/legal/en/privacy.md`.
   - Auth: `src/lib/auth-config.ts`, `supabase.ts`, `auth-validation.ts`, `auth-errors.ts`.
   - Renkler `src/styles/tokens.css`.
-- **İletişim:** support@prompt-meister.com (kullanıcı 02.12.2026'da seçti). İletişim formu veri göndermez; kullanıcının e-posta programını doldurulmuş bir taslakla açar (mailto). Site çerez ve analitik kullanmaz. Tarayıcı depolaması yalnızca giriş yapan kullanıcının Supabase oturumu için kullanılır (localStorage anahtarı `pm-auth`); oturum yoksa SDK yüklenmez ve Supabase'e istek gitmez.
+- **İletişim:** iletisim@prompt-meister.com (kullanıcı 02.12.2026'da seçti; Cloudflare Email Routing ile; admin@prompt-meister.com da çalışır). İletişim formu veri göndermez; kullanıcının e-posta programını doldurulmuş bir taslakla açar (mailto). Site çerez ve analitik kullanmaz. Tarayıcı depolaması yalnızca giriş yapan kullanıcının Supabase oturumu için kullanılır (localStorage anahtarı `pm-auth`); oturum yoksa SDK yüklenmez ve Supabase'e istek gitmez.
+- **Barındırma (kullanıcı 02.12.2026'da bildirdi):** Cloudflare Workers & Pages, GitHub deposundan yayında. `prompt-meister.com` ve `www.prompt-meister.com` DNS'i Cloudflare'de; e-posta Cloudflare Email Routing ile yönlendirilir. Alan adı: `https://prompt-meister.com`; `astro.config.mjs` içindeki `site`, canonical URL'ler, `sitemap-index.xml` ve `public/robots.txt` bu adı kullanır. `.env` depoya girmediği için `PUBLIC_SUPABASE_URL` ve `PUBLIC_SUPABASE_ANON_KEY` Cloudflare projesinin derleme ortam değişkenlerinde de tanımlı olmalı; Supabase üyelik ve veritabanı için kullanılmaya devam eder.
 - **Açık işler:**
   - Gizlilik metni için hukuki inceleme gerekiyor; veri sorumlusunun tüzel kimliği, Supabase projesinin sunucu bölgesi ve yurt dışı aktarım dayanağı eklenmeli. İngilizce metin Türkçenin çevirisidir.
   - Supabase projesi bağlanmadı: `.env` değerleri ve Supabase panelindeki izinli yönlendirme adresleri (`/tr/giris/`, `/en/login/`, `/tr/sifre-yenile/`, `/en/reset-password/`) kullanıcı tarafından girilecek.
   - 404 sayfası yalnızca Türkçe.
-  - Barındırma belirlenmedi. Alan adı doğrulandı (02.12.2026): `https://prompt-meister.com`; `astro.config.mjs` içindeki `site`, canonical URL'ler, `sitemap-index.xml` ve `public/robots.txt` bu adı kullanır.
+  - Gizlilik metninde Cloudflare kayıtlarının saklama süresi ve e-postaların tutulduğu sağlayıcı eksik.
 
 ## Web sitesi kuralları
 

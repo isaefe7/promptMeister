@@ -17,7 +17,7 @@ Prompt Meister, yapay zekâ (YZ) ile konuşmanın mantığını öğreten Türk�
 | `PUBLIC_SUPABASE_URL` | Proje adresi, ör. `https://abcd.supabase.co` |
 | `PUBLIC_SUPABASE_ANON_KEY` | Anon (public) anahtar. Derlemede tarayıcı koduna gömülür; bu anahtar herkese açık olacak şekilde tasarlanmıştır. `service_role` anahtarını asla buraya yazmayın. |
 
-`.env` git'e eklenmez. Değerler derleme sırasında okunur; değiştirdikten sonra siteyi yeniden derleyin. Supabase panelinde Authentication > URL Configuration altında site adresini ve şu yönlendirme adreslerini izinli listeye ekleyin: `/tr/giris/`, `/en/login/`, `/tr/sifre-yenile/`, `/en/reset-password/` (yerel geliştirme için `http://localhost:4321` ile de). Veritabanına tablo eklerseniz Row Level Security'yi açın.
+`.env` git'e eklenmez. Site Cloudflare Workers & Pages'te derlendiği için aynı iki değişkeni Cloudflare projesinin ortam değişkenlerine (Settings > Variables) de ekleyin. Değerler derleme sırasında okunur; değiştirdikten sonra siteyi yeniden derleyin. Supabase panelinde Authentication > URL Configuration altında site adresini ve şu yönlendirme adreslerini izinli listeye ekleyin: `/tr/giris/`, `/en/login/`, `/tr/sifre-yenile/`, `/en/reset-password/` (yerel geliştirme için `http://localhost:4321` ile de). Veritabanına tablo eklerseniz Row Level Security'yi açın.
 
 ## Komutlar
 

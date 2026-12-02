@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { buildMailtoUrl } from './mailto';
 
 describe('buildMailtoUrl', () => {
-  const to = 'support@prompt-meister.com';
+  const to = 'iletisim@prompt-meister.com';
 
   it('encodes subject and body and leaves the address readable', () => {
     const url = buildMailtoUrl({ to, subject: 'Soru & öneri', body: 'Satır 1\nSatır 2 #%?😀' });
-    expect(url.startsWith('mailto:support@prompt-meister.com?subject=Soru%20%26%20%C3%B6neri&body=')).toBe(true);
+    expect(url.startsWith('mailto:iletisim@prompt-meister.com?subject=Soru%20%26%20%C3%B6neri&body=')).toBe(true);
     const body = new URL(url).searchParams.get('body');
     expect(body).toBe('Satır 1\r\nSatır 2 #%?😀');
   });

@@ -13,7 +13,7 @@ Site şu anda tanıtım sayfalarından, Prompt Kütüphanesi önizlemesinden ve 
 ## Veri sorumlusu
 
 - Veri sorumlusu: Prompt Meister
-- E-posta: [support@prompt-meister.com](mailto:support@prompt-meister.com)
+- E-posta: [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com)
 
 Prompt Meister, erken aşamadaki bir girişim projesidir. Veri sorumlusunun unvan, adres ve kayıt bilgileri kesinleştiğinde bu bölüme eklenecektir. O zamana kadar bu metinle ilgili tüm soru ve başvurularınız için yukarıdaki e-posta adresini kullanabilirsiniz.
 
@@ -35,7 +35,7 @@ Sitedeki kopyalama düğmeleri metni yalnızca cihazınızın panosuna (kopyala-
 
 ## Barındırma ve erişim kayıtları
 
-Site, sabit (statik) sayfalardan oluşur ve bir barındırma (hosting) sağlayıcısının sunucularından yayınlanır. Bir sayfayı açtığınızda tarayıcınız bu sunuculara istek gönderir. Barındırma sağlayıcıları hizmeti işletmek, güvenliği sağlamak, kötüye kullanımı ve teknik hataları tespit etmek için bu isteklere ilişkin teknik kayıtlar (erişim kayıtları) tutabilir. Bu kayıtlarda genellikle şunlar bulunur:
+Site, sabit (statik) sayfalardan oluşur ve barındırma (hosting) sağlayıcımız Cloudflare, Inc.'in (Cloudflare Workers & Pages) sunucularından yayınlanır. Alan adının DNS yönetimi de Cloudflare'dedir. Bir sayfayı açtığınızda tarayıcınız bu sunuculara istek gönderir. Barındırma sağlayıcıları hizmeti işletmek, güvenliği sağlamak, kötüye kullanımı ve teknik hataları tespit etmek için bu isteklere ilişkin teknik kayıtlar (erişim kayıtları) tutabilir. Bu kayıtlarda genellikle şunlar bulunur:
 
 - IP adresi,
 - isteğin tarihi ve saati,
@@ -44,7 +44,7 @@ Site, sabit (statik) sayfalardan oluşur ve bir barındırma (hosting) sağlayı
 
 Bu kayıtlar, sitenin güvenli ve çalışır durumda tutulması amacıyla KVKK m.5/2-(f) bendindeki meşru menfaate dayanılarak işlenir. Kayıtları ziyaretçi analizi, profil oluşturma ya da reklam için kullanmayız. Kayıtların ne kadar süre saklandığı sağlayıcının politikasına ve yasal yükümlülüklere bağlıdır. Sağlayıcının sunucuları yurt dışında bulunabilir; bu durumda aktarım, KVKK'nın 9. maddesindeki şartlara uygun olarak yapılır.
 
-Barındırma sağlayıcısı kesinleştiğinde sağlayıcının adı, sunucularının bulunduğu ülke ve kayıtların saklama süresi bu bölüme eklenecektir.
+Cloudflare, sayfaları dünyanın farklı ülkelerindeki sunucularından sunar; bu nedenle istekleriniz yurt dışındaki sunucularda işlenebilir. Kayıtların saklama süresi Cloudflare'in politikasına bağlıdır ve kesinleştiğinde bu bölüme eklenecektir.
 
 ## Hesap oluşturma ve oturum açma
 
@@ -72,7 +72,7 @@ Hesap verileri Supabase'in sunucularında tutulur. Bu sunucular yurt dışında 
 
 ## E-postayla iletişim
 
-Bize [support@prompt-meister.com](mailto:support@prompt-meister.com) adresine doğrudan ya da İletişim sayfasındaki form aracılığıyla yazabilirsiniz. Form hiçbir veriyi bir sunucuya göndermez ve hiçbir şey kaydetmez: yazdıklarınız yalnızca kendi e-posta programınızda açılan bir taslağa aktarılır. Taslağı göndermek ya da göndermekten vazgeçmek size kalmıştır. Kişisel verileriniz, bize gönderdiğiniz e-posta aracılığıyla elektronik ortamda toplanır.
+Bize [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com) adresine doğrudan ya da İletişim sayfasındaki form aracılığıyla yazabilirsiniz. Form hiçbir veriyi bir sunucuya göndermez ve hiçbir şey kaydetmez: yazdıklarınız yalnızca kendi e-posta programınızda açılan bir taslağa aktarılır. Taslağı göndermek ya da göndermekten vazgeçmek size kalmıştır. Kişisel verileriniz, bize gönderdiğiniz e-posta aracılığıyla elektronik ortamda toplanır.
 
 ### Hangi veriler işlenir
 
@@ -88,7 +88,7 @@ Yazışmaları talebiniz sonuçlanana kadar saklarız. Talep sonuçlandıktan so
 
 ### Aktarım
 
-E-postalar bir e-posta hizmet sağlayıcısının sunucularında tutulur ve bu sağlayıcı verileri bizim adımıza işler. Sağlayıcının sunucuları yurt dışında bulunabilir; bu durumda verilerinizin yurt dışına aktarımı KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır. Verilerinizi bunun dışında kimseyle paylaşmayız ve satmayız. Yalnızca yasal bir zorunluluk olduğunda yetkili kamu kurumlarına aktarabiliriz.
+İletişim adresimize gönderilen e-postalar Cloudflare Email Routing hizmetiyle bizim e-posta kutumuza yönlendirilir; yönlendirme sırasında Cloudflare ve e-postaların tutulduğu e-posta hizmet sağlayıcısı verileri bizim adımıza işler. Bu sağlayıcıların sunucuları yurt dışında bulunabilir; bu durumda verilerinizin yurt dışına aktarımı KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır. Verilerinizi bunun dışında kimseyle paylaşmayız ve satmayız. Yalnızca yasal bir zorunluluk olduğunda yetkili kamu kurumlarına aktarabiliriz.
 
 Bize yazdığınızda sizin kullandığınız e-posta hizmeti de mesajınızı işler. Bu işleme, o hizmetin kendi gizlilik koşullarına tabidir.
 
@@ -114,7 +114,7 @@ KVKK'nın 11. maddesi uyarınca veri sorumlusuna başvurarak:
 
 ## Başvuru yolu
 
-Haklarınızı kullanmak için [support@prompt-meister.com](mailto:support@prompt-meister.com) adresine e-posta gönderebilirsiniz. Başvurunuzda adınızı ve soyadınızı, talebinizi ve size ulaşabileceğimiz iletişim bilgisini belirtin. Başvurunun size ait olduğunu doğrulamak için gerekirse ek bilgi isteyebiliriz; yalnızca doğrulama için gereken kadarını isteriz.
+Haklarınızı kullanmak için [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com) adresine e-posta gönderebilirsiniz. Başvurunuzda adınızı ve soyadınızı, talebinizi ve size ulaşabileceğimiz iletişim bilgisini belirtin. Başvurunun size ait olduğunu doğrulamak için gerekirse ek bilgi isteyebiliriz; yalnızca doğrulama için gereken kadarını isteriz.
 
 Başvurunuzu niteliğine göre en kısa sürede ve en geç 30 gün içinde sonuçlandırırız. Başvurular kural olarak ücretsizdir; işlem ayrıca bir maliyet gerektirirse Kişisel Verileri Koruma Kurulunun belirlediği tarifeye göre ücret alınabilir. Başvurunuz reddedilirse, yanıtı yetersiz bulursanız ya da süresi içinde yanıt verilmezse Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.
 
