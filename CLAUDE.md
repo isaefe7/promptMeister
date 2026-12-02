@@ -49,7 +49,7 @@ Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm a
 - **İletişim:** admin@prompt-meister.com. İletişim formu veri göndermez; kullanıcının e-posta programını doldurulmuş bir taslakla açar (mailto). Site çerez, analitik ve tarayıcı depolaması kullanmaz.
 - **Açık işler:**
   - Gizlilik metni için hukuki inceleme gerekiyor; veri sorumlusunun tüzel kimliği eklenmeli.
-  - Barındırma ve alan adı (`site: https://prompt-meister.com` varsayıldı) doğrulanmalı.
+  - Barındırma belirlenmedi. Alan adı doğrulandı (02.12.2026): `https://prompt-meister.com`; `astro.config.mjs` içindeki `site`, canonical URL'ler, `sitemap-index.xml` ve `public/robots.txt` bu adı kullanır.
 
 ## Web sitesi kuralları
 
@@ -69,8 +69,8 @@ Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm a
 - Kod, dosya adları ve commit mesajları İngilizce.
 
 **Marka ve tasarım**
-- Logo dosyalarının asılları NotebookLM defterinde. Yatay lockup (defterde `promptmeister.jpg`): izometrik 3D "M" ikonu, yanında iki satır "Prompt / Meister". Tek başına ikon (en olası ana dosya): defterde `logom.png`. Bu ikisi henüz repoda yok; kullanıcıdan iste ve `src/assets/brand/` altına İngilizce adla ekle (adlar ve kullanım yerleri: `src/assets/brand/README.md`). Repoda yalnızca siyah zeminli ikon varyantı var (`logo-icon-dark.jpg`, defterdeki `f63de1.jpg` ile aynı çizim); şeffaf ikon gelene kadar yalnızca favicon olarak kullanılır. Logo yeniden çizilmez, renklendirilmez, esnetilmez, efekt eklenmez. JPG lockup'ın zemini opak açık gri; yalnızca aynı açık zeminde kullanılır. SVG ve şeffaf lockup yok.
-- Marka adı metinde her zaman "Prompt Meister" diye yazılır. Ekler kesme işaretiyle gelir; okunuşa bağlı ünlü (Meister'ın mı, Meister'in mi) belirlenmedi, kullanıcıya sor.
+- Logo dosyalarının asılları NotebookLM defterinde. Yatay lockup (defterde `promptmeister.jpg`): izometrik 3D "M" ikonu, yanında iki satır "Prompt / Meister". Tek başına ikon (ana dosya): defterde `logom.png`. İkisi de repoda (02.12.2026): `src/assets/brand/logo-icon.png` (başlık, favicon, Apple dokunma ikonu) ve `src/assets/brand/logo-lockup.jpg` (Footer ve OpenGraph önizleme görseli); ayrıntılar `src/assets/brand/README.md`. Siyah zeminli ikon varyantı (`logo-icon-dark.jpg`, defterdeki `f63de1.jpg` ile aynı çizim) yalnızca favicon yedeğidir. Logo yeniden çizilmez, renklendirilmez, esnetilmez, efekt eklenmez. JPG lockup'ın zemini opak açık gri; yalnızca aynı açık zeminde kullanılır. SVG ve şeffaf lockup yok.
+- Marka adı metinde her zaman "Prompt Meister" diye yazılır. Ekler kesme işaretiyle gelir ve kalın ünlüyle yazılır: "Meister'ın", "Meister'a", "Meister'da" (kullanıcı 02.12.2026'da seçti). Site metinleri şimdilik marka adına ek getirmeyecek biçimde yazılmıştır.
 - Palet (logodan tahmin edildi, geçici; renkler tek yerde değişken olarak tanımlanır): ana renk ve metin `#0B162C`, ikincil metin `#3B5A7A`, sayfa zemini `#F5F5F3`, bölüm/kart zemini `#E2E6EB`, dekoratif ayırıcı `#C8D1DC`, prompt/kod bloğu zemini `#0E2036`. Vurgu: ana eylem (CTA) düğmesi zemini `#2D73AD` (üstünde beyaz metin), bağlantı ve odak `#235895`. Mavi dışı renkler (kırmızı, turuncu, yeşil vb.) yalnızca durum mesajlarında kullanılır.
 - Koyu tema istenmeden eklenmez: koyu zemin için logo varyantı yok ve `#235895` koyu zeminde okunmuyor.
 - Görünüm modern, teknik ve güven veren: soğuk lacivert tonlar, izometrik ve keskin geometri, küçük köşe yarıçapı. Neon, glow ve büyük gölge kullanılmaz.

@@ -25,7 +25,7 @@ const contactLinks = [
     <div class="site-footer__brand">
       {
         logoLockup ? (
-          <Image src={logoLockup} alt={t.common.footer.lockupAlt} width={160} densities={[1, 2]} class="site-footer__lockup" />
+          <Image src={logoLockup} alt={t.common.footer.lockupAlt} width={200} densities={[1, 2]} class="site-footer__lockup" />
         ) : (
           <p class="site-footer__name">{t.common.site.name}</p>
         )
@@ -102,9 +102,13 @@ const contactLinks = [
     letter-spacing: -0.02em;
   }
 
+  /* The lockup sits centered on a square canvas; showing the middle half
+     trims empty background above and below without scaling or distorting it. */
   .site-footer__lockup {
-    width: 160px;
-    height: auto;
+    width: 200px;
+    height: 100px;
+    object-fit: cover;
+    object-position: center;
   }
 
   .site-footer__about {
