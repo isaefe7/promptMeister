@@ -1,0 +1,66 @@
+title: Serbest metinden JSON verisi çıkar
+summary: Bir etkinlik duyurusundaki bilgileri tanımlı bir şemaya uyan JSON verisine, yani programların doğrudan okuyabildiği yapılandırılmış veri biçimine dönüştürür; metinde olmayan alanlara null (boş değer) yazar.
+purpose: Serbest yazılmış bir duyuruyu, programların doğrudan okuyabildiği alan adı ve değer çiftlerinden oluşan bir veri biçimine, yani JSON'a, şemaya uygun olarak aktarmak.
+role: |
+  Sen, serbest metinlerden yapılandırılmış veri çıkaran dikkatli bir veri işleme asistanısın.
+context: |
+  Etkinlik duyurularını bir tabloda toplamak için her duyuruyu aynı yapıda bir JSON nesnesine çeviriyoruz. Çıktın bir program tarafından doğrudan okunacak; bu yüzden yalnızca şemaya uyan geçerli bir JSON bekleniyor.
+instructions:
+  - Duyuruyu baştan sona oku ve şemadaki her alanın değerini metinde ara.
+  - Tarih ve saatleri şemada belirtilen biçime çevir. Yılı yazılmayan tarihlerde {{varsayılan_yıl}} yılını kullan.
+  - Ücreti yalnızca sayı olarak yaz; para birimi simgesini ve binlik ayırıcıyı çıkar.
+  - JSON'u döndürmeden önce şemadaki her alanın bulunduğunu ve türünün doğru olduğunu kontrol et.
+constraints:
+  - Alan adlarını şemadaki gibi, değiştirmeden kullan.
+  - Ücretsiz olduğu açıkça yazan etkinliklerde ucret_tl için 0, ücretten hiç söz etmeyen duyurularda null kullan.
+  - Metindeki bilgiyi anlamını değiştirmeden aktar.
+outputFormat: |
+  Yanıt olarak aşağıdaki JSON şemasına uyan tek bir JSON nesnesi döndür. Yanıtın ilk karakteri { ve son karakteri } olsun.
+  {
+    "type": "object",
+    "properties": {
+      "etkinlik_adi": { "type": ["string", "null"] },
+      "tarih": { "type": ["string", "null"], "description": "YYYY-AA-GG biçiminde, ör. 2026-04-18" },
+      "baslangic_saati": { "type": ["string", "null"], "description": "24 saatlik SS:DD biçiminde, ör. 14:00" },
+      "sehir": { "type": ["string", "null"] },
+      "mekan": { "type": ["string", "null"] },
+      "ucret_tl": { "type": ["number", "null"], "description": "Türk lirası cinsinden sayı; ücretsizse 0" },
+      "on_kayit_gerekli": { "type": ["boolean", "null"] }
+    },
+    "required": ["etkinlik_adi", "tarih", "baslangic_saati", "sehir", "mekan", "ucret_tl", "on_kayit_gerekli"],
+    "additionalProperties": false
+  }
+exitPath: |
+  Metinde açıkça yazmayan bir alanın değerini tahmin etmek yerine null yaz. Örneğin duyuruda yalnızca "hafta sonu" yazıyorsa tarih null olur; yalnızca semt adı geçiyorsa şehri çıkarmak yerine sehir alanını null bırak.
+input: |
+  <duyuru>
+  {{duyuru}}
+  </duyuru>
+variables:
+  - name: varsayılan_yıl
+    label: Varsayılan yıl
+    description: Duyuruda yıl yazmıyorsa kullanılacak yıl.
+    example: '2026'
+  - name: duyuru
+    label: Duyuru metni
+    description: Bilgilerin çıkarılacağı etkinlik duyurusu.
+    example: |-
+      Eskişehir'de, Çınar Mahalle Kitaplığı'nda 18 Nisan Cumartesi saat 14.00'te 7-10 yaş arası çocuklar için masal atölyesi yapılacak. Kontenjan 20 kişiyle sınırlı olduğu için ön kayıt gerekiyor.
+    multiline: true
+whyItWorks:
+  summary: Yapılandırılmış çıktı (structured output) ile kısıtlar ve çıkış yolu (constraints and exit path) birlikte, serbest metni bir programın doğrudan okuyabileceği tutarlı veriye dönüştürür.
+  points:
+    - JSON şeması alan adlarını, türleri ve biçimleri tek yerde tanımlar. Her duyuruda aynı yapıyı aldığınız için çıktıyı bir tabloya ya da programa sorunsuz aktarabilirsiniz.
+    - null çıkış yolu, "bilgi yok" ile "değer sıfır" arasındaki farkı korur. Model eksik bir alanı uydurmak yerine boş bıraktığını açıkça gösterir.
+    - Yanıtın { ile başlayıp } ile bitmesini istemek, JSON'un önüne ya da arkasına eklenen açıklamaları azaltır. Çıktı bir program tarafından doğrudan ayrıştırılabilir (parse edilebilir).
+    - Son kontrol adımı, modelden kendi çıktısını şemaya göre gözden geçirmesini ister ve eksik ya da yanlış türde alanları azaltır.
+techniques:
+  - yapilandirilmis-cikti
+  - kisitlar-ve-cikis-yolu
+useCase: veri-analizi
+level: orta
+cautions:
+  - Çıktıyı kullanmadan önce bir JSON doğrulayıcıyla şemaya uyduğunu kontrol edin; modeller zaman zaman geçersiz JSON üretebilir.
+  - Metinde ad, telefon ya da adres gibi kişisel veriler varsa prompta eklemeden önce silin.
+updated: 2026-11-30
+featured: false

@@ -36,10 +36,20 @@ Sunumdaki üç çözüm: (1) kullanıcı her model için tekerleği yeniden icat
 ## Durum
 
 Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm aynı değişiklikte güncellenir.
-- Erken aşama (ön kuluçka). Repoda henüz uygulama kodu yok.
-- **Kapsam belirlenmedi:** sitenin tanıtım sitesi mi yoksa platformun kendisi mi olacağına ve özelliklerin sırasına kullanıcı karar verir.
-- **Teknoloji yığını seçilmedi.** Çatı, barındırma, veritabanı ya da yeni bir servis eklemeden önce kullanıcıya sor. Proje sahibinin deneyimi (GitHub profiline göre): Python, Flutter/Dart, Supabase, HTML/CSS/JS, GitHub Pages.
-- İletişim: admin@prompt-meister.com
+- Erken aşama (ön kuluçka). Sitenin ilk sürümü 30.11.2026'da kuruldu. Tasarım: `docs/superpowers/specs/2026-11-30-website-design.md`; uygulama planı: `docs/superpowers/plans/2026-11-30-website.md`.
+- **Kapsam (kullanıcı 30.11.2026'da onayladı):** tanıtım sitesi ve Prompt Kütüphanesi önizlemesi. Sayfalar: Ana Sayfa, Özellikler, Prompt Kütüphanesi (liste ve prompt detay), Hakkında, İletişim, Gizlilik Politikası, 404. Prompt Laboratuvarı, Arena, Öğren, Soru-Cevap ve Topluluk "Yakında" olarak anlatılır, çalışmaz. Bunları geliştirme kararı ve özelliklerin sırası kullanıcıya aittir.
+- **Yığın (kullanıcı 30.11.2026'da seçti):** Astro 7 + TypeScript, statik çıktı, Node.js ≥ 22.23.4. Backend, veritabanı ve barındırma yok. Çatı, barındırma, veritabanı ya da yeni bir servis eklemeden önce kullanıcıya sor. Proje sahibinin deneyimi (GitHub profiline göre): Python, Flutter/Dart, Supabase, HTML/CSS/JS, GitHub Pages.
+- **Komutlar:** `npm install`; `npm run dev` (http://localhost:4321/tr/); `npm test` (Vitest); `npm run build` (`astro check` + `astro build`, çıktı `dist/`); `npm run preview`.
+- **Yapı:**
+  - Rotalar `src/pages/tr/` altında; sayfa görünümleri `src/views/`.
+  - Arayüz metinleri `src/i18n/tr/*.ts`.
+  - Promptlar `src/content/prompts/tr/*.yaml`; şema `src/content.config.ts`.
+  - Gizlilik metni `src/content/legal/tr/gizlilik.md`.
+  - Renkler `src/styles/tokens.css`.
+- **İletişim:** admin@prompt-meister.com. İletişim formu veri göndermez; kullanıcının e-posta programını doldurulmuş bir taslakla açar (mailto). Site çerez, analitik ve tarayıcı depolaması kullanmaz.
+- **Açık işler:**
+  - Gizlilik metni için hukuki inceleme gerekiyor; veri sorumlusunun tüzel kimliği eklenmeli.
+  - Barındırma ve alan adı (`site: https://prompt-meister.com` varsayıldı) doğrulanmalı.
 
 ## Web sitesi kuralları
 
@@ -59,12 +69,12 @@ Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm a
 - Kod, dosya adları ve commit mesajları İngilizce.
 
 **Marka ve tasarım**
-- Logo dosyaları NotebookLM defterinde, repoda yok; gerektiğinde kullanıcıdan iste ve repoya İngilizce adla ekle. Yatay lockup (defterde `promptmeister.jpg`): izometrik 3D "M" ikonu, yanında iki satır "Prompt / Meister". Tek başına ikon (en olası ana dosya): defterde `logom.png`. Logo yeniden çizilmez, renklendirilmez, esnetilmez, efekt eklenmez. JPG lockup'ın zemini opak açık gri; yalnızca aynı açık zeminde kullanılır. SVG, şeffaf lockup ve koyu zemin varyantı yok.
+- Logo dosyalarının asılları NotebookLM defterinde. Yatay lockup (defterde `promptmeister.jpg`): izometrik 3D "M" ikonu, yanında iki satır "Prompt / Meister". Tek başına ikon (en olası ana dosya): defterde `logom.png`. Bu ikisi henüz repoda yok; kullanıcıdan iste ve `src/assets/brand/` altına İngilizce adla ekle (adlar ve kullanım yerleri: `src/assets/brand/README.md`). Repoda yalnızca siyah zeminli ikon varyantı var (`logo-icon-dark.jpg`, defterdeki `f63de1.jpg` ile aynı çizim); şeffaf ikon gelene kadar yalnızca favicon olarak kullanılır. Logo yeniden çizilmez, renklendirilmez, esnetilmez, efekt eklenmez. JPG lockup'ın zemini opak açık gri; yalnızca aynı açık zeminde kullanılır. SVG ve şeffaf lockup yok.
 - Marka adı metinde her zaman "Prompt Meister" diye yazılır. Ekler kesme işaretiyle gelir; okunuşa bağlı ünlü (Meister'ın mı, Meister'in mi) belirlenmedi, kullanıcıya sor.
 - Palet (logodan tahmin edildi, geçici; renkler tek yerde değişken olarak tanımlanır): ana renk ve metin `#0B162C`, ikincil metin `#3B5A7A`, sayfa zemini `#F5F5F3`, bölüm/kart zemini `#E2E6EB`, dekoratif ayırıcı `#C8D1DC`, prompt/kod bloğu zemini `#0E2036`. Vurgu: ana eylem (CTA) düğmesi zemini `#2D73AD` (üstünde beyaz metin), bağlantı ve odak `#235895`. Mavi dışı renkler (kırmızı, turuncu, yeşil vb.) yalnızca durum mesajlarında kullanılır.
 - Koyu tema istenmeden eklenmez: koyu zemin için logo varyantı yok ve `#235895` koyu zeminde okunmuyor.
 - Görünüm modern, teknik ve güven veren: soğuk lacivert tonlar, izometrik ve keskin geometri, küçük köşe yarıçapı. Neon, glow ve büyük gölge kullanılmaz.
-- Tipografi: başlıklar kalın, geometrik bir sans-serif (font kararı verilmedi; seçmeden önce kullanıcıya sor). Türkçe karakter desteği zorunlu. Prompt ve kod blokları monospace.
+- Tipografi (kullanıcı 30.11.2026'da seçti): başlık ve gövde Plus Jakarta Sans, prompt ve kod blokları JetBrains Mono. İkisi de siteye gömülüdür (Fontsource), üçüncü taraf font isteği yapılmaz. Başlıklar kalındır (750-800). Türkçe karakter desteği zorunlu.
 - Erişilebilirlik: WCAG 2.2 AA. Metin ≥ 4,5:1; büyük metin, form alanı sınırı ve odak göstergesi ≥ 3:1. `#C8D1DC` açık zeminde yalnızca dekoratiftir (1,2-1,4:1); form ve odak sınırlarında `#3B5A7A` kullanılır. `#2D73AD` küçük metin rengi olarak kullanılmaz. Klavyeyle tam kullanım, mobil uyumlu düzen.
 
 **Güvenlik ve gizlilik**

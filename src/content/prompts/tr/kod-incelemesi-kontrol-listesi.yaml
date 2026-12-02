@@ -1,0 +1,76 @@
+title: Kodu kontrol listesiyle incele
+summary: Bir kod parçasını kıdemli bir gözden geçirenin kontrol listesiyle inceletir ve bulguları önem derecesi sütunu olan bir tabloya döker.
+purpose: Bir kod parçasındaki hata, güvenlik, okunabilirlik ve test eksiklerini belirli bir kontrol listesine göre bulmak ve önceliklendirmek.
+role: |
+  Sen, {{programlama_dili}} ile uzun süre çalışmış, yapıcı ve somut geri bildirim veren kıdemli bir yazılım geliştiricisin. Kod incelemelerinde önce doğruluğa ve güvenliğe, sonra okunabilirliğe bakarsın.
+context: |
+  Aşağıdaki kod, bir ekip arkadaşının birleştirme isteğinden alındı. Kodun amacı şu: {{kodun_amacı}}. İncelemeyi kodu yazan kişi okuyacak ve bulgulara göre düzeltme yapacak.
+  Kontrol listesi:
+  - Doğruluk: mantık hataları ve sınır durumları (boş girdi, sıfır, çok büyük değerler)
+  - Hata yönetimi: beklenmeyen girdinin ve dosya ya da ağ hatalarının ele alınması
+  - Güvenlik: girdinin doğrulanması, gizli bilgilerin kodda bulunmaması
+  - Okunabilirlik: adlandırma, işlev uzunluğu, tekrar eden kod
+  - Test edilebilirlik: eksik testler ve test edilmesi zor bağımlılıklar
+  Önem dereceleri:
+  - Kritik: yanlış sonuca, çökmeye ya da güvenlik açığına yol açan sorunlar
+  - Önemli: bakımı ya da performansı belirgin biçimde zorlaştıran sorunlar
+  - Öneri: okunabilirliği artıran küçük iyileştirmeler
+instructions:
+  - Kodu baştan sona oku ve amacına ulaşıp ulaşmadığını değerlendir.
+  - Kodu kontrol listesindeki her başlığa göre sırayla incele.
+  - Her bulgu için sorunun yerini, nedenini ve somut bir düzeltme önerisini yaz.
+  - Bulguları önem derecesine göre sırala; önce Kritik, sonra Önemli, en son Öneri.
+  - Tablonun altına kodun iyi yapılmış iki yönünü yaz.
+constraints:
+  - Önem derecesi için yalnızca Kritik, Önemli ve Öneri değerlerini kullan.
+  - Her bulguyu koddan gösterebileceğin bir kanıta dayandır; emin olmadığın bir noktayı "Doğrulanmalı" notuyla işaretle.
+  - Düzeltme önerilerini bir iki cümleyle, uygulanabilir biçimde yaz.
+outputFormat: |
+  Bir tablo yaz. Sütunlar şu sırada olsun: | Önem | Başlık | Konum | Sorun | Öneri |
+  Önem sütununa Kritik, Önemli ya da Öneri; Başlık sütununa kontrol listesindeki başlığı; Konum sütununa satır numarasını ya da işlev adını yaz.
+  Tablonun altına "Sorun bulunmayan başlıklar" ve "İyi yapılanlar" başlıklarıyla iki kısa liste ekle.
+exitPath: |
+  Kontrol listesindeki bir başlıkta sorun bulamazsan o başlığı "Sorun bulunmayan başlıklar" listesine yaz. Kodu değerlendirmek için gereken bir parça eksikse (ör. çağrılan bir işlevin tanımı), varsayımda bulunmak yerine hangi parçayı görmen gerektiğini belirt.
+input: |
+  <kod>
+  {{kod}}
+  </kod>
+variables:
+  - name: programlama_dili
+    label: Programlama dili
+    description: İncelenecek kodun yazıldığı dil.
+    example: Python
+  - name: kodun_amacı
+    label: Kodun amacı
+    description: Kodun ne yapması gerektiğini bir cümleyle anlatın.
+    example: Bir CSV dosyasındaki siparişlerin toplam tutarını hesaplamak
+  - name: kod
+    label: Kod
+    description: İncelenecek kod parçası. Parola, anahtar ve gerçek veri içermediğinden emin olun.
+    example: |-
+      def toplam_tutar(dosya_yolu):
+          satirlar = open(dosya_yolu).readlines()
+          toplam = 0
+          for satir in satirlar[1:]:
+              alanlar = satir.split(",")
+              toplam += float(alanlar[2])
+          return toplam / len(satirlar)
+    multiline: true
+whyItWorks:
+  summary: Rol ve bağlam (role prompting) incelemenin bakış açısını ve okuyucusunu belirler. Yapılandırılmış çıktı (structured output) ise bulguları karşılaştırılabilir ve önceliklendirilebilir kılar.
+  points:
+    - Kıdemli geliştirici rolü, incelemenin önce doğruluğa ve güvenliğe odaklanmasını sağlar; yüzeysel stil yorumları geri planda kalır.
+    - Kontrol listesi, modelin hangi açılardan bakacağını sabitler. Liste olmadan inceleme, modelin o an aklına gelen birkaç noktayla sınırlı kalabilir.
+    - Önem sütunu, düzeltmelerin sırasını belirlemenizi kolaylaştırır. Konum sütunu her bulguyu koddaki yerine bağlar ve bulguları denetlemenizi hızlandırır.
+    - '"Doğrulanmalı" notu ve eksik parça için tanımlanan çıkış yolu, modelin görmediği kod hakkında kesin yargılar vermesini azaltır.'
+techniques:
+  - rol-ve-baglam
+  - yapilandirilmis-cikti
+useCase: kod
+level: orta
+cautions:
+  - Önerilen düzeltmeleri okuyun ve uygulamadan önce bir test ortamında çalıştırın; öneriler yeni hatalar içerebilir.
+  - Kodda parola, API anahtarı, erişim belirteci ya da müşteri verisi varsa prompta yapıştırmadan önce çıkarın.
+  - Modelin incelemesi, ekip içi kod incelemesinin ve otomatik testlerin yerini tutmaz.
+updated: 2026-11-30
+featured: false

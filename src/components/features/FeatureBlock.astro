@@ -1,0 +1,56 @@
+---
+import Badge from '../ui/Badge.astro';
+
+interface Props {
+  /** Fragment id of the section; the heading gets `${id}-heading`. */
+  id: string;
+  title: string;
+  /** Shows a status badge inside the heading, so it is announced with it. */
+  status?: 'preview' | 'soon';
+}
+
+const { id, title, status } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section id={id} class="block" aria-labelledby={headingId}>
+  <h2 id={headingId} class="block__title">
+    {title}
+    {
+      status && (
+        <>
+          {' '}
+          <Badge status={status} class="block__badge" />
+        </>
+      )
+    }
+  </h2>
+  <div class="block__body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .block {
+    min-width: 0;
+  }
+
+  .block__title {
+    font-size: var(--step-3);
+  }
+
+  /* The badge sits in the heading's text flow so the status is part of its name. */
+  .block__title :global(.block__badge) {
+    margin-inline-start: var(--space-3xs);
+    vertical-align: middle;
+    letter-spacing: normal;
+  }
+
+  .block__body {
+    margin-block-start: var(--space-s);
+  }
+
+  .block__body > :global(* + *) {
+    margin-block-start: var(--space-s);
+  }
+</style>

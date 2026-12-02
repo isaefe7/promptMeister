@@ -1,0 +1,45 @@
+---
+/**
+ * Renders prompt text inside a <pre>, marking "## " heading lines and {{variables}}.
+ * Everything is emitted on one line on purpose: whitespace in this template would
+ * become part of the <pre> text and of what the user copies. The <pre>'s text
+ * content is always exactly the prompt text.
+ */
+import { splitTemplate } from '../../lib/prompt';
+
+interface Props {
+  text: string;
+  id?: string;
+  class?: string;
+  /** Adds data-var spans that the workbench script can fill. */
+  interactive?: boolean;
+}
+
+const { text, id, class: className, interactive = false } = Astro.props;
+const lines = text.split('\n').map((line) => ({
+  heading: line.startsWith('## '),
+  segments: splitTemplate(line),
+}));
+const lastIndex = lines.length - 1;
+---
+
+<pre id={id} class:list={['prompt-text', className]} data-prompt-text={interactive ? '' : undefined}>{lines.map((line, index) => <Fragment><span class:list={['prompt-text__line', line.heading && 'prompt-text__line--heading']}>{line.segments.map((segment) => segment.type === 'text' ? segment.value : <span class="prompt-text__var" data-var={segment.name} data-empty>{`{{${segment.name}}}`}</span>)}</span>{index < lastIndex ? '\n' : ''}</Fragment>)}</pre>
+
+<style>
+  .prompt-text {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .prompt-text__line--heading {
+    font-weight: 700;
+  }
+
+  .prompt-text__var {
+    border-radius: var(--radius-tag);
+  }
+</style>

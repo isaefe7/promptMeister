@@ -1,0 +1,39 @@
+---
+import LibraryBrowser from '../components/library/LibraryBrowser.astro';
+import TechniqueGlossary from '../components/prompt/TechniqueGlossary.astro';
+import Badge from '../components/ui/Badge.astro';
+import Callout from '../components/ui/Callout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale } from '../i18n';
+import { getPrompts } from '../lib/prompts';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const prompts = await getPrompts(locale);
+---
+
+<PageHeader title={t.library.title} lead={t.library.lead}>
+  <p><Badge status="preview" /></p>
+</PageHeader>
+
+<Section>
+  <div class="library-page">
+    <Callout title={t.library.notice.title}>
+      <p>{t.library.notice.body}</p>
+    </Callout>
+    <TechniqueGlossary techniques={prompts.flatMap((entry) => entry.data.techniques)} />
+    <LibraryBrowser entries={prompts} />
+  </div>
+</Section>
+
+<style>
+  .library-page {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .library-page > * {
+    min-width: 0;
+  }
+</style>

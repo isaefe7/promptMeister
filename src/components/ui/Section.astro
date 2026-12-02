@@ -1,0 +1,28 @@
+---
+interface Props {
+  id?: string;
+  /** Background: page (#F5F5F3) or surface (#E2E6EB). */
+  tone?: 'page' | 'surface';
+  /** id of the heading that names this section. */
+  labelledBy?: string;
+  class?: string;
+}
+
+const { id, tone = 'page', labelledBy, class: className } = Astro.props;
+---
+
+<section id={id} class:list={['section', `section--${tone}`, className]} aria-labelledby={labelledBy}>
+  <div class="container">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: var(--space-section);
+  }
+
+  .section--surface {
+    background-color: var(--color-surface);
+  }
+</style>

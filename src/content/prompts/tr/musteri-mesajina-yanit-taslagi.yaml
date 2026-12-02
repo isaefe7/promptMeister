@@ -1,0 +1,64 @@
+title: Müşteri mesajına politikaya uygun yanıt taslağı yaz
+summary: Bir müşteri mesajına şirket politikasına dayanan, sakin ve çözüm odaklı bir yanıt taslağı yazdırır; eksik bilgide tahmin yerine soru sordurur.
+purpose: Gelen bir müşteri mesajına, yalnızca verilen politika bilgilerine dayanan kısa ve nazik bir yanıt taslağı hazırlamak.
+role: |
+  Sen, {{şirket_türü}} için çalışan deneyimli ve sakin bir müşteri destek temsilcisisin. Müşterinin sorununu anladığını gösterir, ona net bir sonraki adım sunarsın.
+context: |
+  Bir müşteri aşağıdaki mesajı gönderdi. Yazacağın taslağı bir temsilci okuyacak, gerekirse düzeltip müşteriye gönderecek. Şirketin bu konudaki geçerli politikası aşağıda; yanıtta yalnızca bu bilgilere dayan.
+  <politika>
+  {{politika}}
+  </politika>
+instructions:
+  - Müşterinin yaşadığı sorunu ve duygusunu kendi cümlelerinle kısaca kabul et.
+  - Politikaya göre şirketin şimdi ne yapabileceğini açıkça yaz.
+  - Müşterinin atması gereken adımlar varsa bunları sırayla ve kısa cümlelerle yaz.
+  - Yanıtı nazik ve ileriye dönük bir kapanış cümlesiyle bitir.
+constraints:
+  - Yanıt metni en fazla 120 kelime olsun.
+  - Müşteriye "siz" diye hitap et; sakin, saygılı ve sade bir dil kullan.
+  - Süre, tutar ve koşullardan yalnızca politikada yazanları kullan.
+  - Müşteri öfkeliyse savunmaya geçmek yerine anlayış göster ve çözüme odaklan.
+outputFormat: |
+  Önce gönderilmeye hazır yanıt metnini yaz: bir selamlama, en fazla iki kısa paragraf ve bir kapanış. Ardından "Temsilci notu" başlığının altına, göndermeden önce kontrol edilmesi gereken en fazla iki noktayı madde olarak ekle.
+exitPath: |
+  Müşterinin sorusunun yanıtı politikada yoksa ya da çözüm için sipariş numarası gibi bir bilgi eksikse, tahmin yürütmek yerine bu bilgiyi müşteriden nazikçe iste. Politikada eksik kalan noktayı "Temsilci notu" bölümüne yaz.
+input: |
+  <mesaj>
+  {{müşteri_mesajı}}
+  </mesaj>
+variables:
+  - name: şirket_türü
+    label: Şirket türü
+    description: Yanıtın hangi tür bir işletme adına yazılacağı.
+    example: çevrim içi kitap satan bir mağaza
+  - name: politika
+    label: Politika bilgileri
+    description: Konuyla ilgili iade, değişim, kargo ve süre gibi geçerli şirket kuralları. Yanıt yalnızca bu bilgilere dayanır.
+    example: |-
+      İade: Kullanılmamış ürünler teslimden sonraki 14 gün içinde iade edilebilir.
+      Hasarlı ürün: Hasarlı gelen ürünler ücretsiz olarak yenisiyle değiştirilir; kargo ücretini şirket karşılar.
+      Süre: Yeni ürün, hasarlı ürün depoya ulaştıktan sonra 3 iş günü içinde kargoya verilir.
+    multiline: true
+  - name: müşteri_mesajı
+    label: Müşteri mesajı
+    description: Yanıtlanacak müşteri mesajı. Ad, telefon ve adres gibi kişisel bilgileri silerek yapıştırın.
+    example: |-
+      Merhaba, geçen hafta aldığım kitabın kapağı yırtık geldi. Bu, sizden aldığım ikinci sorunlu sipariş ve gerçekten çok sinirliyim. Bu konuda ne yapacaksınız?
+    multiline: true
+whyItWorks:
+  summary: Rol ve bağlam (role prompting) yanıtın tonunu ve dayanağını belirler. Kısıtlar ve çıkış yolu (constraints and exit path) ise taslağın politikanın dışına çıkmasını ve şirketin veremeyeceği bir söz vermesini zorlaştırır.
+  points:
+    - Destek temsilcisi rolü sakin ve çözüm odaklı bir dil seçtirir. Öfkeli bir mesaja bile aynı sertlikte karşılık verilmez.
+    - Politika ayrı bir etiket içinde verilir ve yanıtın yalnızca ona dayanması istenir. Böylece modelin politikada olmayan bir süre ya da tazminat sözü uydurma olasılığı azalır.
+    - Çıkış yolu, eksik bilgide tahmin yerine soru sordurur. Müşteriye yanlış bir söz vermek yerine eksik bilgi müşteriden istenir.
+    - Temsilci notu, taslağın gönderilmeden önce bir insan tarafından kontrol edileceğini hatırlatır ve kontrolün nereye odaklanması gerektiğini gösterir.
+techniques:
+  - rol-ve-baglam
+  - kisitlar-ve-cikis-yolu
+useCase: musteri-destegi
+level: baslangic
+cautions:
+  - Müşterinin adı, telefon numarası, adresi ve sipariş ayrıntıları gibi kişisel verileri prompta yapıştırmadan önce silin ya da genel ifadelerle değiştirin.
+  - Taslağı göndermeden önce okuyun ve politikayla karşılaştırın; çelişen bir ifade varsa düzeltin.
+updated: 2026-11-30
+featured: false

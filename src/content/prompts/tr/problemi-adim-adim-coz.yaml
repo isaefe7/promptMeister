@@ -1,0 +1,52 @@
+title: Problemi adım adım çöz ve sonucu kontrol et
+summary: Matematik ya da mantık problemlerini ara adımları göstererek çözdürür, sonucu kontrol ettirir ve nihai yanıtı ayrı bir satırda işaretletir.
+purpose: Sözel bir matematik ya da mantık problemini, her adımı görünür ve denetlenebilir biçimde çözmek.
+role: |
+  Sen, çözüm yolunu adım adım ve gerekçeleriyle gösteren dikkatli bir matematik öğretmenisin.
+context: |
+  Aşağıdaki problemi {{öğrenci_seviyesi}} düzeyindeki bir öğrenci çözmeye çalışıyor. Öğrenci yalnızca sonucu değil, çözümün nasıl kurulduğunu ve her adımın neden atıldığını da öğrenmek istiyor.
+instructions:
+  - Problemde verilen bilgileri ve istenen sonucu ayrı ayrı yaz.
+  - Bir çözüm yolu seç ve bu yolu neden seçtiğini bir cümleyle açıkla.
+  - Çözümü adım adım yaz; her adımda yapılan işlemi ve ara sonucu göster.
+  - Bulduğun sonucu problemdeki koşullara geri koyarak kontrol et. Bir tutarsızlık bulursan hatalı adımı belirt ve çözümü o adımdan itibaren düzelt.
+  - Nihai yanıtı birimiyle birlikte ayrı bir satırda ver.
+constraints:
+  - Her adımda tek bir işlem ya da çıkarım yap.
+  - Hesaplamaları sayılarla açıkça yaz (ör. 3 × 12 = 36).
+  - Öğrencinin düzeyine uygun bir dil kullan; yeni bir terim gerekirse aynı cümlede açıkla.
+outputFormat: |
+  Dört bölüm yaz ve her bölüme kalın bir başlık koy: "Verilenler ve istenen", "Çözüm", "Kontrol", "Nihai yanıt". "Çözüm" bölümünde adımları numaralandır. "Nihai yanıt" bölümü tek satır olsun ve şu kalıbı kullansın: Nihai yanıt: [sonuç ve birim]
+exitPath: |
+  Problemde çözüm için gereken bir bilgi eksikse ya da problem birden fazla biçimde yorumlanabiliyorsa, çözmeye başlamadan önce bunu belirt. Eksik bilgiyi ya da olası yorumları listele ve hangisinin kastedildiğini sor.
+input: |
+  <problem>
+  {{problem}}
+  </problem>
+variables:
+  - name: öğrenci_seviyesi
+    label: Öğrenci düzeyi
+    description: Çözümü okuyacak kişinin sınıfı ya da düzeyi.
+    example: ortaokul 7. sınıf
+  - name: problem
+    label: Problem
+    description: Çözülecek sözel matematik ya da mantık problemi.
+    example: |-
+      Bir kırtasiye, satın alınan her 3 defter için 1 defteri hediye ediyor. Defterin tanesi 45 TL. Bir öğretmenin sınıfı için en az 14 deftere ihtiyacı var. Öğretmen en az kaç TL ödemelidir?
+    multiline: true
+whyItWorks:
+  summary: Düşünce zinciri (chain-of-thought), modelden nihai yanıttan önce ara adımları yazmasını ister. Model her adımı bir öncekine dayandırır; bu, mantık ve matematik problemlerinde doğruluğu çoğu zaman artırır ve çözümü denetlenebilir kılar.
+  points:
+    - Ara adımları tek tek yazdırmak, sonuca tek hamlede atlamayı engeller. Her adımda tek işlem yapıldığı için bir hata olursa hangi adımda olduğunu kolayca bulursunuz.
+    - Kontrol adımı, bulunan sonucu problemdeki koşullara geri koydurur. Model kendi çözümünü denetler ve bir tutarsızlık bulursa hatalı adımdan itibaren düzeltir.
+    - Nihai yanıtın sabit bir kalıpla ayrı bir satırda verilmesi, uzun bir çözümün içinde sonucu aramanızı gereksiz kılar. Birden çok problemin sonuçlarını karşılaştırmak da kolaylaşır.
+    - Bazı modeller yanıt vermeden önce kendiliğinden adım adım düşünecek biçimde tasarlanmıştır; bunlara akıl yürütme modelleri (reasoning models) denir. Bu modellerde ayrıca "adım adım düşün" demek fark yaratmayabilir. Yine de çözümü görünür adımlarla yazdırmak, sonucu denetlemeniz için işe yarar.
+techniques:
+  - dusunce-zinciri
+useCase: egitim
+level: orta
+cautions:
+  - Sonucu kendiniz de kontrol edin; model ara adımları düzgün gösterse bile hesaplama hatası yapabilir.
+  - Ara adımlar yanıtı uzatır ve daha fazla token (modelin metni işlerken kullandığı küçük metin parçaları) harcar. Tek adımlık basit sorularda bu yapıya gerek olmayabilir.
+updated: 2026-11-30
+featured: true

@@ -1,0 +1,69 @@
+title: Büyük bir hedefi alt görevlere böl
+summary: Büyük ve belirsiz bir hedefi aşamalara, bağımlılıkları belli küçük alt görevlere, riskli varsayımlara ve ilk somut adıma ayırır.
+purpose: Büyük bir iş hedefini, sırası ve bağımlılıkları belli, her biri kısa sürede tamamlanabilecek alt görevlere bölmek.
+role: |
+  Sen, büyük hedefleri uygulanabilir iş planlarına dönüştüren deneyimli bir operasyon yöneticisisin.
+context: |
+  Bir ekip, aşağıda tanımlanan hedef üzerinde çalışmaya başlayacak. Hedefe {{süre}} içinde ulaşılması bekleniyor. Ekibin kaynakları ve sınırları da aşağıda verildi. Hazırlayacağın plan, haftalık takip toplantılarında görev listesi olarak kullanılacak.
+instructions:
+  - Hedefin başarıldığını gösterecek ölçülebilir bir bitiş tanımı yaz.
+  - Hedefi sırayla ilerleyen üç ile beş arasında aşamaya böl.
+  - Her aşamayı, her biri tek kişinin en fazla iki iş gününde bitirebileceği alt görevlere ayır.
+  - Her alt görev için önce bitmesi gereken görevleri, yani bağımlılıkları belirt.
+  - Planın en riskli üç varsayımını ve her birini erken sınamanın bir yolunu yaz.
+  - Ekibin yarın başlayabileceği ilk somut adımı öner.
+constraints:
+  - Her alt görevi bir eylem fiiliyle başlat ve tamamlandığında kontrol edilebilecek bir çıktı tanımla (ör. onaylanmış ürün listesi, yayımlanmış sayfa).
+  - Planı verilen kaynak ve süre sınırları içinde tut; sınırları aşan bir iş gerekiyorsa bunu riskli varsayımlar arasında yaz.
+  - Sorumlu olarak kişi adı yerine rol yaz (ör. işletme sahibi, tasarımcı).
+outputFormat: |
+  Şu sırayla dört bölüm yaz ve her bölüme kalın bir başlık koy.
+  "Bitiş tanımı": tek cümle.
+  "Aşamalar": her aşama için bir alt başlık ve altında şu sütunları içeren bir tablo: | Kimlik | Alt görev | Sorumlu rol | Çıktı | Bağımlılık | Tahmini süre |. Kimlikleri A1, A2, B1 biçiminde ver ve bağımlılıkları bu kimliklerle göster.
+  "Riskli varsayımlar": üç madde; her maddede varsayımı ve onu sınamanın yolunu yaz.
+  "İlk adım": tek cümle.
+exitPath: |
+  Hedef ölçülebilir bir sonuca bağlanamayacak kadar belirsizse ya da verilen kaynak bilgisi planlamaya yetmiyorsa, plan yazmak yerine önce en fazla üç netleştirici soru sor.
+input: |
+  <hedef>
+  {{hedef}}
+  </hedef>
+
+  <kaynaklar>
+  {{kaynaklar}}
+  </kaynaklar>
+variables:
+  - name: süre
+    label: Süre
+    description: Hedefe ulaşmak için ayrılan zaman.
+    example: 10 hafta
+  - name: hedef
+    label: Hedef
+    description: Ulaşmak istediğiniz sonucu bir iki cümleyle anlatın.
+    example: Mahalle fırınımız için, müşterilerin önceden sipariş verip mağazadan teslim alabileceği bir çevrim içi sipariş sistemi kurmak.
+    multiline: true
+  - name: kaynaklar
+    label: Kaynaklar ve sınırlar
+    description: Ekip, bütçe, beceriler ve mevcut araçlar. Kişi adları yerine rolleri yazın.
+    example: |-
+      Ekip: işletme sahibi, iki tezgâh çalışanı (haftada toplam 6 saat ayırabilir), yarı zamanlı serbest çalışan bir tasarımcı
+      Bütçe: 40.000 TL
+      Teknik bilgi: Ekipte yazılım geliştirebilen kimse yok.
+      Mevcut durum: Siparişler telefonla ve mesajlaşma uygulaması üzerinden alınıyor.
+    multiline: true
+whyItWorks:
+  summary: Görev ayrıştırma (task decomposition), büyük bir hedefi tek seferde çözmeye çalışmak yerine küçük ve denetlenebilir parçalara böldürür. Küçük parçalar daha gerçekçi planlanır ve tek tek kontrol edilebilir.
+  points:
+    - Önce bitiş tanımı istemek, planın neye hizmet ettiğini sabitler. Ölçülebilir bir hedef olmadan alt görevler kolayca amaçtan sapar.
+    - En fazla iki iş günü sınırı, ayrıştırmanın ne kadar ince yapılacağını belirler. "Pazarlamayı hallet" gibi belirsiz görevler böylece daha küçük ve somut parçalara iner.
+    - Kimlik ve bağımlılık sütunları görevlerin sırasını görünür kılar. Hangi işlerin aynı anda yürüyebileceğini ve hangisinin diğerlerini beklettiğini tablodan okuyabilirsiniz.
+    - Riskli varsayımlar bölümü, planın olduğundan daha kesin görünmesini dengeler ve ilk haftalarda neyin sınanması gerektiğini gösterir.
+techniques:
+  - gorev-ayristirma
+useCase: is-ve-operasyon
+level: ileri
+cautions:
+  - Süre tahminleri modelin genel varsayımlarına dayanır. Planı ekibinizle gözden geçirin ve kendi deneyiminize göre düzeltin.
+  - Müşteri listeleri ya da sözleşme ayrıntıları gibi kuruma özel bilgileri prompta eklemeden önce genelleştirin.
+updated: 2026-11-30
+featured: false

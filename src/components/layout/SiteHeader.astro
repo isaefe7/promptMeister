@@ -1,0 +1,207 @@
+---
+import { getDictionary, getLocale, normalizePathname, pathTo, type RouteKey } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+import Logo from './Logo.astro';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const current = normalizePathname(Astro.url.pathname);
+
+const items: { route: RouteKey; label: string }[] = [
+  { route: 'features', label: t.common.nav.features },
+  { route: 'library', label: t.common.nav.library },
+  { route: 'about', label: t.common.nav.about },
+  { route: 'contact', label: t.common.nav.contact },
+];
+
+const links = items.map((item) => {
+  const href = pathTo(item.route, locale);
+  const exact = current === href;
+  const inside = !exact && current.startsWith(href);
+  // "page" on the page itself; "true" on its sub-pages (e.g. a prompt inside the library).
+  const ariaCurrent: 'page' | 'true' | undefined = exact ? 'page' : inside ? 'true' : undefined;
+  return { ...item, href, current: ariaCurrent };
+});
+---
+
+<header class="site-header" data-site-header>
+  <div class="container site-header__inner">
+    <Logo />
+    <nav class="site-nav" aria-label={t.common.a11y.mainNav}>
+      <button
+        type="button"
+        class="site-nav__toggle"
+        aria-expanded="false"
+        aria-controls="site-nav-list"
+        data-nav-toggle
+      >
+        <span class="site-nav__toggle-icon site-nav__toggle-icon--open"><Icon name="menu" size={22} /></span>
+        <span class="site-nav__toggle-icon site-nav__toggle-icon--close"><Icon name="close" size={22} /></span>
+        <span>{t.common.a11y.menu}</span>
+      </button>
+      <ul class="site-nav__list" id="site-nav-list" data-nav-list>
+        {
+          links.map((link) => (
+            <li>
+              <a class="site-nav__link" href={link.href} aria-current={link.current}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+    background-color: var(--color-page);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    min-height: var(--header-height);
+  }
+
+  .site-nav__toggle {
+    display: none;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--touch-target);
+    padding: 0.5rem 0.75rem;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: var(--color-ink);
+    font-weight: 650;
+  }
+
+  .site-nav__toggle-icon {
+    display: inline-flex;
+  }
+
+  .site-nav__toggle-icon--close,
+  .site-nav__toggle[aria-expanded='true'] .site-nav__toggle-icon--open {
+    display: none;
+  }
+
+  .site-nav__toggle[aria-expanded='true'] .site-nav__toggle-icon--close {
+    display: inline-flex;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .site-nav__link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+
+  .site-nav__link[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+    text-decoration-color: var(--color-link);
+    font-weight: 750;
+  }
+
+  /* Dar ekranlar: JS varsa liste "Menü" düğmesiyle açılır; JS yoksa bağlantılar alt satıra sarılır. */
+  @media (max-width: 53.75rem) {
+    /* Without JS the wrapped header is taller than scroll-padding allows, so it does not stick. */
+    :global(html:not(.js)) .site-header {
+      position: relative;
+    }
+
+    :global(.js) .site-nav__toggle {
+      display: inline-flex;
+    }
+
+    :global(.js) .site-nav__list {
+      display: none;
+    }
+
+    :global(.js) .site-header[data-nav-open] .site-nav__list {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      gap: 0;
+      padding: var(--space-2xs) var(--gutter) var(--space-s);
+      background-color: var(--color-page);
+      border-block-end: var(--border-width) solid var(--color-rule);
+    }
+
+    :global(.js) .site-header[data-nav-open] .site-nav__link {
+      display: flex;
+      width: 100%;
+      padding-block: var(--space-2xs);
+      font-size: var(--step-1);
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const list = header?.querySelector<HTMLElement>('[data-nav-list]');
+
+  if (header && toggle && list) {
+    const desktop = window.matchMedia('(min-width: 53.8125rem)');
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      header.toggleAttribute('data-nav-open', open);
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (isOpen() && event.target instanceof Node && !header.contains(event.target)) setOpen(false);
+    });
+
+    header.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (isOpen() && next instanceof Node && !header.contains(next)) setOpen(false);
+    });
+
+    list.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+    });
+
+    desktop.addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>

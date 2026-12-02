@@ -1,0 +1,138 @@
+---
+import { getDictionary, getLocale, pathTo, type RouteKey } from '../../i18n';
+import Section from '../ui/Section.astro';
+import SectionIntro from './SectionIntro.astro';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const faq = t.home.faq;
+
+// Answers that end with a link to another page.
+const linkRoutes: Record<string, RouteKey> = {
+  schedule: 'features',
+  data: 'privacy',
+  contribute: 'contact',
+};
+---
+
+<Section tone="surface" labelledBy="home-faq-title">
+  <div class="faq">
+    <SectionIntro id="home-faq-title" title={faq.title} />
+    <div class="faq__list">
+      {
+        faq.items.map((item) => {
+          const route = linkRoutes[item.id];
+          return (
+            <details class="faq__item">
+              <summary class="faq__summary">
+                <span class="faq__question">{item.question}</span>
+                <span class="faq__marker" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__answer">
+                {item.answer.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+                {item.link && route && (
+                  <p>
+                    {item.link.before}
+                    <a href={pathTo(route, locale)}>{item.link.label}</a>
+                    {item.link.after}
+                  </p>
+                )}
+              </div>
+            </details>
+          );
+        })
+      }
+    </div>
+  </div>
+</Section>
+
+<style>
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-l) var(--space-2xl);
+    align-items: start;
+  }
+
+  @media (min-width: 60rem) {
+    .faq {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+
+  .faq__list {
+    min-width: 0;
+    max-width: 48rem;
+    border-block-end: var(--border-width) solid var(--color-ink-soft);
+  }
+
+  .faq__item {
+    border-block-start: var(--border-width) solid var(--color-ink-soft);
+  }
+
+  .faq__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: var(--touch-target);
+    padding-block: var(--space-s);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__summary:hover .faq__question {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .faq__question {
+    min-width: 0;
+  }
+
+  /* Plus sign that turns into a minus when open. */
+  .faq__marker {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .faq__marker::before,
+  .faq__marker::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    margin-block-start: -1px;
+    background-color: var(--color-ink);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .faq__marker::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__item[open] .faq__marker::after {
+    transform: rotate(0deg);
+  }
+
+  .faq__answer {
+    max-width: var(--measure);
+    padding-block-end: var(--space-m);
+  }
+
+  .faq__answer > * + * {
+    margin-block-start: var(--space-xs);
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+  /** Renders a link when set, otherwise a <button>. */
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'on-dark';
+  size?: 'md' | 'sm';
+  type?: 'button' | 'submit' | 'reset';
+  icon?: IconName;
+  iconPosition?: 'start' | 'end';
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  icon,
+  iconPosition = 'start',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = ['btn', `btn--${variant}`, size === 'sm' && 'btn--sm', className];
+const iconSize = size === 'sm' ? 16 : 18;
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...rest}>
+      {icon && iconPosition === 'start' && <Icon name={icon} size={iconSize} />}
+      <slot />
+      {icon && iconPosition === 'end' && <Icon name={icon} size={iconSize} />}
+    </a>
+  ) : (
+    <button type={type} class:list={classes} {...rest}>
+      {icon && iconPosition === 'start' && <Icon name={icon} size={iconSize} />}
+      <slot />
+      {icon && iconPosition === 'end' && <Icon name={icon} size={iconSize} />}
+    </button>
+  )
+}

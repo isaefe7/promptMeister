@@ -1,0 +1,159 @@
+---
+import { Image } from 'astro:assets';
+import { getDictionary, getLocale, pathTo } from '../../i18n';
+import { logoLockup } from '../../lib/brand';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const year = new Date().getUTCFullYear();
+
+const siteLinks = [
+  { href: pathTo('home', locale), label: t.common.nav.home },
+  { href: pathTo('features', locale), label: t.common.nav.features },
+  { href: pathTo('library', locale), label: t.common.nav.library },
+  { href: pathTo('about', locale), label: t.common.nav.about },
+];
+
+const contactLinks = [
+  { href: pathTo('contact', locale), label: t.common.nav.contact },
+  { href: pathTo('privacy', locale), label: t.common.nav.privacy },
+];
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      {
+        logoLockup ? (
+          <Image src={logoLockup} alt={t.common.footer.lockupAlt} width={160} densities={[1, 2]} class="site-footer__lockup" />
+        ) : (
+          <p class="site-footer__name">{t.common.site.name}</p>
+        )
+      }
+      <p class="site-footer__about">{t.common.footer.about}</p>
+      <p class="site-footer__tagline">{t.common.site.tagline}</p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label={t.common.a11y.footerNav}>
+      <div>
+        <h2 class="site-footer__heading">{t.common.footer.siteHeading}</h2>
+        <ul class="site-footer__list">
+          {
+            siteLinks.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 class="site-footer__heading">{t.common.footer.contactHeading}</h2>
+        <ul class="site-footer__list">
+          {
+            contactLinks.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={`mailto:${t.common.site.email}`} class="site-footer__email">
+              {t.common.site.email}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p>{t.common.site.copyright(year)}</p>
+    <p>{t.common.footer.privacyNote}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-block-start: auto;
+    padding-block: var(--space-xl) var(--space-m);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 64rem) {
+    .site-footer__grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+
+  .site-footer__brand > * + * {
+    margin-block-start: var(--space-xs);
+  }
+
+  .site-footer__name {
+    font-size: var(--step-2);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .site-footer__lockup {
+    width: 160px;
+    height: auto;
+  }
+
+  .site-footer__about {
+    max-width: 44ch;
+    color: var(--color-ink-soft);
+  }
+
+  .site-footer__tagline {
+    font-weight: 700;
+  }
+
+  .site-footer__nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    gap: var(--space-l);
+  }
+
+  .site-footer__heading {
+    font-size: var(--step-0);
+    font-weight: 750;
+    letter-spacing: 0;
+    margin-block-end: var(--space-2xs);
+  }
+
+  .site-footer__list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .site-footer__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--color-ink);
+  }
+
+  .site-footer__email {
+    overflow-wrap: anywhere;
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+</style>

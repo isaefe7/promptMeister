@@ -1,0 +1,146 @@
+---
+import ContactForm from '../components/contact/ContactForm.astro';
+import { CONTACT_TOPICS } from '../components/contact/topics';
+import CopyButton from '../components/ui/CopyButton.astro';
+import Icon from '../components/ui/Icon.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale } from '../i18n';
+
+const t = getDictionary(getLocale(Astro));
+const c = t.contact;
+const email = t.common.site.email;
+---
+
+<PageHeader title={c.title} lead={c.lead}>
+  <div class="contact-email">
+    <a class="contact-email__link" href={`mailto:${email}`}>
+      <Icon name="mail" size={22} />
+      <span class="contact-email__address">{email}</span>
+    </a>
+    <CopyButton
+      text={email}
+      label={t.common.actions.copyEmail}
+      copiedLabel={t.common.actions.emailCopied}
+      failedLabel={t.common.actions.copyFailed}
+      size="md"
+    />
+  </div>
+</PageHeader>
+
+<Section tone="surface" labelledBy="contact-topics-heading">
+  <div class="contact-block">
+    <h2 id="contact-topics-heading">{c.topics.heading}</h2>
+    <p class="contact-intro">{c.topics.intro}</p>
+    <ul class="contact-topics">
+      {
+        CONTACT_TOPICS.map((id) => (
+          <li class="contact-topic">
+            <h3 class="contact-topic__title">{c.topics.items[id].label}</h3>
+            <p class="contact-topic__text">{c.topics.items[id].description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Section>
+
+<Section labelledBy="contact-form-heading">
+  <div class="contact-layout">
+    <div class="contact-block">
+      <h2 id="contact-form-heading">{c.form.heading}</h2>
+      <p class="contact-intro">{c.form.intro}</p>
+    </div>
+    <ContactForm />
+  </div>
+</Section>
+
+<style>
+  .contact-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-m);
+    margin-block-start: var(--space-l);
+  }
+
+  .contact-email > * {
+    min-width: 0;
+  }
+
+  .contact-email__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--touch-target);
+    max-width: 100%;
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .contact-email__link :global(svg) {
+    flex: none;
+  }
+
+  .contact-email__address {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-block {
+    min-width: 0;
+  }
+
+  .contact-block > * + * {
+    margin-block-start: var(--space-s);
+  }
+
+  .contact-block > * + .contact-topics {
+    margin-block-start: var(--space-l);
+  }
+
+  .contact-intro {
+    max-width: var(--measure);
+    color: var(--color-ink-soft);
+  }
+
+  .contact-topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l) var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-topic {
+    min-width: 0;
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-ink-soft);
+  }
+
+  .contact-topic__title {
+    font-size: var(--step-1);
+  }
+
+  .contact-topic__text {
+    margin-block-start: var(--space-2xs);
+    color: var(--color-ink-soft);
+  }
+
+  .contact-layout {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .contact-layout > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .contact-layout {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+  }
+</style>

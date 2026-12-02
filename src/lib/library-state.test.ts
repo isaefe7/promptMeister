@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_LIBRARY_STATE,
+  filterAndSort,
+  formatCount,
+  parseLibraryState,
+  serializeLibraryState,
+  type LibraryItem,
+} from './library-state';
+
+const allowed = {
+  techniques: ['rol-ve-baglam', 'az-ornekli'],
+  useCases: ['egitim', 'kod'],
+  levels: ['baslangic', 'orta', 'ileri'],
+};
+
+describe('parseLibraryState', () => {
+  it('reads known values', () => {
+    const state = parseLibraryState(
+      new URLSearchParams('q=öğren&teknik=az-ornekli&alan=kod&seviye=orta&sira=title'),
+      allowed,
+    );
+    expect(state).toEqual({ q: 'öğren', technique: 'az-ornekli', useCase: 'kod', level: 'orta', sort: 'title' });
+  });
+
+  it('ignores unknown or hostile values', () => {
+    const state = parseLibraryState(
+      new URLSearchParams('teknik=<script>alert(1)</script>&seviye=xyz&alan=&sira=random'),
+      allowed,
+    );
+    expect(state).toEqual(DEFAULT_LIBRARY_STATE);
+  });
+
+  it('trims the query and caps it at 100 characters', () => {
+    expect(parseLibraryState(new URLSearchParams('q=%20%20kod%20%20'), allowed).q).toBe('kod');
+    expect(parseLibraryState(new URLSearchParams(`q=${'a'.repeat(150)}`), allowed).q).toHaveLength(100);
+  });
+
+  it('uses the first value of a repeated key', () => {
+    expect(parseLibraryState(new URLSearchParams('seviye=orta&seviye=ileri'), allowed).level).toBe('orta');
+  });
+});
+
+describe('serializeLibraryState', () => {
+  it('omits defaults', () => {
+    expect(serializeLibraryState(DEFAULT_LIBRARY_STATE)).toBe('');
+  });
+
+  it('encodes Turkish characters and uses Turkish parameter names', () => {
+    expect(serializeLibraryState({ ...DEFAULT_LIBRARY_STATE, q: 'öğren', level: 'orta' })).toBe(
+      'q=%C3%B6%C4%9Fren&seviye=orta',
+    );
+    expect(serializeLibraryState({ ...DEFAULT_LIBRARY_STATE, technique: 'az-ornekli', useCase: 'kod', sort: 'title' })).toBe(
+      'teknik=az-ornekli&alan=kod&sira=title',
+    );
+  });
+
+  it('round-trips through parseLibraryState', () => {
+    const state = { q: 'json veri', technique: 'rol-ve-baglam', useCase: 'egitim', level: 'ileri', sort: 'title' as const };
+    expect(parseLibraryState(new URLSearchParams(serializeLibraryState(state)), allowed)).toEqual(state);
+  });
+});
+
+function item(title: string, overrides: Partial<LibraryItem> = {}): LibraryItem {
+  return {
+    title,
+    search: title.toLocaleLowerCase('tr-TR'),
+    techniques: ['rol-ve-baglam'],
+    useCase: 'egitim',
+    level: 'baslangic',
+    order: 0,
+    ...overrides,
+  };
+}
+
+describe('filterAndSort', () => {
+  const items: LibraryItem[] = [
+    item('Öğrenciye kavram anlat', { order: 0, search: 'ogrenciye kavram anlat' }),
+    item('Çeviri kontrolü', { order: 1, search: 'ceviri kontrolu', level: 'orta', techniques: ['az-ornekli'] }),
+    item('Cevap taslağı', { order: 2, search: 'cevap taslagi', level: 'orta', useCase: 'kod' }),
+    item('İnceleme listesi', { order: 3, search: 'inceleme listesi', level: 'ileri', useCase: 'kod' }),
+    item('Ilık başlangıç', { order: 4, search: 'ilik baslangic', level: 'ileri' }),
+  ];
+
+  it('keeps the original (level) order by default', () => {
+    expect(filterAndSort(items, DEFAULT_LIBRARY_STATE).map((entry) => entry.order)).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('sorts titles with Turkish collation', () => {
+    const titles = filterAndSort(items, { ...DEFAULT_LIBRARY_STATE, sort: 'title' }).map((entry) => entry.title);
+    expect(titles).toEqual(['Cevap taslağı', 'Çeviri kontrolü', 'Ilık başlangıç', 'İnceleme listesi', 'Öğrenciye kavram anlat']);
+  });
+
+  it('combines the query with every filter', () => {
+    const state = { ...DEFAULT_LIBRARY_STATE, q: 'LİSTE', useCase: 'kod', level: 'ileri' };
+    expect(filterAndSort(items, state).map((entry) => entry.title)).toEqual(['İnceleme listesi']);
+    expect(filterAndSort(items, { ...DEFAULT_LIBRARY_STATE, technique: 'az-ornekli' })).toHaveLength(1);
+    expect(filterAndSort(items, { ...DEFAULT_LIBRARY_STATE, q: 'yok-boyle-bir-sey' })).toEqual([]);
+  });
+});
+
+describe('formatCount', () => {
+  it('fills {placeholders} in a template', () => {
+    expect(formatCount('{total} prompttan {shown} tanesi gösteriliyor.', { total: 12, shown: 4 })).toBe(
+      '12 prompttan 4 tanesi gösteriliyor.',
+    );
+    expect(formatCount('{total} prompt', { total: 1 })).toBe('1 prompt');
+  });
+});

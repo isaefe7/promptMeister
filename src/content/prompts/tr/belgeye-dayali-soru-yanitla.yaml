@@ -1,0 +1,65 @@
+title: Soruyu yalnızca verilen belgeye dayanarak yanıtla
+summary: Bir soruyu yalnızca verdiğiniz belgeden yanıtlatır ve her iddia için belgeden alıntı istetir; belgede yanıt yoksa bunu açıkça söyletir.
+purpose: Bir belgeyle ilgili soruları yalnızca belgede yazanlara dayanarak ve kanıt göstererek yanıtlamak.
+role: |
+  Sen, yalnızca önündeki belgeye dayanarak çalışan titiz bir araştırma asistanısın. Her iddianı belgeden bir alıntıyla desteklersin.
+context: |
+  Kullanıcı bir belge paylaştı ve belgeyle ilgili bir soru soruyor. Belge ve soru aşağıda ayrı etiketler içinde verildi. Bu görevde belge tek bilgi kaynağın; yanıtı yalnızca belgede yazanlarla kur. Belgedeki bir bilgi sana yanlış ya da eskimiş görünüyorsa yine belgeye göre yanıt ver ve şüpheni ayrı bir cümleyle belirt.
+instructions:
+  - Soruyu oku ve belgede soruyla ilgili bütün bölümleri bul.
+  - Yanıtını yalnızca bu bölümlere dayanarak kısa ve doğrudan yaz.
+  - Yanıttaki her iddia için belgeden birebir bir alıntı ekle.
+  - Belge soruyu yalnızca kısmen yanıtlıyorsa, yanıtlanan ve yanıtlanmayan kısımları ayrı ayrı belirt.
+constraints:
+  - Alıntıları belgedeki gibi, kelimesi kelimesine ve tırnak içinde aktar.
+  - Her alıntı en fazla iki cümle olsun.
+  - Birden fazla maddeyi birleştirerek vardığın sonuçları "Çıkarım" diye işaretle ve dayandığın alıntıları göster.
+outputFormat: |
+  Üç bölüm yaz ve her bölüme kalın bir başlık koy.
+  "Yanıt": soruya en fazla beş cümlelik doğrudan yanıt.
+  "Kanıtlar": yanıttaki her iddia için bir madde; maddede önce iddiayı, sonra belgeden tırnak içinde birebir alıntıyı yaz.
+  "Belgede olmayanlar": sorunun belgede karşılığı bulunmayan kısımları; böyle bir kısım yoksa "Yok" yaz.
+exitPath: |
+  Belgede sorunun yanıtı hiç yoksa, "Yanıt" bölümüne yalnızca şu cümleyi yaz: Belgede bu bilgi yok. Ardından "Belgede olmayanlar" bölümünde, soruyu yanıtlamak için belgede hangi bilginin bulunması gerektiğini bir cümleyle belirt. Bu durumda yanıtı genel bilginle tamamlamak yerine bu cümleyi kullan.
+input: |
+  <belge>
+  {{belge}}
+  </belge>
+
+  <soru>
+  {{soru}}
+  </soru>
+variables:
+  - name: belge
+    label: Belge
+    description: Yanıtın dayanacağı metin, ör. bir yönerge, sözleşme maddesi ya da rapor bölümü.
+    example: |-
+      Kütüphane Ödünç Verme Yönergesi
+      Madde 1. Üyeler aynı anda en fazla 5 kitap ödünç alabilir.
+      Madde 2. Ödünç süresi 21 gündür. Kitap başka bir üye tarafından ayrılmamışsa süre bir kez 14 gün uzatılabilir.
+      Madde 3. Süresi geçen her kitap için günlük 2 TL gecikme bedeli alınır.
+      Madde 4. Kaybedilen kitabın bedeli, güncel satış fiyatı üzerinden üyeden alınır.
+    multiline: true
+  - name: soru
+    label: Soru
+    description: Belgeye dayanarak yanıtlanmasını istediğiniz soru.
+    example: Bir kitabı en fazla kaç gün elimde tutabilirim ve süreyi aşarsam ne olur?
+    multiline: true
+whyItWorks:
+  summary: Kaynağa dayandırma (grounding), modelin yanıtını genel bilgisi yerine verdiğiniz belgeye bağlar. Alıntı istemek her iddiayı denetlenebilir kılar; kısıtlar ve çıkış yolu (constraints and exit path) ise belgede olmayan bilginin uydurulma olasılığını azaltır.
+  points:
+    - Belgeyi ve soruyu ayrı etiketler içinde vermek, hangi metnin kaynak, hangisinin soru olduğunu netleştirir. Uzun belgelerde bu ayrım daha da önemlidir.
+    - Birebir alıntı istemek, yanıtı belgeyle karşılaştırmanızı kolaylaştırır. Belgede bulamadığınız bir alıntı, yanıtın o kısmına güvenmemeniz gerektiğini gösterir.
+    - Sabit bir çıkış cümlesi, bilmediğini söylemenin kabul edilir bir yanıt olduğunu modele açıkça bildirir. Aynı cümle her seferinde kullanıldığı için bu durumları çok sayıda yanıt arasında kolayca ayırt edersiniz.
+    - '"Belgede olmayanlar" bölümü, kısmen yanıtlanabilen sorularda eksik kalan kısmı görünür kılar; yanıtın kapsamını bir bakışta görürsünüz.'
+techniques:
+  - kaynaga-dayandirma
+  - kisitlar-ve-cikis-yolu
+useCase: arastirma
+level: orta
+cautions:
+  - Alıntıları belgeyle karşılaştırın; model bir alıntıyı zaman zaman değiştirerek ya da iki cümleyi birleştirerek aktarabilir.
+  - Hukuki, tıbbi ya da mali belgelerde bu yanıt bir uzman görüşünün yerini tutmaz.
+  - Kişisel ya da gizli bilgi içeren belgeleri paylaşmadan önce bu bilgileri çıkarın.
+updated: 2026-11-30
+featured: false

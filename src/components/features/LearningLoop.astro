@@ -1,0 +1,115 @@
+---
+import Icon from '../ui/Icon.astro';
+
+interface Step {
+  /** In-page link to the section that describes this step. */
+  href: string;
+  name: string;
+  text: string;
+}
+
+interface Props {
+  steps: Step[];
+  /** Note that the loop starts again from the first step. */
+  closing: string;
+}
+
+const { steps, closing } = Astro.props;
+// role="list" on the <ol> keeps list semantics in Safari, which drops them when list-style is none.
+---
+
+<div class="loop">
+  <ol class="loop__list" role="list">
+    {
+      steps.map((step) => (
+        <li class="loop__step">
+          <a class="loop__name" href={step.href}>
+            {step.name}
+          </a>
+          <p class="loop__text">{step.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="loop__return">
+    <span class="loop__return-icon"><Icon name="reset" size={20} /></span>
+    <span>{closing}</span>
+  </p>
+</div>
+
+<style>
+  .loop {
+    --loop-marker: var(--touch-target);
+    max-width: var(--measure);
+  }
+
+  .loop__list {
+    list-style: none;
+    padding: 0;
+    counter-reset: loop-step;
+  }
+
+  .loop__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--loop-marker) minmax(0, 1fr);
+    column-gap: var(--space-s);
+    padding-block-end: var(--space-m);
+    counter-increment: loop-step;
+  }
+
+  /* Step number: the order is a real sequence, so it is shown. */
+  .loop__step::before {
+    content: counter(loop-step);
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    display: grid;
+    place-items: center;
+    width: var(--loop-marker);
+    height: var(--loop-marker);
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-tag);
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-weight: 750;
+  }
+
+  /* Decorative connector between the numbers. */
+  .loop__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: var(--loop-marker) 0;
+    inset-inline-start: calc(var(--loop-marker) / 2);
+    border-inline-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .loop__name {
+    grid-column: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--touch-target);
+    font-weight: 700;
+  }
+
+  .loop__text {
+    grid-column: 2;
+    color: var(--color-ink-soft);
+  }
+
+  .loop__return {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: flex-start;
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .loop__return-icon {
+    flex: none;
+    display: inline-flex;
+    padding-block-start: 0.2em;
+    color: var(--color-link);
+  }
+</style>

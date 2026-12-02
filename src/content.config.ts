@@ -1,0 +1,71 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+import { LEVELS, TECHNIQUES, USE_CASES } from './data/taxonomy';
+
+const text = z.string().trim().min(1);
+
+const variable = z.object({
+  /** Used as {{name}} in the prompt text. */
+  name: z.string().regex(/^[\p{L}\p{N}_]+$/u),
+  label: text,
+  description: text,
+  example: text,
+  multiline: z.boolean().default(false),
+});
+
+/**
+ * One recorded test (CLAUDE.md): model and version, parameters, date, several runs, result.
+ * The "Test edildi" badge appears only when at least one record exists.
+ */
+const testRecord = z.object({
+  model: text,
+  version: text,
+  date: z.coerce.date(),
+  parameters: z.record(z.string(), z.union([z.string(), z.number()])),
+  runs: z.number().int().min(2),
+  result: z.enum(['ok', 'not-ok', 'sometimes-ok']),
+  notes: text.optional(),
+});
+
+const prompts = defineCollection({
+  // One level: <locale>/<slug>.yaml. Deeper files could not map to the [slug] route.
+  loader: glob({ pattern: '*/*.yaml', base: './src/content/prompts' }),
+  schema: z.object({
+    title: text,
+    summary: text,
+    purpose: text,
+    role: text,
+    context: text,
+    instructions: z.array(text).min(1),
+    examples: z.array(z.object({ input: text, output: text })).default([]),
+    constraints: z.array(text).default([]),
+    outputFormat: text,
+    exitPath: text.optional(),
+    input: text.optional(),
+    variables: z.array(variable).default([]),
+    whyItWorks: z.object({
+      summary: text,
+      points: z.array(text).min(1),
+    }),
+    techniques: z.array(z.enum(TECHNIQUES)).min(1),
+    useCase: z.enum(USE_CASES),
+    level: z.enum(LEVELS),
+    tests: z.array(testRecord).default([]),
+    modelNotes: z.array(z.object({ model: text, note: text })).default([]),
+    cautions: z.array(text).default([]),
+    updated: z.coerce.date(),
+    featured: z.boolean().default(false),
+  }),
+});
+
+const legal = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/legal' }),
+  schema: z.object({
+    title: text,
+    description: text,
+    updated: z.coerce.date(),
+  }),
+});
+
+export const collections = { prompts, legal };

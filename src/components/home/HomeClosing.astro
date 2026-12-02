@@ -1,0 +1,54 @@
+---
+import { getDictionary, getLocale, pathTo } from '../../i18n';
+import Button from '../ui/Button.astro';
+import Section from '../ui/Section.astro';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const closing = t.home.closing;
+---
+
+<Section tone="page" labelledBy="home-closing-title">
+  <div class="closing">
+    <div class="closing__text">
+      <h2 class="closing__title" id="home-closing-title">{t.common.site.tagline}</h2>
+      <p class="lead closing__lead">{closing.text}</p>
+    </div>
+    <div class="cluster closing__actions">
+      <Button href={pathTo('library', locale)} variant="primary">{closing.libraryLink}</Button>
+      <Button href={pathTo('contact', locale)} variant="secondary">{closing.contactLink}</Button>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-l) var(--space-xl);
+    padding-block-start: var(--space-l);
+    border-block-start: 2px solid var(--color-ink);
+  }
+
+  .closing__text {
+    flex: 1 1 28rem;
+    min-width: 0;
+    max-width: var(--measure);
+  }
+
+  .closing__title {
+    font-size: var(--step-3);
+    max-width: 22ch;
+  }
+
+  .closing__lead {
+    margin-block-start: var(--space-s);
+  }
+
+  .closing__actions {
+    --cluster-gap: var(--space-xs);
+    min-width: 0;
+  }
+</style>

@@ -1,0 +1,58 @@
+title: Ürün tanıtımını hedef kitleye ve kanala uyarla
+summary: Aynı ürün bilgisini seçtiğiniz kitleye ve yayın kanalına uygun bir üslupla yeniden yazdırır; ürüne olmayan bir özellik eklemez.
+purpose: Verilen ürün bilgisini değiştirmeden, belirli bir hedef kitlenin diline ve bir yayın kanalının biçimine uygun bir tanıtım metnine dönüştürmek.
+role: |
+  Sen, aynı bilgiyi farklı kitlelere farklı üsluplarla anlatabilen deneyimli bir metin yazarısın.
+context: |
+  Aşağıdaki ürün bilgisi, yazacağın metnin tek dayanağı. Metni {{hedef_kitle}} okuyacak. Metin {{kanal}} olarak yayımlanacak.
+instructions:
+  - Ürün bilgisinden bu kitle için en önemli iki faydayı seç.
+  - Metni kitlenin gündelik dilini ve kanalın alışılmış biçimini kullanarak yaz.
+  - Metni okurdan tek bir somut eylem isteyen bir cümleyle bitir.
+  - Metnin altında, üslup için hangi seçimleri yaptığını üç kısa maddeyle açıkla.
+constraints:
+  - Yalnızca ürün bilgisinde yazan özellikleri, rakamları ve koşulları kullan.
+  - Ölçülemeyen üstünlük iddiaları yerine ürünün somut faydalarını anlat.
+  - Metin en fazla 120 kelime olsun; kanal daha kısa metinlere alışkınsa daha da kısa tut.
+outputFormat: |
+  İki bölüm yaz. "Metin" başlığının altına yayımlanmaya hazır tanıtım metnini, "Üslup notları" başlığının altına üç madde koy.
+exitPath: |
+  Hedef kitlenin önemseyeceği bir konu (ör. fiyat ya da teslim süresi) ürün bilgisinde yoksa, o konuyu metnin dışında bırak ve "Üslup notları" bölümünde hangi bilginin eksik olduğunu belirt.
+input: |
+  <urun_bilgisi>
+  {{ürün_bilgisi}}
+  </urun_bilgisi>
+variables:
+  - name: hedef_kitle
+    label: Hedef kitle
+    description: Metni okuyacak kişileri yaşları, ihtiyaçları ya da durumlarıyla tanımlayın.
+    example: küçük evlerde yaşayan ve evden ders çalışan üniversite öğrencileri
+  - name: kanal
+    label: Yayın kanalı
+    description: Metnin yayımlanacağı yer ya da biçim.
+    example: bir sosyal medya gönderisi
+  - name: ürün_bilgisi
+    label: Ürün bilgisi
+    description: Ürünün özellikleri, ölçüleri, malzemesi ve garanti gibi doğrulanmış bilgileri.
+    example: |-
+      Ürün: Katlanabilir çalışma masası
+      Ölçüler: 80 x 50 cm tabla, katlanınca 6 cm kalınlık
+      Özellikler: 3 kademeli yükseklik ayarı, 12 kg taşıma kapasitesi
+      Malzeme: Bambu tabla, çelik ayaklar
+      Garanti: 2 yıl
+    multiline: true
+whyItWorks:
+  summary: Üslup ve hedef kitle uyarlama (style adaptation), içeriği sabit tutup yalnızca anlatımı değiştirir. Kitleyi ve kanalı açıkça söylemek, metnin herkese hitap etmeye çalışan genel bir reklam diline kaymasını önler.
+  points:
+    - Hedef kitle tanımı kelime seçimini, örnekleri ve resmiyet düzeyini belirler. Kitleyi ne kadar somut tanımlarsanız metin o kadar isabetli olur.
+    - Kanal, biçimi belirler. Uzunluk, cümle yapısı ve okurdan istenen eylem kanala göre değişir.
+    - Ürün bilgisinin tek dayanak olduğunu söylemek, modelin metni daha ikna edici göstermek için olmayan özellikler eklemesini zorlaştırır.
+    - Üslup notları, modelin hangi seçimleri neden yaptığını gösterir. Aynı promptu farklı kitlelerle çalıştırıp notları karşılaştırarak üslup uyarlamayı kendiniz de öğrenebilirsiniz.
+techniques:
+  - uslup-uyarlama
+useCase: pazarlama
+level: baslangic
+cautions:
+  - Metindeki her özelliği ve rakamı ürün bilgisiyle karşılaştırın; tanıtım metnindeki yanlış bir bilgi tüketiciyi yanıltabilir.
+updated: 2026-11-30
+featured: false

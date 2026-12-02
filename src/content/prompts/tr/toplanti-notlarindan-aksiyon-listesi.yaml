@@ -1,0 +1,61 @@
+title: Toplantı notlarından aksiyon listesi çıkar
+summary: Dağınık toplantı notlarını iş, sorumlu ve son tarih sütunlu bir tabloya dönüştürür; kararları ayrı listeler ve eksik bilgiyi görünür kılar.
+purpose: Toplantı notlarındaki yapılacak işleri sorumlusu ve son tarihiyle birlikte tek bir tabloda, alınan kararları da ayrı bir listede toplamak.
+role: |
+  Sen, toplantı notlarını düzenli ve takip edilebilir iş listelerine dönüştüren titiz bir proje koordinatörüsün.
+context: |
+  Aşağıda {{toplantı_konusu}} konulu bir toplantının ham notları var. Notlar aceleyle alındı; kısaltmalar ve yarım cümleler içerebilir. Hazırlayacağın liste toplantıdan sonra ekiple paylaşılacak ve işlerin takibinde kullanılacak.
+instructions:
+  - Notlardaki her yapılacak işi bul ve bir eylem fiiliyle başlayan kısa bir cümleye çevir.
+  - Her iş için notlarda geçen sorumluyu ve son tarihi yaz.
+  - Alınan kararları işlerden ayır ve ayrı bir listede topla.
+  - Aynı işi anlatan tekrar eden notları tek satırda birleştir.
+constraints:
+  - Sorumlu ve tarih bilgisini yalnızca notlardan al.
+  - Sorumluları notlarda geçtiği biçimde yaz (ekip adı ya da rol).
+  - Göreli tarihleri (ör. "cumaya kadar") toplantı tarihine, yani {{toplantı_tarihi}} tarihine göre gün ve ay olarak yaz; notlardaki özgün ifadeyi parantez içinde ekle.
+outputFormat: |
+  İki bölüm yaz.
+  "Aksiyonlar" başlığının altına şu sütunları içeren bir tablo koy: | İş | Sorumlu | Son tarih |
+  "Kararlar" başlığının altına alınan kararları madde işaretli bir liste olarak yaz.
+exitPath: |
+  Bir işin sorumlusu ya da son tarihi notlarda yoksa ilgili hücreye "belirtilmedi" yaz. Tablonun altına, belirtilmeyen bilgileri toplantı sahibine sormak için kısa bir soru listesi ekle.
+input: |
+  <notlar>
+  {{notlar}}
+  </notlar>
+variables:
+  - name: toplantı_konusu
+    label: Toplantı konusu
+    description: Toplantının neyle ilgili olduğu.
+    example: web sitesi yenileme projesinin haftalık durumu
+  - name: toplantı_tarihi
+    label: Toplantı tarihi
+    description: Göreli tarihlerin hesaplanacağı gün. Gün, ay, yıl ve haftanın gününü yazın.
+    example: 3 Mart 2026 Salı
+  - name: notlar
+    label: Toplantı notları
+    description: Toplantıda alınan ham notlar. Kişi adlarını rol ya da ekip adlarıyla değiştirerek yapıştırın.
+    example: |-
+      - tasarım taslağı hazır, ana sayfa onaylandı
+      - iletişim formu: yazılım ekibi cumaya kadar bağlayacak
+      - görseller eksik, pazarlama bakacak (tarih?)
+      - karar: yayın tarihi nisan başına kaydı
+      - test: kalite ekibi haftaya pazartesi başlar
+    multiline: true
+whyItWorks:
+  summary: Yapılandırılmış çıktı (structured output), çıktının sütunlarını önceden tanımlar. Model dağınık notları bu kalıba yerleştirirken eksik bilgiyi de görünür kılar.
+  points:
+    - Tablo sütunları, her iş için hangi bilginin gerektiğini modele açıkça söyler. Sorumlusu olmayan bir iş tabloda hemen göze çarpar.
+    - Kararları işlerden ayırmak, iki farklı bilgi türünün birbirine karışmasını önler. Ekip neyin kararlaştırıldığını ve kimin ne yapacağını ayrı ayrı görür.
+    - Toplantı tarihini vermek, "cumaya kadar" gibi göreli ifadeleri takvim tarihine çevirmeyi mümkün kılar. Özgün ifade parantez içinde kaldığı için hesaplamayı kolayca denetleyebilirsiniz.
+    - Çıkış yolundaki "belirtilmedi" kuralı, boşlukların tahminle doldurulması yerine eksiklerin bir soru listesine dönüşmesini sağlar.
+techniques:
+  - yapilandirilmis-cikti
+useCase: is-ve-operasyon
+level: baslangic
+cautions:
+  - Notlarda kişilerin adları ya da iletişim bilgileri varsa prompta yapıştırmadan önce bunları rol ya da ekip adlarıyla değiştirin.
+  - Modelin hesapladığı tarihleri bir takvimden kontrol edin.
+updated: 2026-11-30
+featured: false

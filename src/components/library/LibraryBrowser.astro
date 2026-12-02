@@ -1,0 +1,324 @@
+---
+import { LEVELS, TECHNIQUES, USE_CASES } from '../../data/taxonomy';
+import { getDictionary, getLocale, intlLocale } from '../../i18n';
+import { formatCount, QUERY_MAX_LENGTH } from '../../lib/library-state';
+import type { PromptEntry } from '../../lib/prompts';
+import PromptSummaryCard from '../prompt/PromptSummaryCard.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  entries: PromptEntry[];
+}
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const f = t.library.filters;
+const r = t.library.results;
+const taxonomy = t.common.taxonomy;
+const { entries } = Astro.props;
+
+// Offer only the values that at least one prompt uses, in taxonomy order.
+const techniques = TECHNIQUES.filter((id) => entries.some((entry) => entry.data.techniques.includes(id)));
+const useCases = USE_CASES.filter((id) => entries.some((entry) => entry.data.useCase === id));
+const levels = LEVELS.filter((id) => entries.some((entry) => entry.data.level === id));
+const summary = formatCount(r.summaryAll, { total: entries.length });
+---
+
+<div
+  class="library"
+  data-library
+  data-intl-locale={intlLocale[locale]}
+  data-summary-all={r.summaryAll}
+  data-summary-filtered={r.summaryFiltered}
+>
+  <form class="library__filters" role="search" aria-label={f.formLabel} data-library-form hidden>
+    <div class="field library__search">
+      <label class="field__label" for="library-q">{f.search}</label>
+      <p class="field__hint" id="library-q-hint">{f.searchHint}</p>
+      <div class="library__search-box">
+        <span class="library__search-icon"><Icon name="search" size={18} /></span>
+        <input
+          class="input library__search-input"
+          type="search"
+          id="library-q"
+          name="q"
+          maxlength={QUERY_MAX_LENGTH}
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={f.searchPlaceholder}
+          aria-describedby="library-q-hint"
+          data-filter="q"
+        />
+      </div>
+    </div>
+
+    <div class="library__selects">
+      <div class="field">
+        <label class="field__label" for="library-technique">{f.technique}</label>
+        <select class="input" id="library-technique" name="teknik" data-filter="technique">
+          <option value="">{f.allTechniques}</option>
+          {techniques.map((id) => <option value={id}>{taxonomy.techniques[id].label}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="library-use-case">{f.useCase}</label>
+        <select class="input" id="library-use-case" name="alan" data-filter="useCase">
+          <option value="">{f.allUseCases}</option>
+          {useCases.map((id) => <option value={id}>{taxonomy.useCases[id].label}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="library-level">{f.level}</label>
+        <select class="input" id="library-level" name="seviye" data-filter="level">
+          <option value="">{f.allLevels}</option>
+          {levels.map((id) => <option value={id}>{taxonomy.levels[id].label}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="library-sort">{f.sort}</label>
+        <select class="input" id="library-sort" name="sira" data-filter="sort">
+          <option value="level">{f.sortLevel}</option>
+          <option value="title">{f.sortTitle}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="library__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-library-clear>
+        <Icon name="reset" size={16} />
+        {f.clear}
+      </button>
+    </div>
+  </form>
+
+  <p class="library__summary" role="status" data-library-summary>{summary}</p>
+
+  <h2 class="visually-hidden" id="library-results-heading">{r.heading}</h2>
+  <ul class="library__grid" aria-labelledby="library-results-heading" data-library-list>
+    {
+      entries.map((entry) => (
+        <li class="library__item" data-library-item>
+          <PromptSummaryCard entry={entry} headingLevel={3} />
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="library__empty" data-library-empty hidden>
+    <p class="library__empty-title">{r.emptyTitle}</p>
+    <p>{r.emptyBody}</p>
+    <button type="button" class="btn btn--secondary" data-library-clear>{f.clear}</button>
+  </div>
+</div>
+
+<style>
+  .library {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .library > * {
+    min-width: 0;
+  }
+
+  .library__filters {
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .library__search-box {
+    position: relative;
+  }
+
+  .library__search-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.75rem;
+    display: flex;
+    align-items: center;
+    color: var(--color-ink-soft);
+    pointer-events: none;
+  }
+
+  .library__search-input {
+    padding-inline-start: 2.5rem;
+    font-size: var(--step-1);
+  }
+
+  .library__selects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-s);
+  }
+
+  .library__selects .input {
+    text-overflow: ellipsis;
+  }
+
+  .library__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .library__summary {
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+
+  .library__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+
+  .library__item {
+    min-width: 0;
+  }
+
+  .library__empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+    border: var(--border-width) dashed var(--color-ink-soft);
+    border-radius: var(--radius-panel);
+  }
+
+  .library__empty-title {
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  import {
+    DEFAULT_LIBRARY_STATE,
+    filterAndSort,
+    formatCount,
+    parseLibraryState,
+    QUERY_MAX_LENGTH,
+    serializeLibraryState,
+    type LibraryItem,
+    type LibraryState,
+  } from '../../lib/library-state';
+
+  const ANNOUNCE_DELAY_MS = 500;
+
+  function optionValues(select: HTMLSelectElement): string[] {
+    return Array.from(select.options)
+      .map((option) => option.value)
+      .filter((value) => value !== '');
+  }
+
+  function initLibrary(root: HTMLElement) {
+    const form = root.querySelector<HTMLFormElement>('[data-library-form]');
+    const list = root.querySelector<HTMLElement>('[data-library-list]');
+    const summary = root.querySelector<HTMLElement>('[data-library-summary]');
+    const empty = root.querySelector<HTMLElement>('[data-library-empty]');
+    const query = form?.querySelector<HTMLInputElement>('[data-filter="q"]');
+    const technique = form?.querySelector<HTMLSelectElement>('[data-filter="technique"]');
+    const useCase = form?.querySelector<HTMLSelectElement>('[data-filter="useCase"]');
+    const level = form?.querySelector<HTMLSelectElement>('[data-filter="level"]');
+    const sort = form?.querySelector<HTMLSelectElement>('[data-filter="sort"]');
+    if (!form || !list || !summary || !empty || !query || !technique || !useCase || !level || !sort) return;
+
+    const allowed = {
+      techniques: optionValues(technique),
+      useCases: optionValues(useCase),
+      levels: optionValues(level),
+    };
+    const collator = new Intl.Collator(root.dataset.intlLocale || 'tr-TR');
+    const templateAll = root.dataset.summaryAll ?? '{total}';
+    const templateFiltered = root.dataset.summaryFiltered ?? '{shown}/{total}';
+
+    const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-library-item]')).map((element, order) => {
+      const card = element.querySelector<HTMLElement>('[data-prompt-card]');
+      const item: LibraryItem = {
+        title: card?.dataset.title ?? '',
+        search: card?.dataset.search ?? '',
+        techniques: (card?.dataset.techniques ?? '').split(' ').filter(Boolean),
+        useCase: card?.dataset.useCase ?? '',
+        level: card?.dataset.level ?? '',
+        order,
+      };
+      return { element, item };
+    });
+    const elementOf = new Map(cards.map(({ element, item }) => [item, element]));
+    const total = cards.length;
+    let announceTimer: number | undefined;
+
+    const readForm = (): LibraryState => ({
+      q: query.value.trim().slice(0, QUERY_MAX_LENGTH),
+      technique: technique.value,
+      useCase: useCase.value,
+      level: level.value,
+      sort: sort.value === 'title' ? 'title' : 'level',
+    });
+
+    const writeForm = (state: LibraryState) => {
+      query.value = state.q;
+      technique.value = state.technique;
+      useCase.value = state.useCase;
+      level.value = state.level;
+      sort.value = state.sort;
+    };
+
+    const render = (state: LibraryState, announceNow: boolean) => {
+      const visible = filterAndSort(
+        cards.map(({ item }) => item),
+        state,
+        collator,
+      );
+      const shown = new Set(visible);
+      for (const item of visible) {
+        const element = elementOf.get(item);
+        if (element) list.append(element);
+      }
+      for (const { element, item } of cards) element.hidden = !shown.has(item);
+      list.hidden = visible.length === 0;
+      empty.hidden = visible.length > 0;
+
+      const text =
+        visible.length === total
+          ? formatCount(templateAll, { total })
+          : formatCount(templateFiltered, { total, shown: visible.length });
+      window.clearTimeout(announceTimer);
+      if (announceNow) summary.textContent = text;
+      else announceTimer = window.setTimeout(() => (summary.textContent = text), ANNOUNCE_DELAY_MS);
+
+      const search = serializeLibraryState(state);
+      const url = `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`;
+      window.history.replaceState(window.history.state, '', url);
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      render(readForm(), true);
+    });
+
+    // Typing waits a moment before the result count is announced; selects announce at once.
+    form.addEventListener('input', (event) => render(readForm(), event.target !== query));
+
+    root.querySelectorAll('[data-library-clear]').forEach((button) =>
+      button.addEventListener('click', () => {
+        writeForm(DEFAULT_LIBRARY_STATE);
+        render(DEFAULT_LIBRARY_STATE, true);
+        query.focus();
+      }),
+    );
+
+    // Unknown or hostile URL values are dropped here and removed from the address bar.
+    const initial = parseLibraryState(new URLSearchParams(window.location.search), allowed);
+    writeForm(initial);
+    form.hidden = false;
+    render(initial, true);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-library]').forEach(initLibrary);
+</script>

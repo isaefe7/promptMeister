@@ -1,0 +1,200 @@
+---
+import FeatureBlock from '../components/features/FeatureBlock.astro';
+import LearningLoop from '../components/features/LearningLoop.astro';
+import Button from '../components/ui/Button.astro';
+import Callout from '../components/ui/Callout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import TableOfContents from '../components/ui/TableOfContents.astro';
+import { getDictionary, getLocale, pathTo } from '../i18n';
+import type { FeatureKey } from '../i18n/tr/features';
+import { getPrompts, isTested } from '../lib/prompts';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const f = t.features;
+
+/** Order of the feature sections on the page. */
+const FEATURE_ORDER: FeatureKey[] = ['library', 'lab', 'arena', 'learn', 'qa', 'community'];
+/** Order of the learning loop; after the last step it starts again with the first. */
+const LOOP_ORDER: FeatureKey[] = ['learn', 'library', 'lab', 'arena', 'qa', 'community'];
+
+const featureList = FEATURE_ORDER.map((key) => ({ key, ...f.sections[key] }));
+const loopSteps = LOOP_ORDER.map((key) => ({
+  href: `#${f.sections[key].anchor}`,
+  name: f.sections[key].name,
+  text: f.loop.steps[key],
+}));
+
+const tocItems = [
+  ...featureList.map((feature) => ({ id: feature.anchor, label: feature.name })),
+  { id: f.loop.anchor, label: f.loop.heading },
+  { id: f.badge.anchor, label: f.badge.tocLabel },
+  { id: f.fairness.anchor, label: f.fairness.tocLabel },
+];
+
+// The note about untested prompts is shown only while no prompt has a test record.
+const prompts = await getPrompts(locale);
+const showUntestedNote = prompts.length > 0 && !prompts.some(isTested);
+const libraryPath = pathTo('library', locale);
+---
+
+<PageHeader title={f.title} lead={f.lead}>
+  <Callout title={f.notice.title}>
+    <p>{f.notice.body}</p>
+  </Callout>
+</PageHeader>
+
+<Section>
+  <div class="features-layout">
+    <div class="features-layout__aside">
+      <TableOfContents title={f.tocTitle} items={tocItems} />
+    </div>
+
+    <div class="features-layout__content">
+      {
+        featureList.map((feature) => (
+          <FeatureBlock id={feature.anchor} title={feature.name} status={feature.status}>
+            <p class="feature-summary">{feature.summary}</p>
+            <h3>{feature.status === 'preview' ? f.labels.howPreview : f.labels.how}</h3>
+            <ul class="feature-points">
+              {feature.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+            <h3>{f.labels.audience}</h3>
+            <p class="feature-text">{feature.audience}</p>
+            {feature.key === 'library' && (
+              <p class="feature-action">
+                <Button href={libraryPath}>{f.labels.libraryCta}</Button>
+              </p>
+            )}
+          </FeatureBlock>
+        ))
+      }
+
+      <FeatureBlock id={f.loop.anchor} title={f.loop.heading}>
+        <p class="feature-text">{f.loop.intro}</p>
+        <LearningLoop steps={loopSteps} closing={f.loop.closing} />
+      </FeatureBlock>
+
+      <FeatureBlock id={f.badge.anchor} title={f.badge.heading}>
+        <p class="feature-text">{f.badge.intro}</p>
+        <dl class="term-list">
+          {
+            f.badge.evidence.map((item) => (
+              <div>
+                <dt>{item.term}</dt>
+                <dd>{item.description}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="feature-text">{f.badge.retest}</p>
+        {showUntestedNote && <p class="feature-text muted">{f.badge.untested}</p>}
+      </FeatureBlock>
+
+      <FeatureBlock id={f.fairness.anchor} title={f.fairness.heading}>
+        <p class="feature-text">{f.fairness.intro}</p>
+        <dl class="term-list">
+          {
+            f.fairness.principles.map((item) => (
+              <div>
+                <dt>{item.term}</dt>
+                <dd>{item.description}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </FeatureBlock>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .features-layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .features-layout > * {
+    min-width: 0;
+  }
+
+  /* Two columns from 64rem: the table of contents sticks while the content scrolls. */
+  @media (min-width: 64rem) {
+    .features-layout {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      gap: var(--space-2xl);
+    }
+  }
+
+  .features-layout__aside {
+    padding-block-end: var(--space-l);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  @media (min-width: 64rem) {
+    .features-layout__aside {
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+  }
+
+  .features-layout__content > :global(* + *) {
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-xl);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .features-layout__content h3 {
+    margin-block-start: var(--space-l);
+    font-size: var(--step-1);
+  }
+
+  .feature-summary {
+    max-width: var(--measure);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .feature-text {
+    max-width: var(--measure);
+  }
+
+  .feature-points {
+    max-width: var(--measure);
+    padding-inline-start: 1.25em;
+  }
+
+  .feature-points li + li {
+    margin-block-start: var(--space-2xs);
+  }
+
+  .features-layout__content .feature-action {
+    margin-block-start: var(--space-l);
+  }
+
+  .term-list {
+    display: grid;
+    max-width: var(--measure);
+  }
+
+  .term-list > div {
+    padding-block: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .term-list > div:last-child {
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .term-list dt {
+    font-weight: 700;
+  }
+
+  .term-list dd {
+    margin: 0;
+    color: var(--color-ink-soft);
+  }
+</style>

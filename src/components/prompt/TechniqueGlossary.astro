@@ -1,0 +1,64 @@
+---
+/**
+ * Explains the techniques that appear as tags on a page (CLAUDE.md: jargon is explained
+ * where it first appears on each page). Collapsed by default so lists stay scannable.
+ */
+import { TECHNIQUES, type Technique } from '../../data/taxonomy';
+import { getDictionary, getLocale } from '../../i18n';
+
+interface Props {
+  techniques: readonly Technique[];
+  class?: string;
+}
+
+const t = getDictionary(getLocale(Astro));
+const { techniques, class: className } = Astro.props;
+// Unique, in taxonomy order (fundamentals first).
+const items = TECHNIQUES.filter((id) => techniques.includes(id));
+---
+
+{
+  items.length > 0 && (
+    <details class:list={['glossary', className]}>
+      <summary class="glossary__summary">{t.common.taxonomy.glossaryTitle}</summary>
+      <dl class="glossary__list">
+        {items.map((id) => (
+          <div class="glossary__item">
+            <dt>{t.common.taxonomy.techniques[id].label}</dt>
+            <dd>{t.common.taxonomy.techniques[id].description}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  )
+}
+
+<style>
+  .glossary {
+    border-block: var(--border-width) solid var(--color-rule);
+    max-width: var(--measure);
+  }
+
+  .glossary__summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .glossary__list {
+    display: grid;
+    gap: var(--space-s);
+    padding-block: var(--space-2xs) var(--space-m);
+  }
+
+  .glossary__item dt {
+    font-weight: 700;
+  }
+
+  .glossary__item dd {
+    margin: 0;
+    color: var(--color-ink-soft);
+  }
+</style>

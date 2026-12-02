@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getDictionary } from '../../../i18n';
+import LibraryView from '../../../views/LibraryView.astro';
+
+const t = getDictionary('tr');
+---
+
+<BaseLayout title={t.library.meta.title} description={t.library.meta.description}>
+  <LibraryView />
+</BaseLayout>

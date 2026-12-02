@@ -1,0 +1,67 @@
+---
+import { getEntry, render } from 'astro:content';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import TableOfContents from '../components/ui/TableOfContents.astro';
+import { getDictionary, getLocale } from '../i18n';
+import { formatDate, isoDate } from '../lib/format';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const entry = await getEntry('legal', `${locale}/gizlilik`);
+if (!entry) throw new Error(`Missing privacy policy for locale "${locale}".`);
+const { Content, headings } = await render(entry);
+const updated = entry.data.updated;
+
+// The Markdown processor gives every heading an id (github-slugger), returned here as `slug`.
+const tocItems = headings
+  .filter((heading) => heading.depth === 2)
+  .map((heading) => ({ id: heading.slug, label: heading.text }));
+---
+
+<PageHeader title={t.privacy.title} lead={t.privacy.lead}>
+  <p class="privacy-updated">
+    {t.privacy.updated} <time datetime={isoDate(updated)}>{formatDate(updated, locale)}</time>
+  </p>
+</PageHeader>
+
+<Section>
+  <div class="privacy-layout">
+    {tocItems.length > 0 && <TableOfContents title={t.privacy.tocTitle} items={tocItems} />}
+    <div class="prose privacy-content">
+      <Content />
+    </div>
+  </div>
+</Section>
+
+<style>
+  .privacy-updated {
+    color: var(--color-ink-soft);
+  }
+
+  .privacy-layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .privacy-layout > :global(*) {
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .privacy-layout {
+      grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+  }
+
+  /* The first heading starts at the top of the column. */
+  .privacy-content > :global(:first-child) {
+    margin-block-start: 0;
+  }
+
+  .privacy-content :global(a) {
+    overflow-wrap: anywhere;
+  }
+</style>

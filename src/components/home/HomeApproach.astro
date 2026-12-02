@@ -1,0 +1,81 @@
+---
+import { getDictionary, getLocale, pathTo } from '../../i18n';
+import Badge from '../ui/Badge.astro';
+import Section from '../ui/Section.astro';
+import SectionIntro from './SectionIntro.astro';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const approach = t.home.approach;
+
+// Only the Prompt Kütüphanesi is live (as a preview); every other section is "Yakında".
+const items = approach.items.map((item) => ({
+  ...item,
+  status: item.id === 'library' ? ('preview' as const) : ('soon' as const),
+}));
+---
+
+<Section tone="page" labelledBy="home-approach-title">
+  <SectionIntro id="home-approach-title" title={approach.title} lead={approach.lead} />
+  <ul class="features" role="list">
+    {
+      items.map((item) => (
+        <li class="features__item">
+          <div class="features__head">
+            <h3 class="features__title">{item.title}</h3>
+            <Badge status={item.status} />
+          </div>
+          <p class="features__text">{item.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="features__more">
+    <a href={pathTo('features', locale)}>{approach.link}</a>
+  </p>
+</Section>
+
+<style>
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l) var(--space-xl);
+    margin-block-start: var(--space-xl);
+    list-style: none;
+    padding: 0;
+  }
+
+  .features__item {
+    min-width: 0;
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-ink-soft);
+  }
+
+  .features__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs) var(--space-xs);
+  }
+
+  .features__title {
+    min-width: 0;
+    font-size: var(--step-1);
+  }
+
+  .features__text {
+    margin-block-start: var(--space-2xs);
+    color: var(--color-ink-soft);
+  }
+
+  .features__more {
+    margin-block-start: var(--space-xl);
+    font-weight: 650;
+  }
+
+  .features__more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+</style>

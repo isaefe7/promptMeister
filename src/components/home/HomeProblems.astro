@@ -1,0 +1,47 @@
+---
+import { getDictionary, getLocale } from '../../i18n';
+import Section from '../ui/Section.astro';
+import SectionIntro from './SectionIntro.astro';
+
+const t = getDictionary(getLocale(Astro));
+const problems = t.home.problems;
+---
+
+<Section tone="surface" labelledBy="home-problems-title">
+  <SectionIntro id="home-problems-title" title={problems.title} lead={problems.lead} />
+  <ul class="problems" role="list">
+    {
+      problems.items.map((item) => (
+        <li class="problems__item">
+          <h3 class="problems__title">{item.title}</h3>
+          <p class="problems__text">{item.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .problems {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l) var(--space-xl);
+    margin-block-start: var(--space-xl);
+    list-style: none;
+    padding: 0;
+  }
+
+  .problems__item {
+    min-width: 0;
+    padding-block-start: var(--space-s);
+    border-block-start: 2px solid var(--color-ink);
+  }
+
+  .problems__title {
+    font-size: var(--step-1);
+  }
+
+  .problems__text {
+    margin-block-start: var(--space-2xs);
+  }
+</style>

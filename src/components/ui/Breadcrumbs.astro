@@ -1,0 +1,62 @@
+---
+import { getDictionary, getLocale } from '../../i18n';
+
+interface Props {
+  /** The last item is the current page and has no href. */
+  items: { label: string; href?: string }[];
+}
+
+const t = getDictionary(getLocale(Astro));
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label={t.common.a11y.breadcrumb}>
+  <ol class="breadcrumbs__list">
+    {
+      items.map((item, index) => (
+        <li class="breadcrumbs__item">
+          {index > 0 && (
+            <span class="breadcrumbs__separator" aria-hidden="true">
+              /
+            </span>
+          )}
+          {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-2xs);
+    list-style: none;
+    padding: 0;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-width: 0;
+  }
+
+  .breadcrumbs__item a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+
+  .breadcrumbs__separator {
+    color: var(--color-ink-soft);
+  }
+
+  [aria-current='page'] {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+</style>
