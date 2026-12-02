@@ -33,11 +33,7 @@ const linkRoutes: Record<string, RouteKey> = {
                   <p>{paragraph}</p>
                 ))}
                 {item.link && route && (
-                  <p>
-                    {item.link.before}
-                    <a href={pathTo(route, locale)}>{item.link.label}</a>
-                    {item.link.after}
-                  </p>
+                  <p>{item.link.before}<a href={pathTo(route, locale)}>{item.link.label}</a>{item.link.after}</p>
                 )}
               </div>
             </details>

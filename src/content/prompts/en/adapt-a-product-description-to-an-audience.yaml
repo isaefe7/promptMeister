@@ -1,0 +1,59 @@
+translationKey: urun-tanitimini-kitleye-uyarla
+title: Adapt a product description to an audience and channel
+summary: Has the model rewrite the same product information in a style that suits the audience and channel you choose, without adding features the product does not have.
+purpose: To turn the given product information, unchanged, into promotional copy that suits the language of a specific audience and the format of a specific channel.
+role: |
+  You are an experienced copywriter who can explain the same information to different audiences in different styles.
+context: |
+  The product information below is the only basis for the copy you write. The copy will be read by {{target_audience}}. It will be published as {{channel}}.
+instructions:
+  - From the product information, choose the two benefits that matter most to this audience.
+  - Write the copy in the everyday language of the audience and the usual format of the channel.
+  - End the copy with a sentence that asks the reader to take one concrete action.
+  - Below the copy, explain the style choices you made in three short bullet points.
+constraints:
+  - Use only the features, figures and conditions stated in the product information.
+  - Describe the product's concrete benefits rather than making claims of superiority that cannot be measured.
+  - Keep the copy to 120 words at most; if the channel is used to shorter texts, keep it even shorter.
+outputFormat: |
+  Write two sections. Under the heading "Copy", put the promotional text ready to publish; under the heading "Style notes", put three bullet points.
+exitPath: |
+  If something the audience would care about (e.g. price or delivery time) is not in the product information, leave it out of the copy and say which information is missing in the "Style notes" section.
+input: |
+  <product_information>
+  {{product_information}}
+  </product_information>
+variables:
+  - name: target_audience
+    label: Target audience
+    description: Describe the people who will read the copy by age, needs or situation.
+    example: university students who live in small flats and study from home
+  - name: channel
+    label: Channel
+    description: Where or in what format the copy will be published.
+    example: a social media post
+  - name: product_information
+    label: Product information
+    description: Verified details about the product, such as features, dimensions, materials and warranty.
+    example: |-
+      Product: Folding desk
+      Dimensions: 80 x 50 cm top, 6 cm thick when folded
+      Features: 3 height settings, 12 kg load capacity
+      Materials: Bamboo top, steel legs
+      Warranty: 2 years
+    multiline: true
+whyItWorks:
+  summary: Style adaptation keeps the content fixed and changes only how it is told. Stating the audience and channel clearly stops the copy sliding into generic advertising language that tries to appeal to everyone.
+  points:
+    - The audience description shapes word choice, examples and level of formality. The more concretely you describe the audience, the better targeted the copy will be.
+    - The channel sets the format. Length, sentence structure and the action asked of the reader all change with the channel.
+    - Stating that the product information is the only basis makes it harder for the model to add features the product does not have to make the copy more persuasive.
+    - The style notes show which choices the model made and why. By running the same prompt with different audiences and comparing the notes, you can learn style adaptation yourself.
+techniques:
+  - uslup-uyarlama
+useCase: pazarlama
+level: baslangic
+cautions:
+  - Compare every feature and figure in the copy with the product information; incorrect information in promotional copy can mislead consumers.
+updated: 2026-11-30
+featured: false

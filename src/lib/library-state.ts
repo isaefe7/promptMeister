@@ -2,7 +2,7 @@
  * State of the Prompt Kütüphanesi filters. It lives only in the URL query string
  * (no cookies or storage), so filtered views can be shared and bookmarked.
  */
-import { matchesQuery } from './search';
+import { DEFAULT_SEARCH_LOCALE, matchesQuery } from './search';
 
 export type LibrarySort = 'level' | 'title';
 
@@ -42,7 +42,11 @@ export const DEFAULT_LIBRARY_STATE: LibraryState = {
 
 export const QUERY_MAX_LENGTH = 100;
 
-/** Query parameter names (Turkish, since they are visible in the address bar). */
+/**
+ * Query parameter names (Turkish, since they are visible in the address bar).
+ * They are the same in every locale, like the option values (taxonomy ids), so a
+ * filtered link keeps working when the visitor switches language.
+ */
 export const PARAMS = {
   q: 'q',
   technique: 'teknik',
@@ -79,17 +83,22 @@ export function isDefaultState(state: LibraryState): boolean {
   return serializeLibraryState(state) === '';
 }
 
+/**
+ * Filters and sorts the cards. Pass a collator for the page locale (e.g. new Intl.Collator('en-GB'));
+ * its locale also drives the case conversion of the search query.
+ */
 export function filterAndSort(
   items: LibraryItem[],
   state: LibraryState,
-  collator: Intl.Collator = new Intl.Collator('tr-TR'),
+  collator: Intl.Collator = new Intl.Collator(DEFAULT_SEARCH_LOCALE),
 ): LibraryItem[] {
+  const intlLocale = collator.resolvedOptions().locale;
   const matches = items.filter(
     (item) =>
       (!state.technique || item.techniques.includes(state.technique)) &&
       (!state.useCase || item.useCase === state.useCase) &&
       (!state.level || item.level === state.level) &&
-      matchesQuery(item.search, state.q),
+      matchesQuery(item.search, state.q, intlLocale),
   );
   return state.sort === 'title'
     ? matches.sort((a, b) => collator.compare(a.title, b.title))

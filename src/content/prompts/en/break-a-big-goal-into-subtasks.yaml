@@ -1,0 +1,70 @@
+translationKey: buyuk-hedefi-alt-gorevlere-bol
+title: Break a big goal into subtasks
+summary: Breaks a large, vague goal into phases, small subtasks with clear dependencies, risky assumptions and a concrete first step.
+purpose: To break a large business goal into subtasks with a clear order and dependencies, each of which can be finished in a short time.
+role: |
+  You are an experienced operations manager who turns big goals into workable plans.
+context: |
+  A team is about to start work on the goal described below. The goal is expected to be reached within {{duration}}. The team's resources and limits are also given below. The plan you write will be used as the task list in weekly progress meetings.
+instructions:
+  - Write a measurable definition of done that shows the goal has been achieved.
+  - Divide the goal into three to five phases that follow one another.
+  - Split each phase into subtasks that one person can finish in no more than two working days.
+  - For each subtask, state which tasks must be finished first, that is, its dependencies.
+  - List the three riskiest assumptions in the plan and a way to test each one early.
+  - Suggest a concrete first step the team can start tomorrow.
+constraints:
+  - Start each subtask with an action verb and define an output that can be checked once it is done (e.g. an approved product list, a published page).
+  - Keep the plan within the resources and time given; if some work would go beyond those limits, list it among the risky assumptions.
+  - Name the person responsible by role, not by name (e.g. business owner, designer).
+outputFormat: |
+  Write four sections in this order, each with a bold heading.
+  "Definition of done": a single sentence.
+  "Phases": a subheading for each phase, followed by a table with these columns: | ID | Subtask | Responsible role | Output | Depends on | Estimated time |. Give IDs in the form A1, A2, B1 and use these IDs to show dependencies.
+  "Risky assumptions": three bullet points; in each, state the assumption and how to test it.
+  "First step": a single sentence.
+exitPath: |
+  If the goal is too vague to tie to a measurable result, or the information about resources is not enough to plan with, ask up to three clarifying questions first instead of writing a plan.
+input: |
+  <goal>
+  {{goal}}
+  </goal>
+
+  <resources>
+  {{resources}}
+  </resources>
+variables:
+  - name: duration
+    label: Duration
+    description: The time available to reach the goal.
+    example: 10 weeks
+  - name: goal
+    label: Goal
+    description: Describe the result you want to achieve in a sentence or two.
+    example: Set up an online ordering system for our neighbourhood bakery so that customers can order in advance and collect from the shop.
+    multiline: true
+  - name: resources
+    label: Resources and limits
+    description: Team, budget, skills and existing tools. Write roles rather than people's names.
+    example: |-
+      Team: the business owner, two counter staff (who can spare 6 hours a week between them), a part-time freelance designer
+      Budget: £1,000
+      Technical skills: Nobody on the team can develop software.
+      Current situation: Orders are taken by phone and through a messaging app.
+    multiline: true
+whyItWorks:
+  summary: Task decomposition, that is, splitting a large problem into smaller ones, has the model break a big goal into small, checkable pieces instead of trying to solve it in one go. Small pieces are planned more realistically and can be checked one by one.
+  points:
+    - Asking for a definition of done first fixes what the plan is for. Without a measurable goal, subtasks easily drift away from the purpose.
+    - The two-working-day limit sets how finely the work is split. Vague tasks such as "sort out the marketing" are broken down into smaller, concrete pieces.
+    - The ID and dependency columns make the order of the tasks visible. You can read from the table which tasks can run in parallel and which one is holding the others up.
+    - The risky assumptions section balances a plan that might otherwise look more certain than it is, and shows what needs testing in the first few weeks.
+techniques:
+  - gorev-ayristirma
+useCase: is-ve-operasyon
+level: ileri
+cautions:
+  - Time estimates rest on the model's general assumptions. Review the plan with your team and adjust it based on your own experience.
+  - Generalise organisation-specific details such as customer lists or contract terms before adding them to the prompt.
+updated: 2026-11-30
+featured: false

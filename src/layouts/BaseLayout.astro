@@ -6,7 +6,16 @@ import HeadMeta from '../components/layout/HeadMeta.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import SkipLink from '../components/layout/SkipLink.astro';
-import { getDictionary, getLocale, htmlLang } from '../i18n';
+import {
+  alternatePaths,
+  getDictionary,
+  getLocale,
+  htmlLang,
+  locales,
+  parsePathname,
+  pathTo,
+  type Locale,
+} from '../i18n';
 
 interface Props {
   title: string;
@@ -14,26 +23,57 @@ interface Props {
   /** Use `title` as the full document title instead of appending the site name. */
   fullTitle?: boolean;
   noindex?: boolean;
+  /**
+   * The same page in other locales, for pages whose URL cannot be mapped from the route table
+   * (prompt detail pages). Locales without an entry get the closest page in the language switcher.
+   */
+  alternates?: Partial<Record<Locale, string>>;
 }
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
-const { title, description, fullTitle = false, noindex = false } = Astro.props;
+const { title, description, fullTitle = false, noindex = false, alternates } = Astro.props;
 const documentTitle = fullTitle ? title : `${title}${t.common.meta.titleSeparator}${t.common.site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+
+// Exact translations of this page: listed as hreflang links and used by the language switcher.
+const parsed = parsePathname(Astro.url.pathname);
+const exact: Partial<Record<Locale, string>> =
+  alternates ?? (parsed && parsed.rest.length === 0 ? alternatePaths(Astro.url.pathname) : {});
+// Where the language switcher goes: the translation if there is one, else the section, else home.
+const languageLinks = Object.fromEntries(
+  locales.map((target) => [
+    target,
+    exact[target] ?? (parsed?.route === 'library' ? pathTo('library', target) : pathTo('home', target)),
+  ]),
+) as Record<Locale, string>;
+const hreflang = noindex ? {} : exact;
 ---
 
 <!doctype html>
 <html lang={htmlLang[locale]} dir="ltr">
   <head>
-    <HeadMeta title={documentTitle} description={description} canonical={canonical} noindex={noindex} />
+    <HeadMeta
+      title={documentTitle}
+      description={description}
+      canonical={canonical}
+      noindex={noindex}
+      hreflang={hreflang}
+    />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Hide the header's guest links until AuthNav knows the state, only when a session is stored.
+      // Keep the key in sync with AUTH_STORAGE_KEY in src/lib/auth-config.ts.
+      try {
+        if (window.localStorage.getItem('pm-auth') !== null) {
+          document.documentElement.classList.add('auth-pending');
+        }
+      } catch {}
     </script>
   </head>
   <body>
     <SkipLink />
-    <SiteHeader />
+    <SiteHeader languageLinks={languageLinks} />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>

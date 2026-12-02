@@ -1,0 +1,431 @@
+/**
+ * Browser logic of the sign-up, log-in, forgot-password and reset-password forms.
+ * Reads its settings from data-* attributes on [data-auth] (see src/components/auth/AuthForm.astro).
+ * Server messages and user input are only ever written with textContent, never as HTML.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { mapAuthError, type AuthErrorKey } from '../lib/auth-errors';
+import {
+  validateEmail,
+  validateLoginPassword,
+  validateName,
+  validateNewPassword,
+} from '../lib/auth-validation';
+import { getSupabase } from '../lib/supabase';
+import { EMAIL_PLACEHOLDER, type AuthFieldKey, type AuthFormStrings, type AuthMode } from './auth-types';
+
+/** How long success messages stay on screen before the redirect. */
+const REDIRECT_DELAY_MS = 1500;
+
+interface Field {
+  key: AuthFieldKey;
+  control: HTMLInputElement;
+  error: HTMLElement;
+  errorText: HTMLElement;
+  validate: () => string;
+}
+
+interface FieldError {
+  field: Field;
+  text: string;
+}
+
+interface Values {
+  name: string;
+  email: string;
+  password: string;
+}
+
+function isMode(value: string | undefined): value is AuthMode {
+  return value === 'login' || value === 'signup' || value === 'forgotPassword' || value === 'resetPassword';
+}
+
+function parseStrings(json: string | undefined): AuthFormStrings | undefined {
+  if (!json) return undefined;
+  try {
+    return JSON.parse(json) as AuthFormStrings;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Inserts the e-mail address in a single pass, so the inserted value is never re-read. */
+function withEmail(template: string, email: string): string {
+  return template.split(EMAIL_PLACEHOLDER).join(email);
+}
+
+function toggleDescribedBy(control: HTMLElement, id: string, on: boolean) {
+  const ids = new Set((control.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean));
+  if (on) ids.add(id);
+  else ids.delete(id);
+  if (ids.size > 0) control.setAttribute('aria-describedby', Array.from(ids).join(' '));
+  else control.removeAttribute('aria-describedby');
+}
+
+function setFieldError(field: Field, text: string) {
+  const invalid = text !== '';
+  field.errorText.textContent = text;
+  field.error.hidden = !invalid;
+  // The error joins the description only while it is shown, so an empty error is never read out.
+  toggleDescribedBy(field.control, field.error.id, invalid);
+  if (invalid) field.control.setAttribute('aria-invalid', 'true');
+  else field.control.removeAttribute('aria-invalid');
+}
+
+function focusField(field: Field) {
+  // Bring the label into view too; CSS scroll-behavior and scroll-padding apply.
+  const wrapper = field.control.closest<HTMLElement>('.field') ?? field.control;
+  wrapper.scrollIntoView({ block: 'start' });
+  field.control.focus({ preventScroll: true });
+}
+
+function setup(root: HTMLElement) {
+  const data = root.dataset;
+  const mode = data.mode;
+  const strings = parseStrings(data.strings);
+  const form = root.querySelector<HTMLFormElement>('[data-auth-form]');
+  const summary = root.querySelector<HTMLElement>('[data-error-summary]');
+  const summaryList = root.querySelector<HTMLElement>('[data-error-list]');
+  const serverError = root.querySelector<HTMLElement>('[data-server-error]');
+  const status = root.querySelector<HTMLElement>('[data-status]');
+  const submit = root.querySelector<HTMLButtonElement>('[data-submit]');
+  const submitLabel = root.querySelector<HTMLElement>('[data-submit-label]');
+  const noScript = root.querySelector<HTMLElement>('[data-auth-nojs]');
+  if (
+    !isMode(mode) ||
+    !strings ||
+    !form ||
+    !summary ||
+    !summaryList ||
+    !serverError ||
+    !status ||
+    !submit ||
+    !submitLabel
+  ) {
+    return;
+  }
+
+  // The script runs: the no-script note no longer applies, even while the session check is pending.
+  if (noScript) noScript.hidden = true;
+
+  const home = data.home ?? '/';
+  const idleLabel = submitLabel.textContent ?? '';
+
+  const supabase = getSupabase();
+  if (!supabase) {
+    // Built without configuration, which AuthView normally handles at build time.
+    showServerError('unknown');
+    return;
+  }
+
+  const show = (selector: string, text?: string): HTMLElement | null => {
+    const panel = root.querySelector<HTMLElement>(selector);
+    if (!panel) return null;
+    if (text !== undefined) {
+      const target = panel.querySelector<HTMLElement>('[data-panel-text]');
+      if (target) target.textContent = text;
+    }
+    panel.hidden = false;
+    return panel;
+  };
+
+  const hide = (selector: string) => {
+    const panel = root.querySelector<HTMLElement>(selector);
+    if (panel) panel.hidden = true;
+  };
+
+  function showServerError(key: AuthErrorKey) {
+    if (!serverError || !strings) return;
+    const text = serverError.querySelector<HTMLElement>('[data-panel-text]') ?? serverError;
+    // Clear first so the same message is announced again on a repeated attempt.
+    text.textContent = '';
+    serverError.hidden = false;
+    window.setTimeout(() => {
+      text.textContent = strings.server[key] ?? strings.server.unknown;
+    }, 50);
+  }
+
+  const clearServerError = () => {
+    serverError.hidden = true;
+    const text = serverError.querySelector<HTMLElement>('[data-panel-text]');
+    if (text) text.textContent = '';
+  };
+
+  const announce = (text: string) => {
+    status.textContent = '';
+    window.setTimeout(() => {
+      status.textContent = text;
+    }, 50);
+  };
+
+  const redirectHome = () => {
+    window.setTimeout(() => window.location.assign(home), REDIRECT_DELAY_MS);
+  };
+
+  /** Replaces the form with a panel (e-mail sent, already signed in) and moves focus to it. */
+  const replaceForm = (selector: string, text: string) => {
+    form.hidden = true;
+    const panel = show(selector, text);
+    panel?.focus();
+  };
+
+  // ---------- Fields ----------
+
+  const passwordValidator = mode === 'login' ? validateLoginPassword : validateNewPassword;
+  const message = (key: AuthFieldKey, code: string | null): string =>
+    code === null ? '' : (strings.errors[key][code] ?? strings.server.unknown);
+
+  const fields: Field[] = [];
+  const addField = (key: AuthFieldKey, validate: (value: string) => string | null) => {
+    const control = form.querySelector<HTMLInputElement>(`[data-control="${key}"]`);
+    const error = form.querySelector<HTMLElement>(`[data-error="${key}"]`);
+    const errorText = error?.querySelector<HTMLElement>('[data-error-text]');
+    if (control && error && errorText) {
+      fields.push({ key, control, error, errorText, validate: () => message(key, validate(control.value)) });
+    }
+  };
+  addField('name', validateName);
+  addField('email', validateEmail);
+  addField('password', passwordValidator);
+
+  const valueOf = (key: AuthFieldKey): string =>
+    fields.find((field) => field.key === key)?.control.value ?? '';
+
+  // Show/hide password: the accessible name stays the same, aria-pressed carries the state.
+  const toggles = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-password-toggle]'));
+  const setPasswordVisible = (toggle: HTMLButtonElement, visible: boolean) => {
+    const input = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+    if (!(input instanceof HTMLInputElement)) return;
+    input.type = visible ? 'text' : 'password';
+    toggle.setAttribute('aria-pressed', String(visible));
+  };
+  for (const toggle of toggles) {
+    toggle.addEventListener('click', () => {
+      setPasswordVisible(toggle, toggle.getAttribute('aria-pressed') !== 'true');
+    });
+  }
+  const hidePasswords = () => toggles.forEach((toggle) => setPasswordVisible(toggle, false));
+
+  const renderSummary = (errors: FieldError[]) => {
+    const items = errors.map(({ field, text }) => {
+      const item = document.createElement('li');
+      item.dataset.for = field.key;
+      const link = document.createElement('a');
+      link.setAttribute('href', `#${field.control.id}`);
+      link.textContent = text;
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        focusField(field);
+      });
+      item.append(link);
+      return item;
+    });
+    summaryList.replaceChildren(...items);
+    summary.hidden = items.length === 0;
+  };
+
+  /** After the first submit: drops fixed fields from the summary and keeps the others current. */
+  const syncSummary = (field: Field, text: string) => {
+    const item = summaryList.querySelector<HTMLElement>(`[data-for="${field.key}"]`);
+    if (!item) return;
+    if (text === '') {
+      item.remove();
+    } else {
+      const link = item.querySelector('a');
+      if (link && link.textContent !== text) link.textContent = text;
+    }
+    if (summaryList.children.length === 0) summary.hidden = true;
+  };
+
+  let submitted = false;
+
+  for (const field of fields) {
+    field.control.addEventListener('blur', () => {
+      if (!submitted) return;
+      const text = field.validate();
+      setFieldError(field, text);
+      syncSummary(field, text);
+    });
+    // While typing, an error is only cleared once the field is valid; new errors wait for blur or submit.
+    field.control.addEventListener('input', () => {
+      if (!submitted || field.control.getAttribute('aria-invalid') !== 'true') return;
+      if (field.validate() === '') {
+        setFieldError(field, '');
+        syncSummary(field, '');
+      }
+    });
+  }
+
+  // ---------- Requests ----------
+
+  let busy = false;
+  const setBusy = (on: boolean) => {
+    busy = on;
+    form.setAttribute('aria-busy', String(on));
+    // aria-disabled instead of disabled keeps focus on the button while the request runs.
+    if (on) submit.setAttribute('aria-disabled', 'true');
+    else submit.removeAttribute('aria-disabled');
+    submitLabel.textContent = on ? strings.submitting : idleLabel;
+  };
+
+  const actions: Record<AuthMode, (client: SupabaseClient, values: Values) => Promise<void>> = {
+    async login(client, values) {
+      const { error } = await client.auth.signInWithPassword({ email: values.email, password: values.password });
+      if (error) throw error;
+      form.hidden = true;
+      announce(strings.success);
+      redirectHome();
+    },
+
+    async signup(client, values) {
+      const { data: result, error } = await client.auth.signUp({
+        email: values.email,
+        password: values.password,
+        options: {
+          data: { full_name: values.name },
+          emailRedirectTo: `${window.location.origin}${data.redirect ?? ''}`,
+        },
+      });
+      if (error) throw error;
+      if (result.session) {
+        form.hidden = true;
+        announce(strings.success);
+        redirectHome();
+      } else {
+        replaceForm('[data-auth-done]', withEmail(strings.doneTemplate, values.email));
+      }
+    },
+
+    async forgotPassword(client, values) {
+      const { error } = await client.auth.resetPasswordForEmail(values.email, {
+        redirectTo: `${window.location.origin}${data.redirect ?? ''}`,
+      });
+      if (error) {
+        // Only errors that do not depend on the account are shown, so the page never reveals whether
+        // an account exists. over_email_send_rate_limit is per account (resend window), so it is hidden;
+        // over_request_rate_limit is per IP address.
+        const code = (error as { code?: unknown }).code;
+        if (mapAuthError(error) === 'network' || code === 'over_request_rate_limit') throw error;
+      }
+      replaceForm('[data-auth-done]', withEmail(strings.doneTemplate, values.email));
+    },
+
+    async resetPassword(client, values) {
+      const { error } = await client.auth.updateUser({ password: values.password });
+      if (error) throw error;
+      form.hidden = true;
+      announce(strings.success);
+      redirectHome();
+    },
+  };
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (busy) return;
+    submitted = true;
+    clearServerError();
+
+    const errors: FieldError[] = [];
+    for (const field of fields) {
+      const text = field.validate();
+      setFieldError(field, text);
+      if (text !== '') errors.push({ field, text });
+    }
+
+    if (errors.length > 0) {
+      renderSummary(errors);
+      // The summary (role="alert") announces every error; focus goes to the first invalid field.
+      const first = errors[0];
+      if (first) focusField(first.field);
+      return;
+    }
+
+    renderSummary([]);
+    hidePasswords();
+    const values: Values = {
+      name: valueOf('name').trim(),
+      email: valueOf('email').trim(),
+      password: valueOf('password'),
+    };
+
+    setBusy(true);
+    actions[mode](supabase, values)
+      .catch((error: unknown) => {
+        showServerError(mapAuthError(error));
+      })
+      .finally(() => {
+        setBusy(false);
+      });
+  });
+
+  // ---------- Initial state ----------
+
+  const revealForm = () => {
+    hide('[data-auth-checking]');
+    form.hidden = false;
+  };
+
+  if (mode === 'login') {
+    // Someone already signed in gets a link home instead of a second login form.
+    // The check reads local storage, but a stored session may need a token refresh; do not wait long.
+    show('[data-auth-checking]');
+    let settled = false;
+    const finish = (email: string | undefined) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      if (email !== undefined) {
+        hide('[data-auth-checking]');
+        show('[data-auth-signed-in]', withEmail(strings.signedInTemplate, email));
+      } else {
+        revealForm();
+      }
+    };
+    const timer = window.setTimeout(() => finish(undefined), 4000);
+    supabase.auth
+      .getSession()
+      .then(({ data: sessionData }) => {
+        const session = sessionData.session;
+        finish(session ? (session.user.email ?? '') : undefined);
+      })
+      .catch(() => finish(undefined));
+    return;
+  }
+
+  if (mode === 'resetPassword') {
+    // The recovery link signs the visitor in (detectSessionInUrl); without that session the form cannot work.
+    show('[data-auth-checking]');
+    let ready = false;
+    const markReady = () => {
+      if (ready) return;
+      ready = true;
+      hide('[data-auth-invalid]');
+      revealForm();
+    };
+    supabase.auth.onAuthStateChange((event, session) => {
+      // No awaited Supabase calls in here: the callback runs while the client holds its lock.
+      if (event === 'PASSWORD_RECOVERY' && session) markReady();
+    });
+    supabase.auth
+      .getSession()
+      .then(({ data: sessionData }) => {
+        if (sessionData.session) markReady();
+        else if (!ready) {
+          hide('[data-auth-checking]');
+          show('[data-auth-invalid]');
+        }
+      })
+      .catch(() => {
+        if (ready) return;
+        hide('[data-auth-checking]');
+        show('[data-auth-invalid]');
+      });
+    return;
+  }
+
+  revealForm();
+}
+
+export function initAuthForms() {
+  document.querySelectorAll<HTMLElement>('[data-auth]').forEach(setup);
+}

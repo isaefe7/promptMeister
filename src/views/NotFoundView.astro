@@ -3,9 +3,14 @@ import { TOPIC_QUERY_PARAM } from '../components/contact/topics';
 import Button from '../components/ui/Button.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
-import { getDictionary, getLocale, pathTo } from '../i18n';
+import { getDictionary, getLocale, pathTo, type Locale } from '../i18n';
 
-const locale = getLocale(Astro);
+interface Props {
+  /** Defaults to the page locale. The shared 404 page renders one copy per locale. */
+  locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? getLocale(Astro);
 const t = getDictionary(locale);
 const n = t.notFound;
 
@@ -26,8 +31,8 @@ const links = [
   </div>
 </PageHeader>
 
-<Section labelledBy="notfound-links-heading">
-  <h2 id="notfound-links-heading" class="notfound-heading">{n.linksHeading}</h2>
+<Section labelledBy={`notfound-links-heading-${locale}`}>
+  <h2 id={`notfound-links-heading-${locale}`} class="notfound-heading">{n.linksHeading}</h2>
   <ul class="notfound-links">
     {
       links.map((link) => (

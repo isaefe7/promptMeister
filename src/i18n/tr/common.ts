@@ -89,7 +89,7 @@ const common = {
     tagline: 'Konuşmayı öğrenin, öğrendiklerinizi paylaşın.',
     description:
       'Yapay zekâ (YZ) ile konuşmanın mantığını öğreten Türkçe bir öğrenme projesi. Bir promptun neden işe yaradığını öğrenin, öğrendiklerinizi paylaşın.',
-    email: 'admin@prompt-meister.com',
+    email: 'support@prompt-meister.com',
     copyright: (year: number) => `© ${year} Prompt Meister`,
   },
   meta: {
@@ -109,6 +109,24 @@ const common = {
     breadcrumb: 'Sayfa konumu',
     tableOfContents: 'İçindekiler',
     opensNewTab: '(yeni sekmede açılır)',
+    languageSwitcher: 'Dil seçimi',
+    accountMenu: 'Hesap menüsü',
+  },
+  language: {
+    /** Visible label of the switcher button; the current language code follows it. */
+    label: 'Dil',
+    /** Accessible name of the switcher button, e.g. "Dil: Türkçe. Dili değiştir". */
+    buttonLabel: (current: string) => `Dil: ${current}. Dili değiştir`,
+    current: 'Geçerli dil',
+  },
+  account: {
+    login: 'Giriş Yap',
+    signup: 'Kayıt Ol',
+    logout: 'Çıkış Yap',
+    signedInAs: 'Giriş yapan hesap',
+    loggingOut: 'Çıkış yapılıyor…',
+    loggedOut: 'Çıkış yaptınız.',
+    logoutFailed: 'Çıkış yapılamadı. Yeniden deneyin.',
   },
   nav: {
     home: 'Ana Sayfa',

@@ -32,6 +32,11 @@ const prompts = defineCollection({
   // One level: <locale>/<slug>.yaml. Deeper files could not map to the [slug] route.
   loader: glob({ pattern: '*/*.yaml', base: './src/content/prompts' }),
   schema: z.object({
+    /**
+     * Links translations of the same prompt across locales. Defaults to the file name, so the
+     * Turkish originals need no value and each translation sets it to the Turkish file name.
+     */
+    translationKey: z.string().regex(/^[a-z0-9-]+$/).optional(),
     title: text,
     summary: text,
     purpose: text,

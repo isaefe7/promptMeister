@@ -1,0 +1,120 @@
+import type tr from '../tr/auth';
+
+/** Texts of the sign-up, log-in and password pages. Password rules live in src/lib/auth-validation.ts. */
+const auth: typeof tr = {
+  meta: {
+    login: {
+      title: 'Log in',
+      description: 'Log in to your Prompt Meister account with your email address and password.',
+    },
+    signup: {
+      title: 'Sign up',
+      description: 'Create a free Prompt Meister account.',
+    },
+    forgotPassword: {
+      title: 'Forgot password',
+      description: 'Get a link by email to reset your password.',
+    },
+    resetPassword: {
+      title: 'Set a new password',
+      description: 'Choose a new password for your Prompt Meister account.',
+    },
+  },
+  login: {
+    title: 'Log in',
+    lead: 'Log in to your account with your email address and password.',
+    submit: 'Log in',
+    submitting: 'Logging in…',
+    forgotLink: 'Forgot password',
+    noAccount: 'No account yet?',
+    signupLink: 'Sign up',
+    success: 'You are logged in. Taking you to the home page.',
+    alreadySignedIn: (email: string) => `You are already logged in as ${email}.`,
+    goHome: 'Go to the home page',
+    checking: 'Checking your session…',
+  },
+  signup: {
+    title: 'Sign up',
+    lead: 'Create a free account. It will be ready for you when the Community features go live.',
+    submit: 'Sign up',
+    submitting: 'Creating your account…',
+    hasAccount: 'Already have an account?',
+    loginLink: 'Log in',
+    successTitle: 'Almost done',
+    successConfirm: (email: string) =>
+      `We have sent a confirmation link to ${email}. Select the link in that email to activate your account. If it has not arrived within a few minutes, check your spam folder.`,
+    successSignedIn: 'Your account has been created and you are logged in. Taking you to the home page.',
+    privacy: {
+      before: 'By signing up, you agree that your data will be processed as described in our ',
+      link: 'Privacy Policy',
+      after: '.',
+    },
+  },
+  forgotPassword: {
+    title: 'Forgot password',
+    lead: 'Enter the email address of your account and we will send you a link to reset your password.',
+    submit: 'Send link',
+    submitting: 'Sending…',
+    success: (email: string) =>
+      `If there is an account for ${email}, we have sent it a password reset link. Open the link in that email.`,
+    backToLogin: 'Back to log in',
+  },
+  resetPassword: {
+    title: 'Set a new password',
+    lead: 'Enter a new password for your account.',
+    submit: 'Save password',
+    submitting: 'Saving…',
+    success: 'Your password has been changed and you are logged in. Taking you to the home page.',
+    checking: 'Checking your link…',
+    invalidLink:
+      'You need to open this page from the link in your password reset email. The link may have expired; request a new one.',
+    requestNewLink: 'Request a new link',
+  },
+  fields: {
+    name: 'Full name',
+    nameHint: 'The name shown on your profile.',
+    email: 'Email',
+    emailHint: 'For example: name@example.com',
+    password: 'Password',
+    newPassword: 'New password',
+    passwordHint: (min: string) => `At least ${min} characters, including at least one letter and one number.`,
+    passwordConfirm: 'Confirm password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+  },
+  errors: {
+    summaryTitle: 'Please fix the following before you continue:',
+    errorPrefix: 'Error:',
+    nameMissing: 'Enter your full name.',
+    nameTooShort: 'Your name must be at least 2 characters.',
+    nameTooLong: (max: string) => `Your name can be at most ${max} characters.`,
+    emailMissing: 'Enter your email address.',
+    emailInvalid: 'Enter your email address in the format name@example.com.',
+    passwordMissing: 'Enter your password.',
+    passwordTooShort: (min: string) => `Your password must be at least ${min} characters.`,
+    /** The limit is 72 bytes (bcrypt), so letters such as é or ş count twice. */
+    passwordTooLong: (max: string) =>
+      `Your password is too long (at most ${max} bytes). Use fewer characters; letters such as é or ş count as two.`,
+    passwordWeak: 'Your password must include at least one letter and one number.',
+    passwordConfirmMissing: 'Enter your password again.',
+    passwordMismatch: 'The two passwords do not match.',
+  },
+  /** What visitors see for errors returned by Supabase (src/lib/auth-errors.ts). */
+  server: {
+    invalidCredentials: 'The email address or password is incorrect.',
+    emailNotConfirmed: 'Your email address has not been confirmed yet. Select the link in the email we sent you.',
+    userAlreadyExists: 'An account with this email address already exists. Try logging in or resetting your password.',
+    weakPassword: 'This password is not strong enough. Choose a longer password that is harder to guess.',
+    samePassword: 'Your new password must be different from your old one.',
+    rateLimited: 'Too many attempts. Wait a few minutes and try again.',
+    signupDisabled: 'New sign-ups are closed at the moment.',
+    sessionMissing: 'Your session has expired. Log in again or request a new password reset link.',
+    network: 'We could not reach the server. Check your internet connection and try again.',
+    unknown: 'Something unexpected went wrong. Try again; if the problem continues, contact us.',
+  },
+  notConfigured:
+    'Accounts have not been set up yet, so you cannot sign up or log in at the moment. Please try again later.',
+  noScript: 'You need JavaScript turned on in your browser to sign up and log in.',
+};
+
+export default auth;

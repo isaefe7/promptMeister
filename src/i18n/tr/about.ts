@@ -63,7 +63,7 @@ const principles: Term[] = [
   {
     term: 'Gizliliğinize saygı duyarız',
     description:
-      'Bu site çerez, analitik ve tarayıcı depolaması kullanmaz. İleride paylaşacağınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmeyecek ve model eğitiminde kullanılmayacak.',
+      'Bu site çerez ve analitik kullanmaz; tarayıcınızda yalnızca giriş yaptığınızda oturum bilgisi saklanır. İleride paylaşacağınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmeyecek ve model eğitiminde kullanılmayacak.',
   },
 ];
 
@@ -150,7 +150,7 @@ const about = {
     heading: 'Vizyonumuz',
     paragraphs: [
       'Uzun vadede, dünyadaki YZ kullanıcılarının promptlarını paylaştığı, geliştirdiği ve birbirinden öğrendiği küresel bir AI Prompt Sözlüğü kurmak istiyoruz. Yazılımcılar için GitHub neyse, YZ kullanıcıları için de öyle bir buluşma noktası.',
-      'Bu yola Türkçe toplulukla başlıyoruz. Site, ileride başka dilleri de destekleyecek biçimde kuruldu.',
+      'Bu yola Türkçe toplulukla başlıyoruz. Site birden çok dili destekleyecek biçimde kuruldu; İngilizce sürüm bunların ilki.',
     ],
   },
   difference: {

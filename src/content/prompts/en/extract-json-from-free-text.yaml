@@ -1,0 +1,67 @@
+translationKey: metinden-json-veri-cikar
+title: Extract JSON data from free text
+summary: Turns the details in an event announcement into JSON that fits a defined schema, that is, structured data that programs can read directly, and writes null (an empty value) for fields the text does not mention.
+purpose: To transfer a freely written announcement into JSON, a data format made of field names and values that programs can read directly, in line with a schema.
+role: |
+  You are a careful data processing assistant who extracts structured data from free text.
+context: |
+  We turn every event announcement into a JSON object with the same structure so that we can collect them in a table. Your output will be read directly by a program, so only valid JSON that fits the schema is expected.
+instructions:
+  - Read the announcement from start to finish and look in the text for the value of every field in the schema.
+  - Convert dates and times to the format given in the schema. For dates with no year, use the year {{default_year}}.
+  - Write the price as a number only; remove the currency symbol and any thousands separators.
+  - Before returning the JSON, check that every field in the schema is present and has the correct type.
+constraints:
+  - Use the field names exactly as they appear in the schema, without changing them.
+  - Use 0 for price_gbp when an event is explicitly described as free, and null when the announcement does not mention a price at all.
+  - Transfer the information in the text without changing its meaning.
+outputFormat: |
+  Return a single JSON object that fits the JSON schema below. The first character of your answer must be { and the last must be }.
+  {
+    "type": "object",
+    "properties": {
+      "event_name": { "type": ["string", "null"] },
+      "date": { "type": ["string", "null"], "description": "In YYYY-MM-DD format, e.g. 2026-04-18" },
+      "start_time": { "type": ["string", "null"], "description": "In 24-hour HH:MM format, e.g. 14:00" },
+      "city": { "type": ["string", "null"] },
+      "venue": { "type": ["string", "null"] },
+      "price_gbp": { "type": ["number", "null"], "description": "A number in pounds sterling; 0 if free" },
+      "registration_required": { "type": ["boolean", "null"] }
+    },
+    "required": ["event_name", "date", "start_time", "city", "venue", "price_gbp", "registration_required"],
+    "additionalProperties": false
+  }
+exitPath: |
+  If the text does not state a field's value explicitly, write null instead of guessing. For example, if the announcement only says "this weekend", date is null; if only a neighbourhood is named, leave the city field null rather than inferring the city.
+input: |
+  <announcement>
+  {{announcement}}
+  </announcement>
+variables:
+  - name: default_year
+    label: Default year
+    description: The year to use if the announcement does not give one.
+    example: '2026'
+  - name: announcement
+    label: Announcement text
+    description: The event announcement to extract the details from.
+    example: |-
+      Oak Lane Community Library in York is holding a storytelling workshop for children aged 7 to 10 on Saturday 18 April at 2pm. Places are limited to 20, so advance registration is required.
+    multiline: true
+whyItWorks:
+  summary: Structured output (a fixed format for the answer) combined with constraints and an exit path (a set response for missing information) turns free text into consistent data that a program can read directly.
+  points:
+    - The JSON schema defines the field names, types and formats in one place. Because you get the same structure for every announcement, you can move the output into a table or a program without trouble.
+    - The null exit path keeps the difference between "no information" and "a value of zero". Instead of making up a missing field, the model shows clearly that it has left it empty.
+    - Asking for the answer to start with { and end with } cuts down on explanations added before or after the JSON, so a program can parse the output directly.
+    - The final check step asks the model to review its own output against the schema, which reduces missing fields and fields of the wrong type.
+techniques:
+  - yapilandirilmis-cikti
+  - kisitlar-ve-cikis-yolu
+useCase: veri-analizi
+level: orta
+cautions:
+  - Before using the output, check with a JSON validator that it fits the schema; models sometimes produce invalid JSON.
+  - If the text contains personal data such as names, phone numbers or addresses, delete it before adding the text to the prompt.
+updated: 2026-11-30
+featured: false

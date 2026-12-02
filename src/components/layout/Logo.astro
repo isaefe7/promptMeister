@@ -11,10 +11,16 @@ const name = t.common.site.name;
 <a class="logo" href={pathTo('home', locale)}>
   {
     logoLockupTransparent ? (
-      <Image src={logoLockupTransparent} alt={name} height={40} densities={[1, 2]} loading="eager" class="logo__lockup" />
+      <span class="logo__plate">
+        <Image src={logoLockupTransparent} alt={name} height={40} densities={[1, 2]} loading="eager" class="logo__lockup" />
+      </span>
     ) : (
       <>
-        {logoIcon && <Image src={logoIcon} alt="" width={36} height={36} densities={[1, 2]} loading="eager" class="logo__icon" />}
+        {logoIcon && (
+          <span class="logo__plate">
+            <Image src={logoIcon} alt="" width={36} height={36} densities={[1, 2]} loading="eager" class="logo__icon" />
+          </span>
+        )}
         <span class="logo__name">{name}</span>
       </>
     )
@@ -26,6 +32,9 @@ const name = t.common.site.name;
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
+    /* May shrink in the header bar: the name is truncated instead of wrapping the bar. */
+    flex: 0 1 auto;
+    min-width: 0;
     min-height: var(--touch-target);
     color: var(--color-ink);
     text-decoration: none;
@@ -36,6 +45,21 @@ const name = t.common.site.name;
     font-weight: 800;
     letter-spacing: -0.02em;
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /*
+   * Light plate behind the logo image. Transparent in the light theme; in the dark theme it keeps
+   * the navy parts of the logo visible. The image itself is never recoloured.
+   */
+  .logo__plate {
+    display: inline-flex;
+    flex: none;
+    padding: 3px;
+    border-radius: var(--radius-control);
+    background-color: var(--color-logo-plate);
   }
 
   .logo__icon,
@@ -49,5 +73,27 @@ const name = t.common.site.name;
 
   .logo__lockup {
     height: 40px;
+  }
+
+  /* Small phones: a smaller name so the header bar fits next to the menu and language buttons. */
+  @media (max-width: 29.9375rem) {
+    .logo__name {
+      font-size: var(--step-0);
+    }
+  }
+
+  /* Very narrow screens: icon only; the name stays as the link's accessible name. */
+  @media (max-width: 24rem) {
+    .logo__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
   }
 </style>

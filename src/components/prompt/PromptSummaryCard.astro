@@ -61,12 +61,13 @@ const searchText = normalizeForSearch(
     padding: var(--space-m);
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
-    background-color: var(--color-page);
+    /* A container on a surface section sets --card-bg to the page colour so the card stays distinct. */
+    background-color: var(--card-bg, var(--color-surface));
     transition: border-color var(--duration-fast) var(--ease-out);
   }
 
   .prompt-card:hover {
-    border-color: var(--color-ink-soft);
+    border-color: var(--color-link);
   }
 
   .prompt-card__title {

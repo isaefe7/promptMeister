@@ -1,0 +1,62 @@
+translationKey: toplanti-notlarindan-aksiyon-listesi
+title: Turn meeting notes into an action list
+summary: Turns messy meeting notes into a table with columns for task, owner and deadline; lists decisions separately and makes missing information visible.
+purpose: To gather the tasks in a set of meeting notes, with their owners and deadlines, into a single table, and the decisions taken into a separate list.
+role: |
+  You are a meticulous project coordinator who turns meeting notes into tidy task lists that are easy to follow up.
+context: |
+  Below are the raw notes from a meeting about {{meeting_topic}}. The notes were taken in a hurry and may contain abbreviations and half-finished sentences. The list you prepare will be shared with the team after the meeting and used to track the tasks.
+instructions:
+  - Find every task in the notes and turn it into a short sentence that starts with an action verb.
+  - For each task, write the owner and the deadline given in the notes.
+  - Separate the decisions taken from the tasks and collect them in their own list.
+  - Merge repeated notes that describe the same task into a single row.
+constraints:
+  - Take owner and date information only from the notes.
+  - Write owners as they appear in the notes (team name or role).
+  - Write relative dates (e.g. "by Friday") as a day and month, counting from the meeting date, {{meeting_date}}; add the original wording from the notes in brackets.
+outputFormat: |
+  Write two sections.
+  Under the heading "Actions", put a table with these columns: | Task | Owner | Deadline |
+  Under the heading "Decisions", write the decisions taken as a bulleted list.
+exitPath: |
+  If the notes do not give a task's owner or deadline, write "not specified" in that cell. Below the table, add a short list of questions to ask the meeting organiser about the missing information.
+input: |
+  <notes>
+  {{notes}}
+  </notes>
+variables:
+  - name: meeting_topic
+    label: Meeting topic
+    description: What the meeting was about.
+    example: the weekly status of the website redesign project
+  - name: meeting_date
+    label: Meeting date
+    description: The day relative dates are counted from. Write the day of the week, day, month and year.
+    example: Tuesday 3 March 2026
+  - name: notes
+    label: Meeting notes
+    description: The raw notes taken in the meeting. Replace people's names with roles or team names before pasting.
+    example: |-
+      - design mock-up ready, home page approved
+      - contact form: dev team to hook it up by Friday
+      - images missing, marketing to look into it (date?)
+      - decision: launch moved to early April
+      - testing: QA team starts Monday next week
+    multiline: true
+whyItWorks:
+  summary: Structured output defines the columns of the output in advance. As the model fits the messy notes into this template, it also makes missing information visible.
+  points:
+    - The table columns tell the model exactly which details each task needs. A task with no owner stands out in the table at once.
+    - Separating decisions from tasks stops two different kinds of information getting mixed up. The team sees what was decided and who will do what, separately.
+    - Giving the meeting date makes it possible to turn relative phrases such as "by Friday" into calendar dates. Because the original wording stays in brackets, you can easily check the calculation.
+    - The "not specified" rule in the exit path means gaps become a list of questions instead of being filled with guesses.
+techniques:
+  - yapilandirilmis-cikti
+useCase: is-ve-operasyon
+level: baslangic
+cautions:
+  - If the notes contain people's names or contact details, replace them with roles or team names before pasting them into the prompt.
+  - Check the dates the model calculates against a calendar.
+updated: 2026-11-30
+featured: false

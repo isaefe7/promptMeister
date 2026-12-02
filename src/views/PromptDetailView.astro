@@ -235,7 +235,9 @@ const related = (await getPrompts(locale))
     margin-block-start: var(--space-l);
   }
 
+  /* The related cards sit on a surface section. */
   .related-grid {
+    --card-bg: var(--color-page);
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
     gap: var(--space-m);

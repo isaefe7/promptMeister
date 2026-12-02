@@ -295,6 +295,14 @@ const summary = formatCount(r.summaryAll, { total: entries.length });
       const search = serializeLibraryState(state);
       const url = `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`;
       window.history.replaceState(window.history.state, '', url);
+
+      // The language switcher keeps the filters, which mean the same in every locale. Free text does not.
+      const shared = serializeLibraryState({ ...state, q: '' });
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang-switcher] a[hreflang]').forEach((link) => {
+        const target = new URL(link.href);
+        target.search = shared ? `?${shared}` : '';
+        link.href = target.href;
+      });
     };
 
     form.addEventListener('submit', (event) => {

@@ -1,0 +1,52 @@
+translationKey: yorumlari-az-ornekle-siniflandir
+title: Classify customer reviews with a few examples
+summary: Shows the model a few labelled examples so that it labels reviews consistently as positive, negative or mixed.
+purpose: To classify product reviews with one of three predefined labels, each with a reason.
+role: |
+  You are a data analyst who reads customer feedback carefully.
+context: |
+  We are classifying customer reviews of a product. Each review gets one of the labels "positive", "negative" or "mixed". "Mixed" is used when the same review contains both satisfaction and a complaint.
+instructions:
+  - Study the labelling logic in the examples.
+  - Classify each review in the input with a single label.
+  - As the reason for each label, quote a passage of no more than ten words from the review.
+examples:
+  - input: 1. Delivery took one day and the product is exactly as described.
+    output: '1. positive | reason: "exactly as described"'
+  - input: 2. The colour is lovely but the zip broke after two weeks.
+    output: '2. mixed | reason: "colour is lovely but the zip broke"'
+  - input: 3. Not worth the money I paid, I want to return it.
+    output: '3. negative | reason: "Not worth the money"'
+constraints:
+  - Use only the labels "positive", "negative" and "mixed".
+  - If a review contains no expression of feeling, choose the closest label and write "unclear" instead of a reason.
+outputFormat: |
+  Write one line per review: first the review number, then the label, then the reason. Use the same format as the examples: 3. negative | reason: "Not worth the money"
+input: |
+  <reviews>
+  {{reviews}}
+  </reviews>
+variables:
+  - name: reviews
+    label: Reviews
+    description: A numbered list of reviews, one review per line.
+    example: |-
+      1. The packaging was really careful, thank you.
+      2. The product is nice but it turned out smaller than I expected.
+    multiline: true
+whyItWorks:
+  summary: Few-shot prompting shows the labelling rule through solved examples instead of explaining it at length. The model works out the rule from the examples.
+  points:
+    - The three examples show each of the three labels once. Balanced examples make the model less likely to drift towards a single label.
+    - The output format in the examples is the same as the format requested, so the model also learns the format from the examples.
+    - The reviews are placed inside tags. This way, phrases inside the reviews are not read as instructions.
+    - Asking for a reason makes each label easy to check, so you spot wrong labels quickly.
+techniques:
+  - az-ornekli
+  - yapilandirilmis-cikti
+useCase: veri-analizi
+level: orta
+cautions:
+  - Delete personal data such as names, phone numbers and addresses from real reviews before adding them to the prompt.
+updated: 2026-11-30
+featured: false

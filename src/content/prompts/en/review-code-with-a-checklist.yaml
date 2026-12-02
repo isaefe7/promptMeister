@@ -1,0 +1,77 @@
+translationKey: kod-incelemesi-kontrol-listesi
+title: Review code with a checklist
+summary: Has a piece of code reviewed against a senior reviewer's checklist and puts the findings in a table with a severity column.
+purpose: To find and prioritise bugs, security issues, readability problems and missing tests in a piece of code, using a set checklist.
+role: |
+  You are a senior software developer with long experience of {{programming_language}} who gives constructive, concrete feedback. In code reviews you look at correctness and security first, then at readability.
+context: |
+  The code below comes from a teammate's pull request. Its purpose is: {{code_purpose}}. The person who wrote the code will read the review and make fixes based on the findings.
+  Checklist:
+  - Correctness: logic errors and edge cases (empty input, zero, very large values)
+  - Error handling: dealing with unexpected input and with file or network errors
+  - Security: input validation, no secrets in the code
+  - Readability: naming, function length, repeated code
+  - Testability: missing tests and dependencies that are hard to test
+  Severity levels:
+  - Critical: issues that lead to wrong results, crashes or security holes
+  - Major: issues that make maintenance or performance noticeably harder
+  - Suggestion: small improvements that make the code easier to read
+instructions:
+  - Read the code from start to finish and judge whether it achieves its purpose.
+  - Review the code against each heading of the checklist in turn.
+  - For each finding, state where the problem is, why it is a problem and a concrete fix.
+  - Sort the findings by severity; Critical first, then Major, then Suggestion.
+  - Below the table, list two things the code does well.
+constraints:
+  - Use only the values Critical, Major and Suggestion for severity.
+  - Base every finding on evidence you can point to in the code; mark any point you are unsure of with the note "Needs checking".
+  - Write each suggested fix in a sentence or two, in a form that can be acted on.
+outputFormat: |
+  Write a table with the columns in this order: | Severity | Heading | Location | Problem | Suggestion |
+  In the Severity column write Critical, Major or Suggestion; in the Heading column, the checklist heading; in the Location column, the line number or function name.
+  Below the table, add two short lists headed "Headings with no issues" and "What is done well".
+exitPath: |
+  If you find no issues under a checklist heading, add that heading to the "Headings with no issues" list. If a piece needed to assess the code is missing (e.g. the definition of a function being called), say which piece you need to see instead of making assumptions.
+input: |
+  <code>
+  {{code}}
+  </code>
+variables:
+  - name: programming_language
+    label: Programming language
+    description: The language the code under review is written in.
+    example: Python
+  - name: code_purpose
+    label: Purpose of the code
+    description: Describe in one sentence what the code is supposed to do.
+    example: Calculate the total value of the orders in a CSV file
+  - name: code
+    label: Code
+    description: The code to review. Make sure it contains no passwords, keys or real data.
+    example: |-
+      def order_total(file_path):
+          lines = open(file_path).readlines()
+          total = 0
+          for line in lines[1:]:
+              fields = line.split(",")
+              total += float(fields[2])
+          return total / len(lines)
+    multiline: true
+whyItWorks:
+  summary: Role prompting, that is, giving the model a role and context, sets the viewpoint and the audience of the review. Structured output, a fixed format for the answer, makes the findings easy to compare and prioritise.
+  points:
+    - The senior developer role keeps the review focused on correctness and security first; surface-level style comments take a back seat.
+    - The checklist fixes the angles the model looks from. Without it, the review may be limited to the few points that happen to occur to the model.
+    - The severity column makes it easier to decide the order of fixes. The location column ties each finding to its place in the code and speeds up checking the findings.
+    - The "Needs checking" note and the exit path for missing pieces make the model less likely to pass firm judgement on code it has not seen.
+techniques:
+  - rol-ve-baglam
+  - yapilandirilmis-cikti
+useCase: kod
+level: orta
+cautions:
+  - Read the suggested fixes and run them in a test environment before applying them; suggestions can introduce new bugs.
+  - If the code contains passwords, API keys, access tokens or customer data, remove them before pasting it into the prompt.
+  - The model's review is no substitute for code review within your team or for automated tests.
+updated: 2026-11-30
+featured: false

@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPrompts, promptAlternates, promptSlug } from '../../../lib/prompts';
+import PromptDetailView from '../../../views/PromptDetailView.astro';
+
+export const getStaticPaths = (async () => {
+  const prompts = await getPrompts('en');
+  return prompts.map((entry) => ({ params: { slug: promptSlug(entry) }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const alternates = await promptAlternates(entry);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary} alternates={alternates}>
+  <PromptDetailView entry={entry} />
+</BaseLayout>

@@ -1,11 +1,35 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getDictionary } from '../i18n';
+import { getDictionary, locales } from '../i18n';
 import NotFoundView from '../views/NotFoundView.astro';
 
+// Most static hosts serve one root 404.html for every missing URL, so this page carries every locale.
+// The Turkish copy shows by default; the inline script below shows the copy that matches the URL prefix.
 const t = getDictionary('tr');
+const titles = Object.fromEntries(
+  locales.map((locale) => {
+    const d = getDictionary(locale);
+    return [locale, `${d.notFound.meta.title}${d.common.meta.titleSeparator}${d.common.site.name}`];
+  }),
+);
 ---
 
 <BaseLayout title={t.notFound.meta.title} description={t.notFound.meta.description} noindex>
-  <NotFoundView />
+  {
+    locales.map((locale) => (
+      <div data-notfound-locale={locale} lang={locale} hidden={locale !== 'tr'}>
+        <NotFoundView locale={locale} />
+      </div>
+    ))
+  }
+  <script is:inline define:vars={{ titles }}>
+    const match = /^\/([a-z]{2})\//.exec(window.location.pathname);
+    const locale = match && match[1] !== 'tr' && titles[match[1]] ? match[1] : null;
+    if (locale) {
+      document.querySelectorAll('[data-notfound-locale]').forEach((element) => {
+        element.hidden = element.getAttribute('data-notfound-locale') !== locale;
+      });
+      document.title = titles[locale];
+    }
+  </script>
 </BaseLayout>

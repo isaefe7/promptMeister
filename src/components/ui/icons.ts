@@ -14,6 +14,9 @@ export const ICON_PATHS = {
   info: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 11v6', 'M12 7.5v.5'],
   alert: ['M12 3l10 18H2z', 'M12 10v5', 'M12 17.5v.5'],
   reset: ['M4 4v6h6', 'M5.6 15a7.5 7.5 0 1 0 1.8-7.7L4 10'],
+  user: ['M12 3.5a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M4.5 21v-1.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21'],
+  'chevron-down': ['M6 9l6 6l6-6'],
+  logout: ['M10 4H4v16h6', 'M9 12h11', 'M16 8l4 4l-4 4'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

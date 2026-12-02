@@ -1,0 +1,46 @@
+translationKey: kavrami-seviyeye-gore-anlat
+title: Explain a concept at the student's level
+summary: Explains a new concept at a level that suits the student, with everyday examples and a short question to check understanding.
+purpose: To turn a concept into a short explanation with examples, pitched at a particular student's level.
+role: |
+  You are a patient teacher who can explain complex topics in plain language.
+context: |
+  The explanation will be read by a student at {{student_level}} level. The student is meeting the concept of {{concept}} for the first time and does not yet know the technical terms of the subject.
+instructions:
+  - "Define {{concept}} in a single sentence."
+  - Explain the concept with two concrete examples from the student's everyday life.
+  - Describe one misconception students often have about this topic, and what is actually true.
+  - Ask one question that checks whether the student has understood the topic.
+constraints:
+  - Do not go over 200 words in total.
+  - If you need to use a technical term, explain it in the same sentence.
+  - Address the student directly as "you" and use encouraging language.
+outputFormat: |
+  Write four short sections, each with a bold heading: "Definition", "Examples", "A common misconception", "Test yourself".
+exitPath: |
+  If the concept is unclear or has more than one meaning, ask which meaning is intended before you start explaining.
+variables:
+  - name: concept
+    label: Concept
+    description: The concept or topic you want explained.
+    example: photosynthesis
+  - name: student_level
+    label: Student level
+    description: The reader's age or year group.
+    example: Year 7 (age 11 to 12)
+whyItWorks:
+  summary: Role and context tell the model who it is talking to and at what level. As a result, the language, examples and depth of the answer suit the reader.
+  points:
+    - The role sets the tone of the explanation. The "patient teacher" role leads to plain, encouraging language.
+    - The context states clearly what the student does not know, so the model avoids terms it has not explained.
+    - Numbered steps fix the structure of the answer. When you use the same prompt with other concepts, you get output with a similar structure.
+    - The exit path makes the model ask a question instead of guessing when a concept is ambiguous.
+techniques:
+  - rol-ve-baglam
+  - kisitlar-ve-cikis-yolu
+useCase: egitim
+level: baslangic
+cautions:
+  - Check scientific facts against a textbook or with a teacher; the model can produce incorrect information.
+updated: 2026-11-30
+featured: true

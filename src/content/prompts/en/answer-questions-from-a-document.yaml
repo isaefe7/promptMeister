@@ -1,0 +1,66 @@
+translationKey: belgeye-dayali-soru-yanitla
+title: Answer a question using only the document provided
+summary: Has the model answer a question from your document alone, back every claim with a quotation from it, and say plainly when the document does not contain the answer.
+purpose: To answer questions about a document using only what the document says, with evidence for every point.
+role: |
+  You are a meticulous research assistant who works only from the document in front of you. You support every claim you make with a quotation from the document.
+context: |
+  The user has shared a document and is asking a question about it. The document and the question are given below in separate tags. For this task the document is your only source of information; build your answer solely from what it says. If something in the document looks wrong or out of date to you, still answer according to the document and state your doubt in a separate sentence.
+instructions:
+  - Read the question and find every part of the document that relates to it.
+  - Write a short, direct answer based only on those parts.
+  - Add a verbatim quotation from the document for every claim in your answer.
+  - If the document answers the question only in part, state separately which parts are answered and which are not.
+constraints:
+  - Quote the document word for word, exactly as it is written, inside quotation marks.
+  - Keep each quotation to two sentences at most.
+  - Label any conclusion you reach by combining several parts of the document as "Inference" and show the quotations it rests on.
+outputFormat: |
+  Write three sections, each with a bold heading.
+  "Answer": a direct answer to the question in no more than five sentences.
+  "Evidence": one bullet point for each claim in the answer; in each bullet, state the claim first, then the verbatim quotation from the document in quotation marks.
+  "Not in the document": the parts of the question that the document does not cover; if there are none, write "None".
+exitPath: |
+  If the document does not answer the question at all, write only this sentence in the "Answer" section: The document does not contain this information. Then, in the "Not in the document" section, state in one sentence what information the document would need to contain to answer the question. In this case, use that sentence instead of filling the gap with your general knowledge.
+input: |
+  <document>
+  {{document}}
+  </document>
+
+  <question>
+  {{question}}
+  </question>
+variables:
+  - name: document
+    label: Document
+    description: The text the answer must rely on, e.g. a policy, a contract clause or a section of a report.
+    example: |-
+      Library Lending Policy
+      Clause 1. Members may borrow up to 5 books at a time.
+      Clause 2. The loan period is 21 days. If no other member has reserved the book, the loan may be renewed once for a further 14 days.
+      Clause 3. A late fee of 20p per day is charged for each overdue book.
+      Clause 4. If a book is lost, the member is charged its current retail price.
+    multiline: true
+  - name: question
+    label: Question
+    description: The question you want answered from the document.
+    example: What is the longest I can keep a book, and what happens if I keep it past the deadline?
+    multiline: true
+whyItWorks:
+  summary: Grounding ties the model's answer to the document you provide rather than to its general knowledge. Asking for quotations makes every claim checkable, while constraints and an exit path (a set response for when the task cannot be done) make it less likely that information missing from the document gets made up.
+  points:
+    - Putting the document and the question in separate tags makes it clear which text is the source and which is the question. The longer the document, the more this separation matters.
+    - Asking for verbatim quotations makes it easy to compare the answer with the document. If you cannot find a quotation in the document, you know not to trust that part of the answer.
+    - A fixed exit sentence tells the model explicitly that saying it does not know is an acceptable answer. Because the same sentence is used every time, you can easily pick out these cases across a large number of answers.
+    - The "Not in the document" section shows what is missing when a question can only be partly answered, so you can see the scope of the answer at a glance.
+techniques:
+  - kaynaga-dayandirma
+  - kisitlar-ve-cikis-yolu
+useCase: arastirma
+level: orta
+cautions:
+  - Check the quotations against the document; the model may occasionally alter a quotation or merge two sentences into one.
+  - For legal, medical or financial documents, this answer is no substitute for expert advice.
+  - Remove any personal or confidential information from a document before you share it.
+updated: 2026-11-30
+featured: false

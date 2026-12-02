@@ -1,0 +1,193 @@
+---
+/**
+ * Language switcher at the top right of the header. With JavaScript it is a disclosure button
+ * (flag, language code, chevron) that opens a list of languages; without it the links are shown inline.
+ */
+import { getDictionary, getLocale, htmlLang, localeNames, locales, type Locale } from '../../i18n';
+import Flag from '../ui/Flag.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  /** Where each language's link goes: the same page in that language, or its closest page. */
+  languageLinks: Record<Locale, string>;
+}
+
+const { languageLinks } = Astro.props;
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const panelId = 'language-panel';
+---
+
+<nav class="lang" aria-label={t.common.a11y.languageSwitcher} data-lang-switcher>
+  <button
+    type="button"
+    class="lang__toggle js-only"
+    aria-expanded="false"
+    aria-controls={panelId}
+    data-lang-toggle
+  >
+    <Flag locale={locale} id="lang-toggle" />
+    <span class="lang__code">{locale.toUpperCase()}</span>
+    <span class="visually-hidden">{t.common.language.buttonLabel(localeNames[locale])}</span>
+    <Icon name="chevron-down" size={16} class="lang__chevron" />
+  </button>
+  <ul class="lang__panel" id={panelId} data-lang-panel>
+    {
+      locales.map((target) => (
+        <li>
+          <a
+            class="lang__link"
+            href={languageLinks[target]}
+            lang={htmlLang[target]}
+            hreflang={htmlLang[target]}
+            aria-current={target === locale ? 'true' : undefined}
+          >
+            <Flag locale={target} id={`lang-${target}`} />
+            <span class="lang__name">{localeNames[target]}</span>
+            {target === locale && <Icon name="check" size={16} class="lang__check" />}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .lang {
+    position: relative;
+    flex: none;
+  }
+
+  .lang__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 0.375rem 0.5rem;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: var(--color-ink);
+    font-size: var(--step--1);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .lang__toggle:hover,
+  .lang__toggle[aria-expanded='true'] {
+    background-color: var(--color-accent-soft);
+  }
+
+  /* Icon renders its own <svg>, so its class is styled with :global(). */
+  .lang__toggle :global(.lang__chevron) {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .lang__toggle[aria-expanded='true'] :global(.lang__chevron) {
+    transform: rotate(180deg);
+  }
+
+  .lang__panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .lang__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--touch-target);
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lang__link:hover {
+    background-color: var(--color-accent-soft);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .lang__link[aria-current] {
+    background-color: var(--color-accent-soft);
+    font-weight: 750;
+  }
+
+  .lang__link :global(.lang__check) {
+    margin-inline-start: auto;
+    color: var(--color-link);
+  }
+
+  /* With JavaScript the list is a dropdown under the button. */
+  :global(.js) .lang__panel {
+    display: none;
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-3xs));
+    inset-inline-end: 0;
+    z-index: 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    min-width: 11rem;
+    padding: var(--space-3xs);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  :global(.js) .lang[data-open] .lang__panel {
+    display: flex;
+  }
+</style>
+
+<script>
+  // Open/close coordination with the other header disclosures (menu, account).
+  const DISCLOSURE_EVENT = 'pm:disclosure-open';
+  const NAME = 'language';
+
+  const root = document.querySelector<HTMLElement>('[data-lang-switcher]');
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-lang-toggle]');
+
+  if (root && toggle) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      if (open === isOpen()) return;
+      toggle.setAttribute('aria-expanded', String(open));
+      root.toggleAttribute('data-open', open);
+      if (open) document.dispatchEvent(new CustomEvent(DISCLOSURE_EVENT, { detail: NAME }));
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener(DISCLOSURE_EVENT, (event) => {
+      if (event instanceof CustomEvent && event.detail !== NAME) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (isOpen() && event.target instanceof Node && !root.contains(event.target)) setOpen(false);
+    });
+
+    root.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (isOpen() && next instanceof Node && !root.contains(next)) setOpen(false);
+    });
+  }
+</script>

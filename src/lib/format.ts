@@ -1,6 +1,6 @@
 import { intlLocale, type Locale } from '../i18n/config';
 
-/** Long date such as "30 Kasım 2026". Uses UTC so content dates never shift by time zone. */
+/** Long date such as "30 Kasım 2026" (tr) or "30 November 2026" (en). Uses UTC so content dates never shift by time zone. */
 export function formatDate(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(intlLocale[locale], {
     day: 'numeric',

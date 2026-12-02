@@ -1,0 +1,115 @@
+---
+import Icon from '../ui/Icon.astro';
+import type { AuthFieldKey } from '../../scripts/auth-types';
+
+interface Props {
+  /** Field key the script validates (data-control / data-error). */
+  control: AuthFieldKey;
+  /** Unique id prefix within the page, e.g. "signup-email". */
+  id: string;
+  label: string;
+  type: 'text' | 'email' | 'password';
+  autocomplete: string;
+  hint?: string | undefined;
+  maxlength?: number | undefined;
+  /** Visually hidden prefix read before each error, e.g. "Hata:". */
+  errorPrefix: string;
+  /** Accessible name of the show/hide toggle; only password fields get one. */
+  showPasswordLabel?: string | undefined;
+}
+
+const { control, id, label, type, autocomplete, hint, maxlength, errorPrefix, showPasswordLabel } = Astro.props;
+const hintId = `${id}-hint`;
+const errorId = `${id}-error`;
+const isEmail = type === 'email';
+---
+
+<div class="field auth-field">
+  <label class="field__label" for={id}>{label}</label>
+  {hint && <p class="field__hint" id={hintId}>{hint}</p>}
+  <input
+    class="input"
+    id={id}
+    name={control}
+    type={type}
+    autocomplete={autocomplete}
+    maxlength={maxlength}
+    required
+    spellcheck={type === 'text' ? undefined : 'false'}
+    autocapitalize={isEmail ? 'off' : undefined}
+    aria-describedby={hint ? hintId : undefined}
+    data-control={control}
+  />
+  {
+    type === 'password' && showPasswordLabel && (
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm auth-field__toggle"
+        aria-controls={id}
+        aria-pressed="false"
+        data-password-toggle
+      >
+        <span class="auth-field__box" aria-hidden="true">
+          <Icon name="check" size={14} />
+        </span>
+        {showPasswordLabel}
+      </button>
+    )
+  }
+  <p class="field__error auth-field__error" id={errorId} data-error={control} hidden>
+    <Icon name="alert" size={16} />
+    <span><span class="visually-hidden">{errorPrefix}</span>{' '}<span data-error-text></span></span>
+  </p>
+</div>
+
+<style>
+  .auth-field {
+    min-width: 0;
+  }
+
+  .auth-field__toggle {
+    justify-self: start;
+    padding-inline: 0;
+    text-decoration: none;
+  }
+
+  .auth-field__toggle:hover {
+    text-decoration: underline;
+  }
+
+  /* A small box that shows a tick while the password is visible (state is also in aria-pressed). */
+  .auth-field__box {
+    display: inline-grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-tag);
+    background-color: var(--color-field);
+    color: var(--color-on-cta);
+  }
+
+  .auth-field__box :global(svg) {
+    visibility: hidden;
+  }
+
+  .auth-field__toggle[aria-pressed='true'] .auth-field__box {
+    border-color: var(--color-cta-border);
+    background-color: var(--color-cta);
+  }
+
+  .auth-field__toggle[aria-pressed='true'] .auth-field__box :global(svg) {
+    visibility: visible;
+  }
+
+  .auth-field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+  }
+
+  .auth-field__error :global(svg) {
+    flex: none;
+    margin-block-start: 0.2em;
+  }
+</style>

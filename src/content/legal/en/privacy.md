@@ -1,0 +1,127 @@
+---
+title: Privacy Policy
+description: Which personal data this site processes, why it processes them, and your rights under KVKK.
+updated: 2026-12-02
+---
+
+## Scope of this notice
+
+This notice explains what happens to your personal data when you visit this site, create an account or email us. It has been prepared as part of the data controller's duty to inform under Turkey's Personal Data Protection Law No. 6698 (Kişisel Verilerin Korunması Kanunu, KVKK).
+
+The site currently consists of introductory pages, a preview of the Prompt Library and an optional account system (sign-up and log-in). A prompt is a written instruction that tells an artificial intelligence (AI) tool what you want; the library offers examples of such instructions. You do not need an account to use the site. If you do not create an account, the site does not collect any form data from you.
+
+## Data controller
+
+- Data controller: Prompt Meister
+- Email: [support@prompt-meister.com](mailto:support@prompt-meister.com)
+
+Prompt Meister is an early-stage start-up project. The data controller's legal name, address and registration details will be added to this section once they are finalised. Until then, please use the email address above for any questions or requests about this notice.
+
+## Cookies, analytics and browser storage
+
+This site:
+
+- does not use cookies;
+- contains no analytics tools that count visitors or track behaviour, no advertising tools, no tracking pixels and no social media plugins;
+- loads its fonts from its own server; unless you log in, no requests are sent to third-party services when pages load.
+
+Information is stored in your browser only when you log in: the session information needed to keep you logged in (an access token and a refresh token) is written to your browser's local storage (localStorage). This information is used only to provide the account service, is not used to track you, and is deleted when you press the "Log out" button. If you do not log in, nothing is stored in your browser.
+
+For this reason, the site does not ask for cookie consent.
+
+The searches and filters you choose on the Prompt Library page are added to the page address (URL), so that you can save or share the link. These choices are not stored in your browser. However, when you open the page again with that address, the address may appear in the access logs described below.
+
+The copy buttons on the site write text only to your device's clipboard (copy-and-paste memory); no data is sent anywhere when you use them.
+
+## Hosting and access logs
+
+The site is made up of fixed (static) pages and is served from the servers of a hosting provider. When you open a page, your browser sends a request to these servers. Hosting providers may keep technical records of these requests (access logs) to operate the service, keep it secure, and detect abuse and technical faults. These records usually contain:
+
+- your IP address,
+- the date and time of the request,
+- the address of the page requested,
+- browser and operating system information.
+
+These records are processed to keep the site secure and working, on the basis of legitimate interest under KVKK Article 5(2)(f). We do not use them for visitor analysis, profiling or advertising. How long the records are kept depends on the provider's policy and on legal obligations. The provider's servers may be located outside Turkey; in that case, the transfer is carried out in accordance with the conditions in Article 9 of KVKK.
+
+Once the hosting provider has been chosen, the provider's name, the country where its servers are located and the retention period of the records will be added to this section.
+
+## Creating an account and logging in
+
+You can optionally create an account on the Sign up page. The account system runs on Supabase, an infrastructure that provides authentication services; Supabase processes these data on our behalf.
+
+### Which data are processed
+
+- the first name and surname you give when signing up,
+- your email address,
+- your password (stored only in an irreversibly encrypted, "hashed" form; we cannot see your password either),
+- the times your account was created, your email address was verified and you last logged in,
+- technical records such as IP address and browser information for log-in and password reset requests.
+
+### Purpose and legal basis
+
+We process these data to create your account, verify your identity, keep you logged in, send account emails such as password resets, and protect the account against misuse. The legal basis is the necessity of establishing and performing a contract under KVKK Article 5(2)(c) and, for security records, legitimate interest under Article 5(2)(f). We do not use your account data for advertising, profiling or model training.
+
+### Retention period
+
+Your account data are kept for as long as your account remains open. When you ask for your account to be deleted, we delete your account and the data linked to it, unless a legal obligation requires us to keep them. You can send your account deletion request through the application procedure below.
+
+### Transfers
+
+Account data are kept on Supabase's servers. These servers may be located outside Turkey; in that case, the transfer of your data abroad is carried out in accordance with the conditions laid down in Article 9 of KVKK. The country where the service provider's servers are located will be added to this section once it is finalised.
+
+## Contacting us by email
+
+You can write to us directly at [support@prompt-meister.com](mailto:support@prompt-meister.com) or through the form on the Contact page. The form does not send any data to a server and does not save anything: what you write is only passed to a draft that opens in your own email program. Whether you send the draft or not is up to you. Your personal data are collected electronically through the email you send us.
+
+### Which data are processed
+
+Only the information you choose to send us is processed: your email address, your name if you include it, the subject and content of your message, and technical information such as the time the email was sent. Please do not include passwords, API keys (secret codes used to access a service), special categories of personal data such as health information, or other people's personal data in your message.
+
+### Purpose and legal basis
+
+We process these data to read and answer your message and to resolve your request. The legal basis is legitimate interest under KVKK Article 5(2)(f): provided that it does not harm your fundamental rights and freedoms, processing the data is necessary for us to be able to answer the request you sent us.
+
+### Retention period
+
+We keep the correspondence until your request has been resolved. Once it has been resolved, we delete the correspondence unless a legal obligation requires us to keep it.
+
+### Transfers
+
+Emails are kept on the servers of an email service provider, which processes the data on our behalf. The provider's servers may be located outside Turkey; in that case, the transfer of your data abroad is carried out in accordance with the conditions laid down in Article 9 of KVKK. We do not otherwise share your data with anyone, and we do not sell them. We may transfer them to the competent public authorities only where there is a legal obligation to do so.
+
+When you write to us, the email service you use also processes your message. That processing is subject to that service's own privacy terms.
+
+## Future features
+
+The Prompt Lab (where you will be able to refine your prompts in the browser), Arena (comparing the outputs of the same prompt from different AI models side by side) and Community (sharing prompts and contributing) are not yet available. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
+
+The principle we commit to today is this: the prompts you write and your interaction data will not be analysed, used for model training or licensed without your explicit consent.
+
+## Your rights under KVKK
+
+Under Article 11 of KVKK, you may apply to the data controller to:
+
+- find out whether your personal data are being processed,
+- request information about the processing if they have been processed,
+- find out the purpose of the processing and whether your data are being used in line with that purpose,
+- know the third parties in Turkey or abroad to whom your data have been transferred,
+- ask for your data to be corrected if they are incomplete or inaccurate,
+- ask for your data to be erased or destroyed within the conditions of Article 7 of KVKK,
+- ask for the third parties to whom your data have been transferred to be notified of any correction, erasure or destruction,
+- object to an outcome against you that results solely from the analysis of the processed data by automated systems,
+- claim compensation if you have suffered damage because your data were processed unlawfully.
+
+## How to apply
+
+To exercise your rights, you can send an email to [support@prompt-meister.com](mailto:support@prompt-meister.com). In your application, state your first name and surname, your request and contact details at which we can reach you. If necessary, we may ask for additional information to confirm that the application is yours; we will ask only for as much as is needed for that verification.
+
+We will resolve your application as soon as possible depending on its nature, and within 30 days at the latest. Applications are free of charge as a rule; if handling the request involves an additional cost, a fee may be charged according to the tariff set by the Personal Data Protection Board (Kişisel Verileri Koruma Kurulu). If your application is refused, if you find the answer insufficient, or if no answer is given in time, you may lodge a complaint with the Personal Data Protection Board.
+
+## GDPR note for visitors in the European Union
+
+If you are visiting from the European Union, to the extent that the General Data Protection Regulation (GDPR) applies, you also have the following rights: to access your data, to ask for them to be corrected or erased, to restrict their processing, to object to their processing and to data portability. For the account data described in this notice, the legal basis is the performance of a contract under GDPR Article 6(1)(b); for email correspondence, security records and access logs, the legal basis is legitimate interest under GDPR Article 6(1)(f). You can write to the same email address to exercise your rights. You also have the right to lodge a complaint with the data protection supervisory authority in the country where you live.
+
+## Changes to this notice
+
+We update this notice when a new feature is added to the site or when the way we process data changes. No new data processing activity starts before this notice has been updated. The current notice is always on this page; you can see the date of the latest change on the "Last updated" line at the top of the page.

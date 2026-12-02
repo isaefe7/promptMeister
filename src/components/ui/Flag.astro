@@ -1,0 +1,78 @@
+---
+/**
+ * Decorative national flag of a locale's language, drawn with the official geometry.
+ * Flag colours belong to the flag images themselves; they are the only hex values allowed outside tokens.css.
+ */
+import type { Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Rendered height in pixels; the width follows the flag's official ratio. */
+  height?: number;
+  /** Unique suffix for the SVG clipPath ids. Pass one per instance on the page. */
+  id?: string;
+  class?: string;
+}
+
+const { locale, height = 16, id, class: className } = Astro.props;
+
+// The UK flag needs clipPath ids that are unique on the page.
+const suffix = id ?? Math.random().toString(36).slice(2, 10);
+const clipFrame = `flag-${suffix}-s`;
+const clipDiagonals = `flag-${suffix}-t`;
+
+// Official ratios: Turkey 2:3, United Kingdom 1:2.
+const width = locale === 'tr' ? (height * 3) / 2 : height * 2;
+---
+
+{
+  locale === 'tr' ? (
+    <svg
+      class:list={['flag', className]}
+      width={width}
+      height={height}
+      viewBox="0 -30000 90000 60000"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path fill="#e30a17" d="M0-30000h90000v60000H0z" />
+      <path
+        fill="#fff"
+        d="m41750 0 13568-4408-8386 11541V-7133l8386 11541zm925 8021a15000 15000 0 1 1 0-16042 12000 12000 0 1 0 0 16042z"
+      />
+    </svg>
+  ) : (
+    <svg
+      class:list={['flag', className]}
+      width={width}
+      height={height}
+      viewBox="0 0 60 30"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <clipPath id={clipFrame}>
+          <path d="M0,0 v30 h60 v-30 z" />
+        </clipPath>
+        <clipPath id={clipDiagonals}>
+          <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
+        </clipPath>
+      </defs>
+      <g clip-path={`url(#${clipFrame})`}>
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+        <path d="M0,0 L60,30 M60,0 L0,30" clip-path={`url(#${clipDiagonals})`} stroke="#C8102E" stroke-width="4" />
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
+      </g>
+    </svg>
+  )
+}
+
+<style>
+  .flag {
+    flex: none;
+    /* Thin outline so the white parts stay distinct from light backgrounds. */
+    box-shadow: 0 0 0 var(--border-width) var(--color-rule);
+  }
+</style>

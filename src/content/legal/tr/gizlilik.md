@@ -1,19 +1,19 @@
 ---
 title: Gizlilik Politikası
 description: Bu sitede hangi kişisel verilerin işlendiği, neden işlendiği ve KVKK kapsamındaki haklarınız.
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 ## Bu metnin kapsamı
 
-Bu metin, bu siteyi ziyaret ettiğinizde ve bize e-postayla yazdığınızda kişisel verilerinize ne olduğunu açıklar. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca veri sorumlusunun aydınlatma yükümlülüğü kapsamında hazırlanmıştır.
+Bu metin, bu siteyi ziyaret ettiğinizde, bir hesap oluşturduğunuzda ve bize e-postayla yazdığınızda kişisel verilerinize ne olduğunu açıklar. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca veri sorumlusunun aydınlatma yükümlülüğü kapsamında hazırlanmıştır.
 
-Site şu anda tanıtım sayfalarından ve Prompt Kütüphanesi önizlemesinden oluşur. Prompt, yapay zekâ (YZ) araçlarına ne istediğinizi anlatan yazılı talimattır; kütüphane bu talimatlardan örnekler sunar. Sitede üyelik, hesap ya da oturum açma yoktur ve site sizden form verisi toplamaz.
+Site şu anda tanıtım sayfalarından, Prompt Kütüphanesi önizlemesinden ve isteğe bağlı bir hesap sisteminden (kayıt ve giriş) oluşur. Prompt, yapay zekâ (YZ) araçlarına ne istediğinizi anlatan yazılı talimattır; kütüphane bu talimatlardan örnekler sunar. Siteyi kullanmak için hesap açmanız gerekmez. Hesap oluşturmazsanız site sizden form verisi toplamaz.
 
 ## Veri sorumlusu
 
 - Veri sorumlusu: Prompt Meister
-- E-posta: [admin@prompt-meister.com](mailto:admin@prompt-meister.com)
+- E-posta: [support@prompt-meister.com](mailto:support@prompt-meister.com)
 
 Prompt Meister, erken aşamadaki bir girişim projesidir. Veri sorumlusunun unvan, adres ve kayıt bilgileri kesinleştiğinde bu bölüme eklenecektir. O zamana kadar bu metinle ilgili tüm soru ve başvurularınız için yukarıdaki e-posta adresini kullanabilirsiniz.
 
@@ -23,8 +23,9 @@ Bu site:
 
 - çerez (cookie) kullanmaz;
 - ziyaretçi sayan ya da davranış izleyen analitik araçlar, reklam araçları, izleme pikselleri veya sosyal medya eklentileri içermez;
-- tarayıcınızda bilgi saklamaz; yerel depolama (localStorage), oturum depolaması (sessionStorage) ya da benzeri bir yöntem kullanmaz;
-- yazı tiplerini kendi sunucusundan yükler; sayfalar açılırken üçüncü taraf hizmetlere istek gönderilmez.
+- yazı tiplerini kendi sunucusundan yükler; oturum açmadığınız sürece sayfalar açılırken üçüncü taraf hizmetlere istek gönderilmez.
+
+Tarayıcınızda bilgi yalnızca siz giriş yaptığınızda saklanır: oturumunuzun açık kalması için gereken oturum bilgisi (erişim anahtarı ve yenileme anahtarı) tarayıcınızın yerel depolama (localStorage) alanına yazılır. Bu bilgi yalnızca hesap hizmetini sunmak için kullanılır, sizi izlemek için kullanılmaz ve "Çıkış Yap" düğmesine bastığınızda silinir. Giriş yapmazsanız tarayıcınızda hiçbir bilgi saklanmaz.
 
 Bu nedenle sitede çerez izni istenmez.
 
@@ -45,9 +46,33 @@ Bu kayıtlar, sitenin güvenli ve çalışır durumda tutulması amacıyla KVKK 
 
 Barındırma sağlayıcısı kesinleştiğinde sağlayıcının adı, sunucularının bulunduğu ülke ve kayıtların saklama süresi bu bölüme eklenecektir.
 
+## Hesap oluşturma ve oturum açma
+
+Kayıt Ol sayfasından isteğe bağlı olarak bir hesap oluşturabilirsiniz. Hesap sistemi, kimlik doğrulama hizmeti sağlayan Supabase altyapısı üzerinde çalışır; Supabase bu verileri bizim adımıza işler.
+
+### Hangi veriler işlenir
+
+- Kayıtta verdiğiniz ad ve soyadınız,
+- e-posta adresiniz,
+- parolanız (yalnızca geri döndürülemez biçimde şifrelenmiş, "hash" hâliyle saklanır; parolanızı biz de göremeyiz),
+- hesabın oluşturulma, e-posta doğrulama ve son giriş zamanları,
+- giriş ve parola sıfırlama isteklerinde IP adresi ve tarayıcı bilgisi gibi teknik kayıtlar.
+
+### Amaç ve hukuki sebep
+
+Bu verileri hesabınızı oluşturmak, kimliğinizi doğrulamak, oturumunuzu açık tutmak, parola sıfırlama gibi hesap e-postalarını göndermek ve hesabı kötüye kullanıma karşı korumak için işleriz. Hukuki sebep, KVKK m.5/2-(c) bendindeki sözleşmenin kurulması ve ifası için zorunluluk ile güvenlik kayıtları için m.5/2-(f) bendindeki meşru menfaattir. Hesap verilerinizi reklam, profil oluşturma ya da model eğitimi için kullanmayız.
+
+### Saklama süresi
+
+Hesap verileriniz hesabınız açık kaldığı sürece saklanır. Hesabınızın silinmesini istediğinizde, saklamamızı gerektiren yasal bir yükümlülük yoksa hesabınızı ve ona bağlı verileri sileriz. Hesap silme talebinizi aşağıdaki başvuru yoluyla iletebilirsiniz.
+
+### Aktarım
+
+Hesap verileri Supabase'in sunucularında tutulur. Bu sunucular yurt dışında bulunabilir; bu durumda verilerinizin yurt dışına aktarımı KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır. Hizmet sağlayıcının sunucularının bulunduğu ülke kesinleştiğinde bu bölüme eklenecektir.
+
 ## E-postayla iletişim
 
-Bize [admin@prompt-meister.com](mailto:admin@prompt-meister.com) adresine doğrudan ya da İletişim sayfasındaki form aracılığıyla yazabilirsiniz. Form hiçbir veriyi bir sunucuya göndermez ve hiçbir şey kaydetmez: yazdıklarınız yalnızca kendi e-posta programınızda açılan bir taslağa aktarılır. Taslağı göndermek ya da göndermekten vazgeçmek size kalmıştır. Kişisel verileriniz, bize gönderdiğiniz e-posta aracılığıyla elektronik ortamda toplanır.
+Bize [support@prompt-meister.com](mailto:support@prompt-meister.com) adresine doğrudan ya da İletişim sayfasındaki form aracılığıyla yazabilirsiniz. Form hiçbir veriyi bir sunucuya göndermez ve hiçbir şey kaydetmez: yazdıklarınız yalnızca kendi e-posta programınızda açılan bir taslağa aktarılır. Taslağı göndermek ya da göndermekten vazgeçmek size kalmıştır. Kişisel verileriniz, bize gönderdiğiniz e-posta aracılığıyla elektronik ortamda toplanır.
 
 ### Hangi veriler işlenir
 
@@ -69,7 +94,7 @@ Bize yazdığınızda sizin kullandığınız e-posta hizmeti de mesajınızı i
 
 ## Gelecekteki özellikler
 
-Prompt Laboratuvarı (promptlarınızı tarayıcıda geliştirebileceğiniz alan), Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ve Topluluk (prompt paylaşımı ve katkı) henüz yayında değildir. Bu özellikler hesap bilgileri, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
+Prompt Laboratuvarı (promptlarınızı tarayıcıda geliştirebileceğiniz alan), Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ve Topluluk (prompt paylaşımı ve katkı) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
 
 Bugünden taahhüt ettiğimiz ilke şudur: yazdığınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz.
 
@@ -89,13 +114,13 @@ KVKK'nın 11. maddesi uyarınca veri sorumlusuna başvurarak:
 
 ## Başvuru yolu
 
-Haklarınızı kullanmak için [admin@prompt-meister.com](mailto:admin@prompt-meister.com) adresine e-posta gönderebilirsiniz. Başvurunuzda adınızı ve soyadınızı, talebinizi ve size ulaşabileceğimiz iletişim bilgisini belirtin. Başvurunun size ait olduğunu doğrulamak için gerekirse ek bilgi isteyebiliriz; yalnızca doğrulama için gereken kadarını isteriz.
+Haklarınızı kullanmak için [support@prompt-meister.com](mailto:support@prompt-meister.com) adresine e-posta gönderebilirsiniz. Başvurunuzda adınızı ve soyadınızı, talebinizi ve size ulaşabileceğimiz iletişim bilgisini belirtin. Başvurunun size ait olduğunu doğrulamak için gerekirse ek bilgi isteyebiliriz; yalnızca doğrulama için gereken kadarını isteriz.
 
 Başvurunuzu niteliğine göre en kısa sürede ve en geç 30 gün içinde sonuçlandırırız. Başvurular kural olarak ücretsizdir; işlem ayrıca bir maliyet gerektirirse Kişisel Verileri Koruma Kurulunun belirlediği tarifeye göre ücret alınabilir. Başvurunuz reddedilirse, yanıtı yetersiz bulursanız ya da süresi içinde yanıt verilmezse Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.
 
 ## Avrupa Birliğindeki ziyaretçiler için GDPR notu
 
-Avrupa Birliğinden ziyaret ediyorsanız, Genel Veri Koruma Tüzüğü (GDPR) uygulandığı ölçüde şu haklara da sahipsiniz: verilerinize erişme, düzeltilmesini ya da silinmesini isteme, işlenmesini kısıtlatma, işlenmesine itiraz etme ve verilerinizi taşıma. Bu metinde anlatılan e-posta yazışmaları ve erişim kayıtları için dayanak, GDPR madde 6/1-(f) kapsamındaki meşru menfaattir. Haklarınızı kullanmak için aynı e-posta adresine yazabilirsiniz. Yaşadığınız ülkedeki veri koruma denetim makamına şikâyette bulunma hakkınız da vardır.
+Avrupa Birliğinden ziyaret ediyorsanız, Genel Veri Koruma Tüzüğü (GDPR) uygulandığı ölçüde şu haklara da sahipsiniz: verilerinize erişme, düzeltilmesini ya da silinmesini isteme, işlenmesini kısıtlatma, işlenmesine itiraz etme ve verilerinizi taşıma. Bu metinde anlatılan hesap verileri için dayanak GDPR madde 6/1-(b) kapsamındaki sözleşmenin ifası; e-posta yazışmaları, güvenlik kayıtları ve erişim kayıtları için dayanak GDPR madde 6/1-(f) kapsamındaki meşru menfaattir. Haklarınızı kullanmak için aynı e-posta adresine yazabilirsiniz. Yaşadığınız ülkedeki veri koruma denetim makamına şikâyette bulunma hakkınız da vardır.
 
 ## Bu metindeki değişiklikler
 

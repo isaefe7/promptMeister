@@ -1,16 +1,30 @@
 import { withBase } from '../lib/url';
-import type { Locale } from './config';
+import { locales, type Locale } from './config';
 
-export type RouteKey = 'home' | 'features' | 'library' | 'about' | 'contact' | 'privacy';
+export type RouteKey =
+  | 'home'
+  | 'features'
+  | 'library'
+  | 'about'
+  | 'contact'
+  | 'privacy'
+  | 'login'
+  | 'signup'
+  | 'forgotPassword'
+  | 'resetPassword';
 
 /** URL segment of each page, per locale. Adding a locale means adding its slugs here. */
 export const routes: Record<RouteKey, Record<Locale, string>> = {
-  home: { tr: '' },
-  features: { tr: 'ozellikler' },
-  library: { tr: 'prompt-kutuphanesi' },
-  about: { tr: 'hakkinda' },
-  contact: { tr: 'iletisim' },
-  privacy: { tr: 'gizlilik' },
+  home: { tr: '', en: '' },
+  features: { tr: 'ozellikler', en: 'features' },
+  library: { tr: 'prompt-kutuphanesi', en: 'prompt-library' },
+  about: { tr: 'hakkinda', en: 'about' },
+  contact: { tr: 'iletisim', en: 'contact' },
+  privacy: { tr: 'gizlilik', en: 'privacy' },
+  login: { tr: 'giris', en: 'login' },
+  signup: { tr: 'kayit', en: 'signup' },
+  forgotPassword: { tr: 'sifre-sifirla', en: 'forgot-password' },
+  resetPassword: { tr: 'sifre-yenile', en: 'reset-password' },
 };
 
 /** Base-aware path with a trailing slash, e.g. pathTo('features', 'tr') → '/tr/ozellikler/'. */
@@ -28,4 +42,38 @@ export function promptPath(locale: Locale, slug: string): string {
 /** Adds a trailing slash so paths can be compared regardless of how they were written. */
 export function normalizePathname(pathname: string): string {
   return pathname.endsWith('/') ? pathname : `${pathname}/`;
+}
+
+/** The page a pathname belongs to, e.g. '/en/prompt-library/x/' → { locale: 'en', route: 'library', rest: ['x'] }. */
+export function parsePathname(
+  pathname: string,
+): { locale: Locale; route: RouteKey; rest: string[] } | undefined {
+  const base = withBase('');
+  const relative = normalizePathname(pathname).startsWith(base)
+    ? normalizePathname(pathname).slice(base.length)
+    : normalizePathname(pathname).replace(/^\/+/, '');
+  const [first, second = '', ...rest] = relative.split('/').filter((part) => part.length > 0);
+  const locale = locales.find((candidate) => candidate === first);
+  if (!locale) return undefined;
+  const route = (Object.keys(routes) as RouteKey[]).find((key) => routes[key][locale] === second);
+  if (!route) return undefined;
+  // The home route has an empty slug, so anything after the locale that is not a known page is unknown.
+  if (route === 'home' && second !== '') return undefined;
+  return { locale, route, rest };
+}
+
+/**
+ * The same page in every locale, for the language switcher and hreflang links.
+ * Only pages whose extra segments are the same in every locale can be mapped from the URL alone;
+ * pages with translated segments (prompt detail pages) pass their own alternates.
+ * Unknown pages fall back to each locale's home page.
+ */
+export function alternatePaths(pathname: string): Record<Locale, string> {
+  const parsed = parsePathname(pathname);
+  const result = {} as Record<Locale, string>;
+  for (const locale of locales) {
+    result[locale] =
+      parsed && parsed.rest.length === 0 ? pathTo(parsed.route, locale) : pathTo('home', locale);
+  }
+  return result;
 }

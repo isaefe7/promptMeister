@@ -106,7 +106,7 @@ const sections: Record<FeatureKey, Feature> = {
       'Başkasının promptuna PR (pull request) ile katkı verebileceksiniz. PR, bir promptta yapmak istediğiniz değişikliği, sahibinin inceleyip kabul edebileceği bir öneri olarak göndermektir.',
       'Rozetler ve puanlar şeffaf ölçütlerle verilecek; bir rozetin neden kazanıldığını herkes görebilecek.',
       'Profiliniz, paylaştığınız ve katkı verdiğiniz promptlarla bir portfolyoya dönüşecek.',
-      'Hesabınızı kendiniz oluşturacaksınız (self-service kayıt); başlamak için kimsenin onayını beklemeniz gerekmeyecek.',
+      'Hesabınızı kendiniz oluşturursunuz (self-service kayıt); başlamak için kimsenin onayını beklemeniz gerekmez. Hesabınız Topluluk özellikleri yayına girdiğinde hazır olacak.',
     ],
     audience:
       'Bildiğini paylaşmak ve görünürlük kazanmak isteyenler, prompt şablonu hazırlayan içerik üreticileri ve başkalarının deneyiminden öğrenmek isteyen herkes.',

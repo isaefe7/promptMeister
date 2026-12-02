@@ -1,8 +1,16 @@
 ---
-import { getDictionary, getLocale, normalizePathname, pathTo, type RouteKey } from '../../i18n';
+import { getDictionary, getLocale, normalizePathname, pathTo, type Locale, type RouteKey } from '../../i18n';
 import Icon from '../ui/Icon.astro';
+import AuthNav from './AuthNav.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
 import Logo from './Logo.astro';
 
+interface Props {
+  /** Target of each language in the language switcher (computed by BaseLayout). */
+  languageLinks: Record<Locale, string>;
+}
+
+const { languageLinks } = Astro.props;
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const current = normalizePathname(Astro.url.pathname);
@@ -24,34 +32,45 @@ const links = items.map((item) => {
 });
 ---
 
+<!--
+  Desktop: Logo | nav links | auth controls | language switcher.
+  Narrow screens (with JS): Logo | Menu toggle | language switcher; the nav links and the auth
+  controls move into the collapsible menu under the bar.
+-->
 <header class="site-header" data-site-header>
   <div class="container site-header__inner">
     <Logo />
-    <nav class="site-nav" aria-label={t.common.a11y.mainNav}>
-      <button
-        type="button"
-        class="site-nav__toggle"
-        aria-expanded="false"
-        aria-controls="site-nav-list"
-        data-nav-toggle
-      >
-        <span class="site-nav__toggle-icon site-nav__toggle-icon--open"><Icon name="menu" size={22} /></span>
-        <span class="site-nav__toggle-icon site-nav__toggle-icon--close"><Icon name="close" size={22} /></span>
-        <span>{t.common.a11y.menu}</span>
-      </button>
-      <ul class="site-nav__list" id="site-nav-list" data-nav-list>
-        {
-          links.map((link) => (
-            <li>
-              <a class="site-nav__link" href={link.href} aria-current={link.current}>
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
+    <button
+      type="button"
+      class="site-header__toggle"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-nav-toggle
+    >
+      <span class="site-header__toggle-icon site-header__toggle-icon--open"><Icon name="menu" size={22} /></span>
+      <span class="site-header__toggle-icon site-header__toggle-icon--close"><Icon name="close" size={22} /></span>
+      <span class="site-header__toggle-label">{t.common.a11y.menu}</span>
+    </button>
+    <div class="site-header__menu" id="site-menu" data-nav-panel>
+      <nav class="site-nav" aria-label={t.common.a11y.mainNav}>
+        <ul class="site-nav__list">
+          {
+            links.map((link) => (
+              <li>
+                <a class="site-nav__link" href={link.href} aria-current={link.current}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <AuthNav />
+    </div>
+    <LanguageSwitcher languageLinks={languageLinks} />
   </div>
+  <!-- Auth announcements (log-out); outside the collapsible menu so it is always rendered. -->
+  <p class="visually-hidden" role="status" aria-live="polite" data-authnav-status></p>
 </header>
 
 <style>
@@ -67,15 +86,22 @@ const links = items.map((item) => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2xs) var(--space-m);
+    gap: var(--space-2xs) var(--space-s);
     min-height: var(--header-height);
   }
 
-  .site-nav__toggle {
+  /* With JS the bar never wraps: if space runs short, the nav links wrap inside it and the logo name truncates. */
+  :global(.js) .site-header__inner {
+    flex-wrap: nowrap;
+  }
+
+  .site-header__toggle {
     display: none;
+    flex: none;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2xs);
+    min-width: var(--touch-target);
     min-height: var(--touch-target);
     padding: 0.5rem 0.75rem;
     border: var(--border-width) solid var(--color-ink-soft);
@@ -83,25 +109,44 @@ const links = items.map((item) => {
     background-color: transparent;
     color: var(--color-ink);
     font-weight: 650;
+    white-space: nowrap;
   }
 
-  .site-nav__toggle-icon {
+  .site-header__toggle:hover,
+  .site-header__toggle[aria-expanded='true'] {
+    background-color: var(--color-accent-soft);
+  }
+
+  .site-header__toggle-icon {
     display: inline-flex;
   }
 
-  .site-nav__toggle-icon--close,
-  .site-nav__toggle[aria-expanded='true'] .site-nav__toggle-icon--open {
+  .site-header__toggle-icon--close,
+  .site-header__toggle[aria-expanded='true'] .site-header__toggle-icon--open {
     display: none;
   }
 
-  .site-nav__toggle[aria-expanded='true'] .site-nav__toggle-icon--close {
+  .site-header__toggle[aria-expanded='true'] .site-header__toggle-icon--close {
     display: inline-flex;
+  }
+
+  .site-header__menu {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    gap: var(--space-2xs) var(--space-m);
+    min-width: 0;
+  }
+
+  /* The auth controls sit at the end of the row, just before the language switcher. */
+  .site-header__menu > :global(.auth) {
+    margin-inline-start: auto;
   }
 
   .site-nav__list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-m);
+    gap: var(--space-3xs) var(--space-s);
     list-style: none;
     padding: 0;
   }
@@ -113,6 +158,7 @@ const links = items.map((item) => {
     color: var(--color-ink);
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
   }
 
   .site-nav__link:hover {
@@ -130,30 +176,61 @@ const links = items.map((item) => {
   }
 
   /* Dar ekranlar: JS varsa liste "Menü" düğmesiyle açılır; JS yoksa bağlantılar alt satıra sarılır. */
-  @media (max-width: 53.75rem) {
+  /*
+   * Narrow screens: with JS the links and auth controls open from the "Menü" button; without JS they wrap
+   * to their own row. Keep this breakpoint in sync with AuthNav.astro and the script below.
+   */
+  @media (max-width: 74.9375rem) {
     /* Without JS the wrapped header is taller than scroll-padding allows, so it does not stick. */
     :global(html:not(.js)) .site-header {
       position: relative;
     }
 
-    :global(.js) .site-nav__toggle {
-      display: inline-flex;
+    :global(html:not(.js)) .site-header__menu {
+      flex-basis: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      padding-block-end: var(--space-s);
     }
 
-    :global(.js) .site-nav__list {
+    .site-header__menu > :global(.auth) {
+      margin-inline-start: 0;
+    }
+
+    /* One bar: Logo | Menu toggle | language switcher. */
+    :global(.js) .site-header__inner {
+      column-gap: var(--space-2xs);
+    }
+
+    :global(.js) .site-header__toggle {
+      display: inline-flex;
+      margin-inline-start: auto;
+    }
+
+    :global(.js) .site-header__menu {
       display: none;
     }
 
-    :global(.js) .site-header[data-nav-open] .site-nav__list {
+    :global(.js) .site-header[data-nav-open] .site-header__menu {
       display: flex;
       flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-s);
       position: absolute;
       inset-inline: 0;
       inset-block-start: 100%;
-      gap: 0;
-      padding: var(--space-2xs) var(--gutter) var(--space-s);
+      z-index: 1;
+      max-height: calc(100vh - var(--header-height));
+      max-height: calc(100dvh - var(--header-height));
+      overflow-y: auto;
+      padding: var(--space-2xs) var(--gutter) var(--space-m);
       background-color: var(--color-page);
       border-block-end: var(--border-width) solid var(--color-rule);
+    }
+
+    :global(.js) .site-header[data-nav-open] .site-nav__list {
+      flex-direction: column;
+      gap: 0;
     }
 
     :global(.js) .site-header[data-nav-open] .site-nav__link {
@@ -162,23 +239,58 @@ const links = items.map((item) => {
       padding-block: var(--space-2xs);
       font-size: var(--step-1);
     }
+
+    :global(.js) .site-header[data-nav-open] .site-header__menu > :global(.auth) {
+      padding-block-start: var(--space-s);
+      border-block-start: var(--border-width) solid var(--color-rule);
+    }
+  }
+
+  /* Small phones: the toggle shows only its icon; "Menü" stays as its accessible name. */
+  @media (max-width: 29.9375rem) {
+    .site-header__toggle {
+      padding-inline: 0.5rem;
+    }
+
+    .site-header__toggle-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
   }
 </style>
 
 <script>
+  // Open/close coordination with the other header disclosures (language, account).
+  const DISCLOSURE_EVENT = 'pm:disclosure-open';
+  const NAME = 'menu';
+
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   const toggle = header?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
-  const list = header?.querySelector<HTMLElement>('[data-nav-list]');
+  const panel = header?.querySelector<HTMLElement>('[data-nav-panel]');
 
-  if (header && toggle && list) {
-    const desktop = window.matchMedia('(min-width: 53.8125rem)');
+  if (header && toggle && panel) {
+    // Keep in sync with the breakpoint in the styles above.
+    const desktop = window.matchMedia('(min-width: 75rem)');
     const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
     const setOpen = (open: boolean) => {
+      if (open === isOpen()) return;
       toggle.setAttribute('aria-expanded', String(open));
       header.toggleAttribute('data-nav-open', open);
+      if (open) document.dispatchEvent(new CustomEvent(DISCLOSURE_EVENT, { detail: NAME }));
     };
 
     toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener(DISCLOSURE_EVENT, (event) => {
+      if (event instanceof CustomEvent && event.detail !== NAME) setOpen(false);
+    });
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && isOpen()) {
@@ -196,7 +308,7 @@ const links = items.map((item) => {
       if (isOpen() && next instanceof Node && !header.contains(next)) setOpen(false);
     });
 
-    list.addEventListener('click', (event) => {
+    panel.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
     });
 

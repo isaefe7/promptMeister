@@ -2,7 +2,7 @@
 import { getImage } from 'astro:assets';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import jakartaLatinExt from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2?url';
-import { getDictionary, getLocale, ogLocale } from '../../i18n';
+import { defaultLocale, getDictionary, getLocale, htmlLang, locales, ogLocale, type Locale } from '../../i18n';
 import { faviconSource, logoLockup } from '../../lib/brand';
 import { withBase } from '../../lib/url';
 
@@ -11,11 +11,20 @@ interface Props {
   description: string;
   canonical: string;
   noindex?: boolean;
+  /** Paths of this page in each locale that has it (the current one included). */
+  hreflang?: Partial<Record<Locale, string>>;
 }
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
-const { title, description, canonical, noindex = false } = Astro.props;
+const { title, description, canonical, noindex = false, hreflang = {} } = Astro.props;
+const siteUrl = Astro.site ?? Astro.url;
+const hreflangLinks = locales.flatMap((target) => {
+  const path = hreflang[target];
+  return path ? [{ lang: htmlLang[target], href: new URL(path, siteUrl).href }] : [];
+});
+const xDefault = hreflang[defaultLocale];
+const ogAlternates = locales.filter((target) => target !== locale && hreflang[target]);
 
 const favicon = faviconSource
   ? await getImage({ src: faviconSource, width: 32, height: 32, format: 'png' })
@@ -33,7 +42,17 @@ const sitemapUrl = withBase('sitemap-index.xml');
 <title>{title}</title>
 <meta name="description" content={description} />
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-<meta name="color-scheme" content="light" />
+{
+  hreflangLinks.length > 1 && (
+    <>
+      {hreflangLinks.map((link) => (
+        <link rel="alternate" hreflang={link.lang} href={link.href} />
+      ))}
+      {xDefault && <link rel="alternate" hreflang="x-default" href={new URL(xDefault, siteUrl).href} />}
+    </>
+  )
+}
+<meta name="color-scheme" content="light dark" />
 
 <link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={jakartaLatinExt} as="font" type="font/woff2" crossorigin />
@@ -45,6 +64,7 @@ const sitemapUrl = withBase('sitemap-index.xml');
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={t.common.site.name} />
 <meta property="og:locale" content={ogLocale[locale]} />
+{ogAlternates.map((target) => <meta property="og:locale:alternate" content={ogLocale[target]} />)}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />

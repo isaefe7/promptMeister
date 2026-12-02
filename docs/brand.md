@@ -72,9 +72,86 @@ En olası ana logo 'promptmeister.jpg'. Birebir kopyası 'promptmeister - Kopya.
 - **Stil:** Minimalist, siyah-gri tek renkli çizim. Etiketler italik ve dar (condensed) sans-serif, 'We are here' ise dik yazılmış. Tik ve sayı değeri yok. El yazısı değil.
 - **Renkler:** #FFFFFF zemin; #B3B3B3 eksenler; #1A1A1A–#222222 eğriler, işaretçi, oklar ve metin
 
+## Güncel palet: Aqua Splash (02.12.2026)
+
+Kullanıcı 02.12.2026'da sitenin renk sistemini PANTONE 14-4812 TCX Aqua Splash (`#85CED1`, sRGB 133, 206, 209) merkezli yeni palete geçirdi ve bir koyu tema ekletti. Bu bölüm geçerli paleti anlatır; aşağıdaki "Palet önerisi", "Kontrast oranları" ve "Tasarım kuralı önerileri" bölümleri logodan çıkarılmış ilk önerilerdir ve tarihsel kayıt olarak kalır. Renklerin tek kaynağı `src/styles/tokens.css`; her değişkenin yanında kontrast oranı yazılıdır. Bileşenler yalnızca `var(--color-*)` değişkenlerini kullanır, hex değer yazmaz.
+
+**Açık tema (varsayılan)**
+
+| Değişken | Değer | Kullanım |
+|---|---|---|
+| `--color-page` | `#F5FAFA` | Sayfa zemini |
+| `--color-surface` | `#FFFFFF` | Kart, bölüm, panel ve Footer zemini |
+| `--color-field` | `#FFFFFF` | Form alanı ve küçük yükseltilmiş yüzeyler |
+| `--color-accent-soft` | `#E6F4F5` | Seçili/etkin durum zemini, satır içi kod ve değişken zemini |
+| `--color-rule` | `#D2E4E6` | Yalnızca dekoratif ayırıcı ve kenarlık (1,25:1); bir form alanının ya da düğmenin tek sınırı olamaz |
+| `--color-ink` | `#0D2129` | Ana metin |
+| `--color-ink-soft` | `#435E66` | İkincil metin; form alanı ve ikincil düğme sınırı |
+| `--color-cta` / `--color-cta-hover` | `#85CED1` / `#6BC0C4` | Ana eylem düğmesi zemini |
+| `--color-on-cta` | `#081C21` | Aqua Splash dolgulu düğme ve rozet metni |
+| `--color-cta-border` | `#16696E` | Ana düğmenin açık zemindeki sınırı (≥ 3:1) |
+| `--color-link` / `--color-link-hover` | `#16696E` / `#0F4E52` | Bağlantı, ikon, kart hover kenarlığı, etkin durum çerçevesi |
+| `--color-focus` | `#16696E` | Odak halkası |
+| `--color-highlight` / `--color-on-highlight` | `#D97757` / `#081C21` | İkincil (turuncu) vurgu: "Yakında" rozeti ve öne çıkarma zemini |
+
+**Koyu tema** (`prefers-color-scheme: dark`; yalnızca renkler değişir)
+
+| Değişken | Değer | Not |
+|---|---|---|
+| `--color-page` | `#091318` | Sayfa zemini |
+| `--color-surface` | `#102027` | Kart, bölüm ve Footer zemini |
+| `--color-field` | `#0B171C` | Form alanı |
+| `--color-accent-soft` | `#143038` | Seçili/etkin durum zemini |
+| `--color-rule` | `#1D353E` | Yalnızca dekoratif |
+| `--color-ink` / `--color-ink-soft` | `#ECF6F7` / `#99B3BA` | Ana ve ikincil metin |
+| `--color-cta`, `--color-link`, `--color-focus`, `--color-cta-border` | `#85CED1` | Ana vurgu, bağlantı ve odak; düğme içi metin `#081C21` |
+| `--color-cta-hover` / `--color-link-hover` | `#A6DDDF` / `#B5E3E5` | Hover tonları |
+| `--color-highlight` | `#E88D6F` | İkincil vurgu; üstündeki metin `#081C21` |
+| `--color-logo-plate` | `#F5FAFA` | Başlıktaki ikonun arkasındaki açık plaka (logo yeniden renklendirilmez) |
+| `--color-lockup-plate` | `#DBE0E6` | Footer'daki JPG lockup'ın arkasındaki plaka; görselin kendi opak zemininden örneklendi (açık temada şeffaf) |
+| `--color-error` / `--color-success` / `--color-warning` | `#FF8A80` / `#7DD3A0` / `#F2B661` | Yalnızca durum mesajları |
+
+Prompt ve kod paneli (`--color-code-*`) iki temada da koyu kalır: zemin açık temada `#0D2129`, koyu temada `#0A181D`; metin `#E3F1F2`, soluk metin `#8FAAB1`, değişken ve vurgu `#85CED1`, panel içi odak `#85CED1`.
+
+**Kullanım kuralları**
+
+- `#85CED1` açık zeminde hiçbir zaman metin rengi değildir (`#F5FAFA` üzerinde 1,70:1). Açık zeminde bağlantı ve ikonlar `#16696E`'dir.
+- Ana düğme: `--color-cta` zemin, `--color-on-cta` metin, `--color-cta-border` sınır. İkincil düğme: `--color-ink-soft` sınır; hover'da `--color-accent-soft` zemin ve `--color-link` sınır.
+- Hover ve etkin durum kenarlıkları `--color-link` (≥ 3:1), seçili durum zeminleri `--color-accent-soft`. Seçili durum yalnızca renkle değil, ikon ya da kalın çerçeveyle de gösterilir.
+- Turuncu ikincil vurgu yalnızca zemin olarak kullanılır ("Yakında" rozeti, öne çıkarma); üstündeki metin `--color-on-highlight`. Açık zeminde küçük metin rengi olarak kullanılmaz (beyazda 3,12:1). "Test edildi" gibi durum rozetleri durum renklerini (`--color-success`, `--color-warning`) korur; "Önizleme" rozeti Aqua Splash dolgulu ve `#081C21` metinlidir.
+- Logo görselleri yeniden renklendirilmez. Koyu temada ikon `--color-logo-plate`, JPG lockup `--color-lockup-plate` plakası üzerinde durur.
+- İzometrik ızgara dokusu (`.iso-grid`) `--color-rule` ile çizilir, iki temada da silik kalır. `.bevel` panelleri yalnızca kesik köşe şeklidir, renk taşımaz.
+
+**Kontrast oranları (WCAG, yeniden hesaplandı)**
+
+| Ön plan | Zemin | Oran | Sonuç |
+|---|---|---|---|
+| `#0D2129` | `#F5FAFA` | 15,74:1 | metin geçer |
+| `#435E66` | `#F5FAFA` | 6,58:1 | metin geçer |
+| `#435E66` | `#FFFFFF` | 6,93:1 | metin geçer |
+| `#16696E` | `#F5FAFA` | 6,08:1 | metin geçer |
+| `#16696E` | `#FFFFFF` | 6,40:1 | metin geçer |
+| `#081C21` | `#85CED1` | 9,80:1 | metin geçer (iki tema) |
+| `#85CED1` | `#F5FAFA` | 1,70:1 | kalır: açık zeminde metin değil |
+| `#081C21` | `#D97757` | 5,61:1 | metin geçer |
+| `#D97757` | `#FFFFFF` | 3,12:1 | küçük metin kalır: yalnızca zemin |
+| `#D2E4E6` | `#F5FAFA` | 1,25:1 | yalnızca dekoratif |
+| `#ECF6F7` | `#091318` | 17,08:1 | metin geçer |
+| `#ECF6F7` | `#102027` | 15,18:1 | metin geçer |
+| `#99B3BA` | `#091318` | 8,51:1 | metin geçer |
+| `#99B3BA` | `#102027` | 7,56:1 | metin geçer |
+| `#85CED1` | `#091318` | 10,51:1 | metin geçer |
+| `#85CED1` | `#102027` | 9,34:1 | metin geçer |
+| `#081C21` | `#E88D6F` | 7,07:1 | metin geçer |
+| `#1D353E` | `#091318` | 1,46:1 | yalnızca dekoratif |
+| `#E3F1F2` | `#0D2129` | 14,31:1 | metin geçer (kod paneli) |
+| `#8FAAB1` | `#0D2129` | 6,75:1 | metin geçer (kod paneli) |
+| `#85CED1` | `#0D2129` | 9,27:1 | metin geçer (kod paneli) |
+| `#DBE0E6` | `#102027` | 12,57:1 | lockup plakası koyu Footer'da belirgin |
+
 ## Palet önerisi
 
-Kullanım sütunundaki oranlar yuvarlanmış ilk tahminlerdir; yeniden hesaplanmış değerler bir sonraki tabloda.
+Logodan çıkarılan ilk öneri; 02.12.2026'dan beri geçerli değil (yukarıdaki "Güncel palet" bölümüne bakın). Kullanım sütunundaki oranlar yuvarlanmış ilk tahminlerdir; yeniden hesaplanmış değerler bir sonraki tabloda.
 
 | Ad | Değer | Kullanım |
 |---|---|---|

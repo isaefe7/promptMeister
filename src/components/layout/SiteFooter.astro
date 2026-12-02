@@ -104,11 +104,19 @@ const contactLinks = [
 
   /* The lockup sits centered on a square canvas; showing the middle half
      trims empty background above and below without scaling or distorting it. */
+  /* The JPG has an opaque light-grey background and may only be shown on that colour.
+     In the dark theme it sits on a plate of the same colour (--color-lockup-plate); in the light theme
+     the plate is transparent. The plate is the padding around the content box, so the image itself
+     is never scaled or recoloured. */
   .site-footer__lockup {
     width: 200px;
     height: 100px;
     object-fit: cover;
     object-position: center;
+    box-sizing: content-box;
+    padding: var(--space-2xs);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-lockup-plate);
   }
 
   .site-footer__about {

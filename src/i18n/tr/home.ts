@@ -150,7 +150,7 @@ const home = {
     ],
   },
   library: {
-    title: 'Prompt Kütüphanesinden seçmeler',
+    title: "Prompt Kütüphanesi'nden seçmeler",
     lead: 'Her prompt, ne işe yaradığını ve neden işe yaradığını anlatan açıklamalarla gelir. Önizlemedeki promptlar henüz test edilmedi.',
     empty: 'Şu an öne çıkarılmış bir prompt yok. Tüm promptları kütüphanede bulabilirsiniz.',
     link: 'Tüm promptları gör',
@@ -197,7 +197,7 @@ const home = {
         id: 'data',
         question: 'Verilerim toplanıyor mu?',
         answer: [
-          'Bu site çerez, analitik ya da tarayıcı depolaması kullanmaz ve hesap açmanızı istemez. Kütüphanedeki arama ve filtreler yalnızca tarayıcınızda çalışır. Sayfaları açtığınızda barındırma hizmeti IP adresi gibi teknik erişim kayıtları tutabilir; bu kayıtlar yalnızca sitenin güvenliği ve işletimi için kullanılır.',
+          'Bu site çerez ve analitik kullanmaz. Siteyi kullanmak için hesap açmanız gerekmez; hesap açarsanız kayıtta verdiğiniz ad, e-posta ve parola ile güvenlik için giriş zamanları ve IP adresi gibi teknik kayıtlar işlenir; oturum bilgisi de yalnızca giriş yaptığınızda tarayıcınızda saklanır. Kütüphanedeki arama ve filtreler yalnızca tarayıcınızda çalışır. Sayfaları açtığınızda barındırma hizmeti IP adresi gibi teknik erişim kayıtları tutabilir; bu kayıtlar yalnızca sitenin güvenliği ve işletimi için kullanılır.',
         ],
         link: {
           before: 'Barındırma hizmetinin tuttuğu teknik kayıtlar dahil ayrıntılar için ',

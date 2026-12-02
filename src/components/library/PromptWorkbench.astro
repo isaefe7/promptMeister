@@ -160,6 +160,11 @@ const charCount = formatCount(w.characters, { count: formatNumber(Array.from(pro
     color: var(--color-code-text);
   }
 
+  /* The panel is dark in both themes; the page focus colour is too dark on it in the light theme. */
+  .workbench__panel :focus-visible {
+    outline-color: var(--color-code-focus);
+  }
+
   .workbench__bar {
     display: flex;
     flex-wrap: wrap;
@@ -216,7 +221,7 @@ const charCount = formatCount(w.characters, { count: formatNumber(Array.from(pro
     margin-block-start: var(--space-3xs);
     padding: var(--space-2xs) var(--space-xs);
     border-inline-start: 3px solid var(--color-rule);
-    background-color: var(--color-white);
+    background-color: var(--color-field);
     font-size: var(--step--1);
     font-weight: 500;
     white-space: pre-wrap;

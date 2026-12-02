@@ -1,0 +1,104 @@
+---
+import AuthForm from '../components/auth/AuthForm.astro';
+import Callout from '../components/ui/Callout.astro';
+import { getDictionary, getLocale, pathTo } from '../i18n';
+import { supabaseConfig } from '../lib/auth-config';
+import type { AuthMode } from '../scripts/auth-types';
+
+interface Props {
+  mode: AuthMode;
+}
+
+const { mode } = Astro.props;
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const a = t.auth;
+const { title, lead } = a[mode];
+// Decided at build time: without configuration the form, its script and the Supabase SDK are not shipped.
+const configured = supabaseConfig !== undefined;
+---
+
+<section class="auth" aria-labelledby="auth-title">
+  <div class="container">
+    <div class="auth-card">
+      <h1 class="auth-card__title" id="auth-title">{title}</h1>
+      <p class="auth-card__lead">{lead}</p>
+
+      {
+        configured ? (
+          <AuthForm mode={mode} />
+        ) : (
+          <Callout tone="warning">
+            <p>{a.notConfigured}</p>
+          </Callout>
+        )
+      }
+
+      {
+        configured && mode === 'login' && (
+          <p class="auth-card__switch">
+            {a.login.noAccount} <a href={pathTo('signup', locale)}>{a.login.signupLink}</a>
+          </p>
+        )
+      }
+      {
+        configured && mode === 'signup' && (
+          <p class="auth-card__switch">
+            {a.signup.hasAccount} <a href={pathTo('login', locale)}>{a.signup.loginLink}</a>
+          </p>
+        )
+      }
+      {
+        configured && mode === 'forgotPassword' && (
+          <p class="auth-card__switch">
+            <a href={pathTo('login', locale)}>{a.forgotPassword.backToLogin}</a>
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .auth {
+    padding-block: var(--space-xl) var(--space-section);
+  }
+
+  .auth-card {
+    display: grid;
+    gap: var(--space-m);
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+    padding: clamp(var(--space-s), 5vw, var(--space-l));
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .auth-card > * {
+    min-width: 0;
+  }
+
+  .auth-card__title {
+    font-size: var(--step-3);
+  }
+
+  .auth-card__lead {
+    margin-block-start: calc(-1 * var(--space-2xs));
+    color: var(--color-ink-soft);
+  }
+
+  .auth-card__switch {
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    color: var(--color-ink-soft);
+  }
+
+  .auth-card__switch a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-weight: 650;
+  }
+</style>

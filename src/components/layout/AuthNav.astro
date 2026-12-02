@@ -1,0 +1,401 @@
+---
+/**
+ * Auth controls in the header: "log in" and "sign up" links for guests, an account menu with
+ * the user's e-mail and a log-out button for signed-in users.
+ *
+ * State lives in data-auth-state ("unknown" | "guest" | "user"). Without JavaScript the guest links show.
+ * With JavaScript the controls stay invisible (space reserved) until the state is known. The Supabase
+ * SDK is only loaded when the project is configured and a session is stored in this browser.
+ *
+ * Log-out messages go to the polite live region [data-authnav-status] that SiteHeader renders
+ * outside the collapsible menu.
+ */
+import { getDictionary, getLocale, pathTo } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const account = t.common.account;
+const panelId = 'account-panel';
+---
+
+<div
+  class="auth"
+  data-authnav
+  data-auth-state="unknown"
+  data-msg-logging-out={account.loggingOut}
+  data-msg-logged-out={account.loggedOut}
+  data-msg-logout-failed={account.logoutFailed}
+>
+  <div class="auth__guest">
+    <a class="btn btn--secondary btn--sm auth__action" href={pathTo('login', locale)} data-authnav-login>
+      {account.login}
+    </a>
+    <a class="btn btn--primary btn--sm auth__action" href={pathTo('signup', locale)}>
+      {account.signup}
+    </a>
+  </div>
+
+  <div class="auth__user">
+    <button
+      type="button"
+      class="auth__toggle"
+      aria-expanded="false"
+      aria-controls={panelId}
+      data-authnav-toggle
+    >
+      <Icon name="user" size={18} />
+      <span class="auth__email-short" data-authnav-email></span>
+      <span class="visually-hidden">{t.common.a11y.accountMenu}</span>
+      <Icon name="chevron-down" size={16} class="auth__chevron" />
+    </button>
+    <div class="auth__panel" id={panelId}>
+      <p class="auth__signed-in">
+        <span class="auth__signed-in-label">{account.signedInAs}</span>
+        <span class="auth__email-full" data-authnav-email></span>
+      </p>
+      <button type="button" class="btn btn--secondary btn--sm auth__logout" data-authnav-logout>
+        <Icon name="logout" size={16} />
+        {account.logout}
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .auth {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .auth__guest {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .auth__action {
+    white-space: nowrap;
+  }
+
+  /* Only one of the two views is shown. */
+  .auth__user,
+  .auth[data-auth-state='user'] .auth__guest {
+    display: none;
+  }
+
+  .auth[data-auth-state='user'] .auth__user {
+    display: block;
+  }
+
+  /* With JavaScript, keep the space but hide the controls until the state is known. */
+  /* Only when a session is stored (html.auth-pending, set in BaseLayout's inline script): guests always
+     see the links, even if this module never loads. */
+  :global(html.auth-pending) .auth[data-auth-state='unknown'] .auth__guest {
+    visibility: hidden;
+  }
+
+  .auth__user {
+    position: relative;
+  }
+
+  .auth__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: var(--touch-target);
+    max-width: 15rem;
+    padding: 0.375rem 0.625rem;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: var(--color-ink);
+    font-size: var(--step--1);
+    font-weight: 650;
+    line-height: 1.2;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .auth__toggle:hover,
+  .auth__toggle[aria-expanded='true'] {
+    background-color: var(--color-accent-soft);
+  }
+
+  .auth__toggle :global(svg) {
+    flex: none;
+  }
+
+  .auth__email-short {
+    min-width: 0;
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .auth__toggle :global(.auth__chevron) {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .auth__toggle[aria-expanded='true'] :global(.auth__chevron) {
+    transform: rotate(180deg);
+  }
+
+  .auth__panel {
+    display: none;
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-3xs));
+    inset-inline-end: 0;
+    z-index: 2;
+    width: max-content;
+    min-width: 15rem;
+    max-width: min(22rem, calc(100vw - 2 * var(--gutter)));
+    padding: var(--space-s);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .auth__user[data-open] .auth__panel {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .auth__signed-in {
+    display: grid;
+    gap: var(--space-3xs);
+    min-width: 0;
+  }
+
+  .auth__signed-in-label {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .auth__email-full {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .auth__email-full:empty {
+    display: none;
+  }
+
+  .auth__logout[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: progress;
+  }
+
+  /* Collapsed header menu (keep the breakpoint in sync with SiteHeader.astro). */
+  @media (max-width: 74.9375rem) {
+    .auth {
+      display: block;
+      width: 100%;
+    }
+
+    .auth__guest {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .auth__action {
+      width: 100%;
+    }
+
+    /* Signed in: the e-mail and the log-out button are shown directly, without the account menu. */
+    .auth__toggle {
+      display: none;
+    }
+
+    .auth__panel,
+    .auth__user[data-open] .auth__panel {
+      display: grid;
+      gap: var(--space-s);
+      position: static;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      box-shadow: none;
+    }
+
+    .auth__logout {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import type { SupabaseClient, User } from '@supabase/supabase-js';
+  import { AUTH_STORAGE_KEY, hasStoredSession, supabaseConfig } from '../../lib/auth-config';
+
+  // Open/close coordination with the other header disclosures (menu, language).
+  const DISCLOSURE_EVENT = 'pm:disclosure-open';
+  const NAME = 'account';
+  // Keep in sync with the breakpoint in the styles above and in SiteHeader.astro.
+  const DESKTOP_QUERY = '(min-width: 75rem)';
+
+  type AuthState = 'unknown' | 'guest' | 'user';
+
+  function setup(root: HTMLElement) {
+    const header = root.closest<HTMLElement>('[data-site-header]');
+    const status = document.querySelector<HTMLElement>('[data-authnav-status]');
+    const user = root.querySelector<HTMLElement>('.auth__user');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-authnav-toggle]');
+    const logout = root.querySelector<HTMLButtonElement>('[data-authnav-logout]');
+    const login = root.querySelector<HTMLAnchorElement>('[data-authnav-login]');
+    const emails = root.querySelectorAll<HTMLElement>('[data-authnav-email]');
+    if (!user || !toggle || !logout) return;
+
+    const messages = {
+      loggingOut: root.dataset.msgLoggingOut ?? '',
+      loggedOut: root.dataset.msgLoggedOut ?? '',
+      logoutFailed: root.dataset.msgLogoutFailed ?? '',
+    };
+
+    let client: SupabaseClient | undefined;
+    let subscribed = false;
+    let pending = false;
+    let announceTimer: number | undefined;
+
+    // ---------- Account menu (desktop disclosure) ----------
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      if (open === isOpen()) return;
+      toggle.setAttribute('aria-expanded', String(open));
+      user.toggleAttribute('data-open', open);
+      if (open) document.dispatchEvent(new CustomEvent(DISCLOSURE_EVENT, { detail: NAME }));
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener(DISCLOSURE_EVENT, (event) => {
+      if (event instanceof CustomEvent && event.detail !== NAME) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (isOpen() && event.target instanceof Node && !user.contains(event.target)) setOpen(false);
+    });
+
+    user.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (isOpen() && next instanceof Node && !user.contains(next)) setOpen(false);
+    });
+
+    window.matchMedia(DESKTOP_QUERY).addEventListener('change', () => setOpen(false));
+
+    // ---------- State ----------
+    const setState = (state: AuthState) => {
+      root.dataset.authState = state;
+      header?.setAttribute('data-auth-state', state);
+    };
+
+    const render = (current: User | null | undefined) => {
+      // textContent only: the e-mail is user-controlled data.
+      const email = current?.email ?? '';
+      emails.forEach((element) => {
+        element.textContent = email;
+      });
+      if (!current) setOpen(false);
+      setState(current ? 'user' : 'guest');
+    };
+
+    const announce = (message: string) => {
+      if (!status) return;
+      window.clearTimeout(announceTimer);
+      // Clear first so the same message is announced again.
+      status.textContent = '';
+      announceTimer = window.setTimeout(() => {
+        status.textContent = message;
+      }, 100);
+    };
+
+    const loadClient = async (): Promise<SupabaseClient | undefined> => {
+      if (client) return client;
+      const { getSupabase } = await import('../../lib/supabase');
+      client = getSupabase();
+      if (client && !subscribed) {
+        subscribed = true;
+        // Do not call other Supabase methods inside this callback (it runs under the auth lock).
+        client.auth.onAuthStateChange((_event, session) => render(session?.user));
+      }
+      return client;
+    };
+
+    /** The page was opened from an e-mail confirmation or recovery link; the SDK reads the session from it. */
+    const urlHasAuth = () =>
+      /(?:^|[#&?])(access_token|refresh_token|code|error_description)=/.test(
+        window.location.hash + window.location.search,
+      );
+
+    const sync = async () => {
+      // No configuration, no stored session and no auth link: a guest, without loading the SDK.
+      if (!supabaseConfig || (!hasStoredSession() && !urlHasAuth())) {
+        render(null);
+        return;
+      }
+      try {
+        const supabase = await loadClient();
+        if (!supabase) {
+          render(null);
+          return;
+        }
+        const { data } = await supabase.auth.getSession();
+        render(data.session?.user);
+      } catch {
+        render(null);
+      }
+    };
+
+    // Another tab signed in or out.
+    window.addEventListener('storage', (event) => {
+      if (event.key === AUTH_STORAGE_KEY || event.key === null) void sync();
+    });
+
+    // ---------- Log out ----------
+    logout.addEventListener('click', async () => {
+      if (pending) return;
+      pending = true;
+      logout.setAttribute('aria-disabled', 'true');
+      announce(messages.loggingOut);
+      try {
+        const supabase = await loadClient();
+        if (supabase) {
+          // Local scope removes this browser's session before the network call, so logging out of
+          // this device never depends on Supabase being reachable. Other devices stay signed in.
+          await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        }
+        const stillSignedIn = supabase ? (await supabase.auth.getSession()).data.session !== null : false;
+        if (stillSignedIn) {
+          announce(messages.logoutFailed);
+        } else {
+          render(null);
+          announce(messages.loggedOut);
+          // The log-out button is gone; move focus to its replacement.
+          login?.focus();
+        }
+      } catch {
+        announce(hasStoredSession() ? messages.logoutFailed : messages.loggedOut);
+        if (!hasStoredSession()) render(null);
+      } finally {
+        pending = false;
+        logout.removeAttribute('aria-disabled');
+      }
+    });
+
+    void sync();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-authnav]').forEach(setup);
+</script>

@@ -1,10 +1,13 @@
 ---
-import { getDictionary, pathTo } from '../i18n';
+import { getDictionary, htmlLang, pathTo } from '../i18n';
 
 // The site lives under /tr/; the root only forwards visitors there.
 const t = getDictionary('tr');
 const target = pathTo('home', 'tr');
 const canonical = new URL(target, Astro.site ?? Astro.url).href;
+// Visible while the redirect has not run (no script, or a slow refresh): the English home page too.
+const tEn = getDictionary('en');
+const targetEn = pathTo('home', 'en');
 ---
 
 <!doctype html>
@@ -24,6 +27,9 @@ const canonical = new URL(target, Astro.site ?? Astro.url).href;
     <main>
       <h1>{t.common.site.name}</h1>
       <p><a href={target}>{t.common.redirect.linkText}</a></p>
+      <p lang={htmlLang.en}>
+        <a href={targetEn} hreflang={htmlLang.en}>{tEn.common.redirect.linkText}</a>
+      </p>
     </main>
   </body>
 </html>

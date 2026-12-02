@@ -4,11 +4,18 @@ import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
 import TableOfContents from '../components/ui/TableOfContents.astro';
 import { getDictionary, getLocale } from '../i18n';
+import type { Locale } from '../i18n/config';
 import { formatDate, isoDate } from '../lib/format';
+
+/** File name (without extension) of the privacy policy in src/content/legal/<locale>/. */
+const privacyEntryNames: Record<Locale, string> = {
+  tr: 'gizlilik',
+  en: 'privacy',
+};
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
-const entry = await getEntry('legal', `${locale}/gizlilik`);
+const entry = await getEntry('legal', `${locale}/${privacyEntryNames[locale]}`);
 if (!entry) throw new Error(`Missing privacy policy for locale "${locale}".`);
 const { Content, headings } = await render(entry);
 const updated = entry.data.updated;

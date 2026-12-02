@@ -20,7 +20,7 @@ Sunumdaki üç çözüm: (1) kullanıcı her model için tekerleği yeniden icat
 - İş modeli kanvası: geliştiriciler ve araştırmacılar (YZ mühendisleri, veri bilimciler, akademisyenler, öğrenciler, hobi geliştiricileri); şirketler ve girişimler (B2B); prompt şablonu (ekosistemde model ve veri seti) paylaşıp görünürlük kazanmak isteyen üreticiler.
 - Vizyon dünyadaki tüm YZ kullanıcıları; başlangıç noktası Türkçe/yerel topluluk.
 
-**Hedeflenen özellikler** (hiçbiri henüz yapılmadı; kapsamı ve sırayı kullanıcı belirler). Sunumun arayüz tanımı ana ekranı, Prompt Laboratuvarı'nı ve GPT/Claude/Gemini önizleme panelini anlatıyor; diğer ayrıntılar sunumun çözüm slaytından, rakip analizinden ve iş modeli kanvasından derlendi. Bölüm adları öneridir.
+**Hedeflenen özellikler** (Topluluk altındaki self-service kayıt dışında hiçbiri henüz yapılmadı; kapsamı ve sırayı kullanıcı belirler). Sunumun arayüz tanımı ana ekranı, Prompt Laboratuvarı'nı ve GPT/Claude/Gemini önizleme panelini anlatıyor; diğer ayrıntılar sunumun çözüm slaytından, rakip analizinden ve iş modeli kanvasından derlendi. Bölüm adları öneridir.
 - Arama odaklı ana ekran: topluluk kategorileri ve popüler prompt şemaları.
 - **Prompt Laboratuvarı:** kullanıcı kendi promptunu rafine eder; kod yazmadan, tarayıcıda.
 - **Arena:** aynı promptun GPT, Claude, Gemini ve açık model çıktıları yan yana, tek tıkla. Paylaşılan her prompt Arena'ya bağlıdır.
@@ -38,17 +38,22 @@ Sunumdaki üç çözüm: (1) kullanıcı her model için tekerleği yeniden icat
 Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm aynı değişiklikte güncellenir.
 - Erken aşama (ön kuluçka). Sitenin ilk sürümü 30.11.2026'da kuruldu. Tasarım: `docs/superpowers/specs/2026-11-30-website-design.md`; uygulama planı: `docs/superpowers/plans/2026-11-30-website.md`.
 - **Kapsam (kullanıcı 30.11.2026'da onayladı):** tanıtım sitesi ve Prompt Kütüphanesi önizlemesi. Sayfalar: Ana Sayfa, Özellikler, Prompt Kütüphanesi (liste ve prompt detay), Hakkında, İletişim, Gizlilik Politikası, 404. Prompt Laboratuvarı, Arena, Öğren, Soru-Cevap ve Topluluk "Yakında" olarak anlatılır, çalışmaz. Bunları geliştirme kararı ve özelliklerin sırası kullanıcıya aittir.
-- **Yığın (kullanıcı 30.11.2026'da seçti):** Astro 7 + TypeScript, statik çıktı, Node.js ≥ 22.23.4. Backend, veritabanı ve barındırma yok. Çatı, barındırma, veritabanı ya da yeni bir servis eklemeden önce kullanıcıya sor. Proje sahibinin deneyimi (GitHub profiline göre): Python, Flutter/Dart, Supabase, HTML/CSS/JS, GitHub Pages.
+- **Eklenen kapsam (kullanıcı 02.12.2026'da istedi):** kullanıcı hesabı (Kayıt Ol `/tr/kayit`, Giriş Yap `/tr/giris`, şifre sıfırlama `/tr/sifre-sifirla` ve `/tr/sifre-yenile`; Navbar'da hesap menüsü ve Çıkış Yap) ile sitenin tamamının İngilizce sürümü (`/en/`, Prompt Kütüphanesi kartları dahil) ve sağ üstte bayraklı dil seçici. Hesap şimdilik yalnızca oturum açmayı sağlar; Topluluk özellikleri hâlâ "Yakında".
+- **Yığın (kullanıcı 30.11.2026'da seçti):** Astro 7 + TypeScript, statik çıktı, Node.js ≥ 22.23.4. Kendi backend'i ve barındırma yok. Kimlik doğrulama Supabase Auth ile tarayıcıda yapılır (`@supabase/supabase-js`; kullanıcı 02.12.2026'da istedi); Supabase'de tablo yok. Tablo eklenirse Row Level Security zorunlu. Çatı, barındırma, veritabanı ya da yeni bir servis eklemeden önce kullanıcıya sor. Proje sahibinin deneyimi (GitHub profiline göre): Python, Flutter/Dart, Supabase, HTML/CSS/JS, GitHub Pages.
+- **Ortam:** `.env` (git'e girmez; şablon `.env.example`): `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`. Derlemede istemci koduna gömülür; `service_role` anahtarı asla kullanılmaz. Değerler yoksa auth sayfaları "yapılandırılmadı" mesajı gösterir ve SDK yüklenmez.
 - **Komutlar:** `npm install`; `npm run dev` (http://localhost:4321/tr/); `npm test` (Vitest); `npm run build` (`astro check` + `astro build`, çıktı `dist/`); `npm run preview`.
 - **Yapı:**
-  - Rotalar `src/pages/tr/` altında; sayfa görünümleri `src/views/`.
-  - Arayüz metinleri `src/i18n/tr/*.ts`.
-  - Promptlar `src/content/prompts/tr/*.yaml`; şema `src/content.config.ts`.
-  - Gizlilik metni `src/content/legal/tr/gizlilik.md`.
+  - Rotalar `src/pages/tr/` ve `src/pages/en/` altında, slug'lar `src/i18n/routes.ts`; sayfa görünümleri `src/views/`.
+  - Arayüz metinleri `src/i18n/tr/*.ts` (kaynak) ve `src/i18n/en/*.ts` (aynı yapı, tip denetimli).
+  - Promptlar `src/content/prompts/<dil>/*.yaml`; çeviri `translationKey` alanıyla Türkçe dosya adına bağlanır; şema `src/content.config.ts`.
+  - Gizlilik metni `src/content/legal/tr/gizlilik.md` ve `src/content/legal/en/privacy.md`.
+  - Auth: `src/lib/auth-config.ts`, `supabase.ts`, `auth-validation.ts`, `auth-errors.ts`.
   - Renkler `src/styles/tokens.css`.
-- **İletişim:** admin@prompt-meister.com. İletişim formu veri göndermez; kullanıcının e-posta programını doldurulmuş bir taslakla açar (mailto). Site çerez, analitik ve tarayıcı depolaması kullanmaz.
+- **İletişim:** support@prompt-meister.com (kullanıcı 02.12.2026'da seçti). İletişim formu veri göndermez; kullanıcının e-posta programını doldurulmuş bir taslakla açar (mailto). Site çerez ve analitik kullanmaz. Tarayıcı depolaması yalnızca giriş yapan kullanıcının Supabase oturumu için kullanılır (localStorage anahtarı `pm-auth`); oturum yoksa SDK yüklenmez ve Supabase'e istek gitmez.
 - **Açık işler:**
-  - Gizlilik metni için hukuki inceleme gerekiyor; veri sorumlusunun tüzel kimliği eklenmeli.
+  - Gizlilik metni için hukuki inceleme gerekiyor; veri sorumlusunun tüzel kimliği, Supabase projesinin sunucu bölgesi ve yurt dışı aktarım dayanağı eklenmeli. İngilizce metin Türkçenin çevirisidir.
+  - Supabase projesi bağlanmadı: `.env` değerleri ve Supabase panelindeki izinli yönlendirme adresleri (`/tr/giris/`, `/en/login/`, `/tr/sifre-yenile/`, `/en/reset-password/`) kullanıcı tarafından girilecek.
+  - 404 sayfası yalnızca Türkçe.
   - Barındırma belirlenmedi. Alan adı doğrulandı (02.12.2026): `https://prompt-meister.com`; `astro.config.mjs` içindeki `site`, canonical URL'ler, `sitemap-index.xml` ve `public/robots.txt` bu adı kullanır.
 
 ## Web sitesi kuralları
@@ -62,8 +67,8 @@ Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm a
 - promptingguide.ai dahil hiçbir sitenin, kitabın, videonun ya da rakip kütüphanenin içeriği kopyalanmaz veya birebir çevrilmez; özgün Türkçe içerik yazılır, kaynağa bağlantı verilir.
 
 **Dil**
-- Arayüz Türkçe. i18n baştan kurulur: metin koda gömülmez, URL'de dil ön eki kullanılır (`/tr/`, ileride `/en/`).
-- Türkçe sayfalarda `lang="tr"` bulunur. Büyük/küçük harf dönüşümü, arama eşleştirmesi ve sıralama `tr-TR` yerel ayarıyla yapılır (i/İ, ı/I).
+- Arayüz Türkçe ve İngilizce (İngiliz İngilizcesi, `en-GB`); Türkçe kaynak dildir, her yeni metin iki dilde birlikte eklenir. Metin koda gömülmez, URL'de dil ön eki kullanılır (`/tr/`, `/en/`). Dil seçici her sayfada sağ üstte, Türk ve Birleşik Krallık bayraklarıyla.
+- Türkçe sayfalarda `lang="tr"`, İngilizce sayfalarda `lang="en"` bulunur; çevirisi olan sayfalar hreflang ile bağlanır. Büyük/küçük harf dönüşümü, arama eşleştirmesi ve sıralama `tr-TR` yerel ayarıyla yapılır (i/İ, ı/I).
 - Kullanıcıya "siz" diye hitap edilir (sloganlardaki gibi); düğme etiketleri kısa emir kipindedir (ör. "Paylaş", "Kaydet").
 - Sabit terimler (her yerde aynen): prompt (çevrilmez), Prompt Kütüphanesi, Prompt Laboratuvarı, Arena, Öğren, Soru-Cevap, Topluluk, yapay zekâ (YZ). "AI" yalnızca özel adlarda ve alıntılarda kalır (AI Prompt Sözlüğü, değer sütunları). Bir teknik ya da jargon her sayfada ilk geçtiğinde açıklanır; teknikler "Türkçe (İngilizce)" yazılır, ör. "düşünce zinciri (chain-of-thought)".
 - Kod, dosya adları ve commit mesajları İngilizce.
@@ -71,11 +76,14 @@ Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm a
 **Marka ve tasarım**
 - Logo dosyalarının asılları NotebookLM defterinde. Yatay lockup (defterde `promptmeister.jpg`): izometrik 3D "M" ikonu, yanında iki satır "Prompt / Meister". Tek başına ikon (ana dosya): defterde `logom.png`. İkisi de repoda (02.12.2026): `src/assets/brand/logo-icon.png` (başlık, favicon, Apple dokunma ikonu) ve `src/assets/brand/logo-lockup.jpg` (Footer ve OpenGraph önizleme görseli); ayrıntılar `src/assets/brand/README.md`. Siyah zeminli ikon varyantı (`logo-icon-dark.jpg`, defterdeki `f63de1.jpg` ile aynı çizim) yalnızca favicon yedeğidir. Logo yeniden çizilmez, renklendirilmez, esnetilmez, efekt eklenmez. JPG lockup'ın zemini opak açık gri; yalnızca aynı açık zeminde kullanılır. SVG ve şeffaf lockup yok.
 - Marka adı metinde her zaman "Prompt Meister" diye yazılır. Ekler kesme işaretiyle gelir ve kalın ünlüyle yazılır: "Meister'ın", "Meister'a", "Meister'da" (kullanıcı 02.12.2026'da seçti). Site metinleri şimdilik marka adına ek getirmeyecek biçimde yazılmıştır.
-- Palet (logodan tahmin edildi, geçici; renkler tek yerde değişken olarak tanımlanır): ana renk ve metin `#0B162C`, ikincil metin `#3B5A7A`, sayfa zemini `#F5F5F3`, bölüm/kart zemini `#E2E6EB`, dekoratif ayırıcı `#C8D1DC`, prompt/kod bloğu zemini `#0E2036`. Vurgu: ana eylem (CTA) düğmesi zemini `#2D73AD` (üstünde beyaz metin), bağlantı ve odak `#235895`. Mavi dışı renkler (kırmızı, turuncu, yeşil vb.) yalnızca durum mesajlarında kullanılır.
-- Koyu tema istenmeden eklenmez: koyu zemin için logo varyantı yok ve `#235895` koyu zeminde okunmuyor.
-- Görünüm modern, teknik ve güven veren: soğuk lacivert tonlar, izometrik ve keskin geometri, küçük köşe yarıçapı. Neon, glow ve büyük gölge kullanılmaz.
+- Palet (kullanıcı 02.12.2026'da seçti; PANTONE 14-4812 TCX Aqua Splash `#85CED1` merkezli; renkler yalnızca `src/styles/tokens.css` içinde değişken olarak tanımlanır):
+  - Açık tema: sayfa `#F5FAFA`, kart/bölüm `#FFFFFF`, dekoratif kenarlık `#D2E4E6`, ana metin `#0D2129`, ikincil metin `#435E66`. Ana vurgu `#85CED1` yalnızca dolgu (düğme zemini; üstündeki metin `#081C21`); bağlantı, ikon ve odak `#16696E`.
+  - Koyu tema: sayfa `#091318`, kart `#102027`, dekoratif kenarlık `#1D353E`, ana metin `#ECF6F7`, ikincil metin `#99B3BA`, vurgu ve bağlantılar `#85CED1` (düğme içi metin `#081C21`).
+  - İkincil vurgu (rozet/öne çıkarma zemini): açıkta `#D97757`, koyuda `#E88D6F`; üstündeki metin `#081C21`. Bunlar ve durum renkleri (hata, başarı, uyarı) dışında turuncu/kırmızı/yeşil kullanılmaz.
+- Koyu tema işletim sistemi tercihini (`prefers-color-scheme`) izler; elle geçiş düğmesi yok (tercih saklamak tarayıcı depolaması gerektirir). Logolar koyu zeminde yeniden renklendirilmez; açık bir plaka üzerinde gösterilir.
+- Görünüm modern, teknik ve güven veren: soğuk camgöbeği (aqua) ve koyu petrol tonları, izometrik ve keskin geometri, küçük köşe yarıçapı. Neon, glow ve büyük gölge kullanılmaz.
 - Tipografi (kullanıcı 30.11.2026'da seçti): başlık ve gövde Plus Jakarta Sans, prompt ve kod blokları JetBrains Mono. İkisi de siteye gömülüdür (Fontsource), üçüncü taraf font isteği yapılmaz. Başlıklar kalındır (750-800). Türkçe karakter desteği zorunlu.
-- Erişilebilirlik: WCAG 2.2 AA. Metin ≥ 4,5:1; büyük metin, form alanı sınırı ve odak göstergesi ≥ 3:1. `#C8D1DC` açık zeminde yalnızca dekoratiftir (1,2-1,4:1); form ve odak sınırlarında `#3B5A7A` kullanılır. `#2D73AD` küçük metin rengi olarak kullanılmaz. Klavyeyle tam kullanım, mobil uyumlu düzen.
+- Erişilebilirlik: WCAG 2.2 AA, iki temada da. Metin ≥ 4,5:1; büyük metin, form alanı sınırı ve odak göstergesi ≥ 3:1. Kenarlık renkleri (`#D2E4E6`, `#1D353E`) yalnızca dekoratiftir (~1,2:1); form sınırlarında ikincil metin rengi kullanılır. `#85CED1` ve `#D97757` açık zeminde küçük metin rengi olarak kullanılmaz. Klavyeyle tam kullanım, mobil uyumlu düzen.
 
 **Güvenlik ve gizlilik**
 - LLM API anahtarları yalnızca sunucuda tutulur; model çağrıları backend üzerinden, kullanıcı başı kota ve rate limit ile yapılır.

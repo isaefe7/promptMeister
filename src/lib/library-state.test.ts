@@ -91,6 +91,32 @@ describe('filterAndSort', () => {
     expect(titles).toEqual(['Cevap taslağı', 'Çeviri kontrolü', 'Ilık başlangıç', 'İnceleme listesi', 'Öğrenciye kavram anlat']);
   });
 
+  it('sorts titles with the collation of the given locale', () => {
+    const english: LibraryItem[] = ['Zebra', 'apple', 'Çay', 'Cevap', 'ılık su', 'iğne'].map((title, order) =>
+      item(title, { order }),
+    );
+    const sortTitles = (locale: string) =>
+      filterAndSort(english, { ...DEFAULT_LIBRARY_STATE, sort: 'title' }, new Intl.Collator(locale)).map(
+        (entry) => entry.title,
+      );
+    expect(sortTitles('en-GB')).toEqual(['apple', 'Çay', 'Cevap', 'iğne', 'ılık su', 'Zebra']);
+    expect(sortTitles('tr-TR')).toEqual(['apple', 'Cevap', 'Çay', 'ılık su', 'iğne', 'Zebra']);
+  });
+
+  it('matches the query on English pages too', () => {
+    const english: LibraryItem[] = [
+      item('Explain a concept', { order: 0, search: 'explain a concept beginner' }),
+      item('Review code', { order: 1, search: 'review code advanced', level: 'ileri' }),
+    ];
+    const collator = new Intl.Collator('en-GB');
+    expect(
+      filterAndSort(english, { ...DEFAULT_LIBRARY_STATE, q: 'CONCEPT' }, collator).map((entry) => entry.title),
+    ).toEqual(['Explain a concept']);
+    expect(filterAndSort(items, { ...DEFAULT_LIBRARY_STATE, q: 'LİSTE' }, collator).map((entry) => entry.title)).toEqual([
+      'İnceleme listesi',
+    ]);
+  });
+
   it('combines the query with every filter', () => {
     const state = { ...DEFAULT_LIBRARY_STATE, q: 'LİSTE', useCase: 'kod', level: 'ileri' };
     expect(filterAndSort(items, state).map((entry) => entry.title)).toEqual(['İnceleme listesi']);

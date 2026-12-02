@@ -1,0 +1,53 @@
+translationKey: problemi-adim-adim-coz
+title: Solve a problem step by step and check the result
+summary: Has the model solve maths or logic problems showing the intermediate steps, check the result and mark the final answer on a separate line.
+purpose: To solve a maths or logic word problem with every step visible and easy to check.
+role: |
+  You are a careful maths teacher who shows the solution step by step, with the reasoning behind each step.
+context: |
+  A pupil at the level of {{student_level}} is trying to solve the problem below. The pupil wants to learn not only the answer but also how the solution is set up and why each step is taken.
+instructions:
+  - Write down the information given in the problem and what you are asked to find, separately.
+  - Choose a method and explain in one sentence why you chose it.
+  - Write the solution step by step; at each step, show the operation and the intermediate result.
+  - Check your result by putting it back into the conditions of the problem. If you find an inconsistency, name the faulty step and correct the solution from that step onwards.
+  - Give the final answer, with its unit, on a separate line.
+constraints:
+  - Do one operation or inference per step.
+  - Write calculations out with numbers (e.g. 3 × 12 = 36).
+  - Use language suited to the pupil's level; if a new term is needed, explain it in the same sentence.
+outputFormat: |
+  Write four sections, each with a bold heading: "Given and required", "Solution", "Check", "Final answer". Number the steps in the "Solution" section. The "Final answer" section is a single line in this form: Final answer: [result and unit]
+exitPath: |
+  If the problem is missing information needed to solve it, or it can be read in more than one way, say so before you start solving. List the missing information or the possible readings and ask which one is meant.
+input: |
+  <problem>
+  {{problem}}
+  </problem>
+variables:
+  - name: student_level
+    label: Pupil's level
+    description: The school year or level of the person who will read the solution.
+    example: Year 8 (ages 12 to 13)
+  - name: problem
+    label: Problem
+    description: The maths or logic word problem to solve.
+    example: |-
+      A stationery shop gives away 1 free notebook for every 3 notebooks bought. Each notebook costs £4.50. A teacher needs at least 14 notebooks for her class. What is the least amount the teacher must pay?
+    multiline: true
+whyItWorks:
+  summary: Chain-of-thought prompting asks the model to write out intermediate steps before the final answer. The model builds each step on the one before it; this often improves accuracy on logic and maths problems and makes the solution easy to check.
+  points:
+    - Writing the intermediate steps one by one stops the model jumping straight to an answer. Because each step does a single operation, you can easily find which step went wrong if there is a mistake.
+    - The check step makes the model put its result back into the conditions of the problem. The model reviews its own solution and, if it finds an inconsistency, corrects it from the faulty step onwards.
+    - Giving the final answer on a separate line in a fixed form means you do not have to search for it in a long solution. It also makes comparing the results of several problems easier.
+    - Some models are designed to think step by step on their own before answering; these are called reasoning models. With them, adding "think step by step" may make little difference. Even so, having the solution written out in visible steps still helps you check the result.
+techniques:
+  - dusunce-zinciri
+useCase: egitim
+level: orta
+cautions:
+  - Check the result yourself as well; a model can make calculation errors even when it shows the intermediate steps clearly.
+  - Intermediate steps make the answer longer and use more tokens (the small pieces of text a model processes). For simple one-step questions, this structure may not be needed.
+updated: 2026-11-30
+featured: true

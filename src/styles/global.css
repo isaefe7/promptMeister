@@ -12,7 +12,6 @@
 }
 
 html {
-  color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background-color: var(--color-page);
@@ -152,13 +151,15 @@ pre {
 :not(pre) > code {
   padding: 0.1em 0.35em;
   border-radius: var(--radius-tag);
-  background-color: var(--color-surface);
+  /* Visible on both page and surface backgrounds, in both themes. */
+  background-color: var(--color-accent-soft);
   overflow-wrap: anywhere;
 }
 
+/* CTA pair: 9.8:1 in both themes (ink on Aqua Splash fails in the dark theme). */
 ::selection {
-  background-color: var(--color-code-accent);
-  color: var(--color-ink);
+  background-color: var(--color-cta);
+  color: var(--color-on-cta);
 }
 
 /* ---------- Odak ---------- */
@@ -274,6 +275,7 @@ html.js .nojs-only {
 
 .btn--primary {
   background-color: var(--color-cta);
+  border-color: var(--color-cta-border);
   color: var(--color-on-cta);
 }
 
@@ -286,10 +288,11 @@ html.js .nojs-only {
   border-color: var(--color-ink-soft);
 }
 
+/* Hover: teal boundary (>= 3:1) on the soft accent; ink text stays >= 12:1 in both themes. */
 .btn--secondary:hover {
-  background-color: var(--color-ink);
-  border-color: var(--color-ink);
-  color: var(--color-page);
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-link);
+  color: var(--color-ink);
 }
 
 .btn--ghost {
@@ -360,7 +363,7 @@ html.js .nojs-only {
   padding: 0.5rem 0.75rem;
   border: var(--border-width) solid var(--color-ink-soft);
   border-radius: var(--radius-control);
-  background-color: var(--color-white);
+  background-color: var(--color-field);
   color: var(--color-ink);
   line-height: 1.4;
 }
@@ -390,7 +393,8 @@ select.input {
   border-width: 2px;
 }
 
-/* İzometrik ızgara dokusu: logonun izometrik geometrisine gönderme (dekoratif). */
+/* İzometrik ızgara dokusu: logonun izometrik geometrisine gönderme (dekoratif).
+   It uses the decorative rule colour, so it stays faint on the page background in both themes. */
 .iso-grid {
   background-image:
     repeating-linear-gradient(30deg, transparent 0 31px, var(--color-rule) 31px 32px),

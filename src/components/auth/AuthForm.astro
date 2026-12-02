@@ -1,0 +1,359 @@
+---
+import AuthField from './AuthField.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { getDictionary, getLocale, pathTo } from '../../i18n';
+import { formatNumber } from '../../lib/format';
+import { EMAIL_MAX_LENGTH, NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../lib/auth-validation';
+import { EMAIL_PLACEHOLDER, type AuthFormStrings, type AuthMode } from '../../scripts/auth-types';
+
+interface Props {
+  mode: AuthMode;
+}
+
+const { mode } = Astro.props;
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const a = t.auth;
+const e = a.errors;
+const min = formatNumber(PASSWORD_MIN_LENGTH, locale);
+const max = formatNumber(PASSWORD_MAX_LENGTH, locale);
+
+const submitLabels: Record<AuthMode, { submit: string; submitting: string }> = {
+  login: a.login,
+  signup: a.signup,
+  forgotPassword: a.forgotPassword,
+  resetPassword: a.resetPassword,
+};
+
+const successText: Record<AuthMode, string> = {
+  login: a.login.success,
+  signup: a.signup.successSignedIn,
+  forgotPassword: '',
+  resetPassword: a.resetPassword.success,
+};
+
+const doneText: Record<AuthMode, string> = {
+  login: '',
+  signup: a.signup.successConfirm(EMAIL_PLACEHOLDER),
+  forgotPassword: a.forgotPassword.success(EMAIL_PLACEHOLDER),
+  resetPassword: '',
+};
+
+const strings: AuthFormStrings = {
+  submitting: submitLabels[mode].submitting,
+  success: successText[mode],
+  doneTemplate: doneText[mode],
+  signedInTemplate: mode === 'login' ? a.login.alreadySignedIn(EMAIL_PLACEHOLDER) : '',
+  errors: {
+    name: {
+      missing: e.nameMissing,
+      tooShort: e.nameTooShort,
+      tooLong: e.nameTooLong(formatNumber(NAME_MAX_LENGTH, locale)),
+    },
+    email: { missing: e.emailMissing, invalid: e.emailInvalid },
+    password: {
+      missing: e.passwordMissing,
+      tooShort: e.passwordTooShort(min),
+      tooLong: e.passwordTooLong(max),
+      weak: e.passwordWeak,
+    },
+  },
+  server: a.server,
+};
+
+// Where Supabase links lead back to: the confirmation e-mail opens the login page,
+// the recovery e-mail opens the reset page. The script prefixes location.origin.
+const redirect =
+  mode === 'signup' ? pathTo('login', locale) : mode === 'forgotPassword' ? pathTo('resetPassword', locale) : undefined;
+
+const hasName = mode === 'signup';
+const hasEmail = mode !== 'resetPassword';
+const hasPassword = mode !== 'forgotPassword';
+const newPassword = mode === 'signup' || mode === 'resetPassword';
+const prefix = `auth-${mode}`;
+---
+
+<div
+  class="auth-form"
+  data-auth
+  data-mode={mode}
+  data-home={pathTo('home', locale)}
+  data-redirect={redirect}
+  data-strings={JSON.stringify(strings)}
+>
+  {/* Live regions exist from the start so screen readers pick up later changes. */}
+  <div class="auth-alert" role="alert" data-server-error hidden>
+    <Icon name="alert" size={20} />
+    <p><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-panel-text></span></p>
+  </div>
+  <p class="auth-status" role="status" data-status></p>
+
+  <p class="auth-form__note" data-auth-checking hidden>{mode === 'login' ? a.login.checking : a.resetPassword.checking}</p>
+
+  {/* method="post": even if a script fails after the form is shown, a password never ends up in the URL. */}
+  {/* The form stays hidden until the script below has wired it up. */}
+  <form class="auth-form__form" method="post" novalidate data-auth-form hidden>
+    <div
+      class="error-summary"
+      role="alert"
+      tabindex="-1"
+      aria-labelledby={`${prefix}-errors-title`}
+      data-error-summary
+      hidden
+    >
+      <p class="error-summary__title" id={`${prefix}-errors-title`}>{e.summaryTitle}</p>
+      <ul class="error-summary__list" data-error-list></ul>
+    </div>
+
+    {
+      hasName && (
+        <AuthField
+          control="name"
+          id={`${prefix}-name`}
+          label={a.fields.name}
+          type="text"
+          autocomplete="name"
+          hint={a.fields.nameHint}
+          maxlength={NAME_MAX_LENGTH}
+          errorPrefix={e.errorPrefix}
+        />
+      )
+    }
+
+    {
+      hasEmail && (
+        <AuthField
+          control="email"
+          id={`${prefix}-email`}
+          label={a.fields.email}
+          type="email"
+          autocomplete={mode === 'login' ? 'username' : 'email'}
+          hint={mode === 'signup' ? a.fields.emailHint : undefined}
+          maxlength={EMAIL_MAX_LENGTH}
+          errorPrefix={e.errorPrefix}
+        />
+      )
+    }
+
+    {
+      hasPassword && (
+        <AuthField
+          control="password"
+          id={`${prefix}-password`}
+          label={mode === 'resetPassword' ? a.fields.newPassword : a.fields.password}
+          type="password"
+          autocomplete={newPassword ? 'new-password' : 'current-password'}
+          hint={newPassword ? a.fields.passwordHint(min) : undefined}
+          errorPrefix={e.errorPrefix}
+          showPasswordLabel={a.fields.showPassword}
+        />
+      )
+    }
+
+    {
+      mode === 'login' && (
+        <p class="auth-form__aside">
+          <a href={pathTo('forgotPassword', locale)}>{a.login.forgotLink}</a>
+        </p>
+      )
+    }
+
+    {
+      mode === 'signup' && (
+        <p class="auth-form__privacy">
+          {a.signup.privacy.before}<a href={pathTo('privacy', locale)}>{a.signup.privacy.link}</a>{a.signup.privacy.after}
+        </p>
+      )
+    }
+
+    <div class="auth-form__actions">
+      <Button type="submit" variant="primary" class="auth-form__submit" data-submit>
+        <span data-submit-label>{submitLabels[mode].submit}</span>
+      </Button>
+    </div>
+  </form>
+
+  {/* E-mail sent (sign-up confirmation, password reset link). Focused when shown. */}
+  <div class="auth-panel" tabindex="-1" data-auth-done hidden>
+    {mode === 'signup' && <p class="auth-panel__title">{a.signup.successTitle}</p>}
+    <p data-panel-text></p>
+  </div>
+
+  {
+    mode === 'login' && (
+      <div class="auth-panel" data-auth-signed-in hidden>
+        <p data-panel-text></p>
+        <p>
+          <a class="auth-panel__link" href={pathTo('home', locale)}>
+            {a.login.goHome}
+          </a>
+        </p>
+      </div>
+    )
+  }
+
+  {
+    mode === 'resetPassword' && (
+      <div class="auth-panel auth-panel--warning" data-auth-invalid hidden>
+        <p>{a.resetPassword.invalidLink}</p>
+        <p>
+          <a class="auth-panel__link" href={pathTo('forgotPassword', locale)}>
+            {a.resetPassword.requestNewLink}
+          </a>
+        </p>
+      </div>
+    )
+  }
+
+  <p class="auth-form__note" data-auth-nojs>{a.noScript}</p>
+</div>
+
+<style>
+  /* Grid gap skips hidden and empty (display: none) children, so no stray spacing. */
+  .auth-form {
+    display: grid;
+    gap: var(--space-m);
+    min-width: 0;
+  }
+
+  .auth-form > * {
+    min-width: 0;
+  }
+
+  .auth-form__form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .auth-form__form > * {
+    min-width: 0;
+  }
+
+  .auth-form__note,
+  .auth-form__privacy {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .auth-form__privacy a {
+    color: var(--color-link);
+  }
+
+  .auth-form__aside {
+    margin-block-start: calc(-1 * var(--space-2xs));
+  }
+
+  .auth-form__aside a,
+  .auth-panel__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-weight: 650;
+  }
+
+  .auth-form__actions {
+    display: grid;
+  }
+
+  .auth-form__actions :global(.auth-form__submit) {
+    width: 100%;
+  }
+
+  .auth-form__actions :global(.auth-form__submit[aria-disabled='true']) {
+    cursor: progress;
+  }
+
+  /*
+   * Empty status takes no space but stays rendered (not display: none), so screen readers
+   * keep watching it and announce the text set after a successful request.
+   */
+  .auth-status:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .auth-status {
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 4px solid var(--color-success);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background-color: var(--color-field);
+    font-weight: 650;
+  }
+
+  .auth-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding: var(--space-s) var(--space-m);
+    border: 2px solid var(--color-error);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-field);
+    font-weight: 600;
+  }
+
+  .auth-alert :global(svg) {
+    flex: none;
+    margin-block-start: 0.15em;
+    color: var(--color-error);
+  }
+
+  .auth-alert p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .error-summary {
+    padding: var(--space-s) var(--space-m);
+    border: 2px solid var(--color-error);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-field);
+  }
+
+  .error-summary__title {
+    font-weight: 700;
+  }
+
+  .error-summary__list {
+    margin-block-start: var(--space-3xs);
+    padding-inline-start: 1.2em;
+  }
+
+  .error-summary__list :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--color-error);
+    font-weight: 650;
+  }
+
+  .auth-panel {
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 4px solid var(--color-link);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background-color: var(--color-accent-soft);
+    overflow-wrap: anywhere;
+  }
+
+  .auth-panel--warning {
+    border-inline-start-color: var(--color-warning);
+    background-color: var(--color-field);
+  }
+
+  .auth-panel > * + * {
+    margin-block-start: var(--space-2xs);
+  }
+
+  .auth-panel__title {
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  import { initAuthForms } from '../../scripts/auth-form';
+
+  initAuthForms();
+</script>

@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { LEVEL_ORDER } from '../data/taxonomy';
-import { intlLocale, type Locale } from '../i18n/config';
+import { intlLocale, locales, type Locale } from '../i18n/config';
+import { promptPath } from '../i18n/routes';
 import { assertVariablesConsistent, type PromptParts } from './prompt';
 
 export type PromptEntry = CollectionEntry<'prompts'>;
@@ -9,6 +10,22 @@ export type PromptEntry = CollectionEntry<'prompts'>;
 export function promptSlug(entry: PromptEntry): string {
   const slash = entry.id.indexOf('/');
   return slash === -1 ? entry.id : entry.id.slice(slash + 1);
+}
+
+/** Shared key of a prompt and its translations (see translationKey in src/content.config.ts). */
+export function translationKey(entry: PromptEntry): string {
+  return entry.data.translationKey ?? promptSlug(entry);
+}
+
+/** Paths of this prompt's translations, keyed by locale (the prompt's own locale included). */
+export async function promptAlternates(entry: PromptEntry): Promise<Partial<Record<Locale, string>>> {
+  const key = translationKey(entry);
+  const result: Partial<Record<Locale, string>> = {};
+  for (const locale of locales) {
+    const match = (await getPrompts(locale)).find((candidate) => translationKey(candidate) === key);
+    if (match) result[locale] = promptPath(locale, promptSlug(match));
+  }
+  return result;
 }
 
 export function toPromptParts(entry: PromptEntry): PromptParts {
