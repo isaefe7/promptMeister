@@ -291,7 +291,7 @@ html.js .nojs-only {
 /* Hover: teal boundary (>= 3:1) on the soft accent; ink text stays >= 12:1 in both themes. */
 .btn--secondary:hover {
   background-color: var(--color-accent-soft);
-  border-color: var(--color-link);
+  border-color: var(--color-accent-line);
   color: var(--color-ink);
 }
 
