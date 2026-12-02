@@ -13,7 +13,7 @@ Site şu anda tanıtım sayfalarından, Prompt Kütüphanesi önizlemesinden ve 
 ## Veri sorumlusu
 
 - Veri sorumlusu: Prompt Meister
-- E-posta: [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com)
+- E-posta: [support@prompt-meister.com](mailto:support@prompt-meister.com)
 
 Prompt Meister, erken aşamadaki bir girişim projesidir. Veri sorumlusunun unvan, adres ve kayıt bilgileri kesinleştiğinde bu bölüme eklenecektir. O zamana kadar bu metinle ilgili tüm soru ve başvurularınız için yukarıdaki e-posta adresini kullanabilirsiniz.
 
@@ -72,7 +72,7 @@ Hesap verileri Supabase'in sunucularında tutulur. Bu sunucular yurt dışında 
 
 ## E-postayla iletişim
 
-Bize [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com) adresine doğrudan ya da İletişim sayfasındaki form aracılığıyla yazabilirsiniz. Form hiçbir veriyi bir sunucuya göndermez ve hiçbir şey kaydetmez: yazdıklarınız yalnızca kendi e-posta programınızda açılan bir taslağa aktarılır. Taslağı göndermek ya da göndermekten vazgeçmek size kalmıştır. Kişisel verileriniz, bize gönderdiğiniz e-posta aracılığıyla elektronik ortamda toplanır.
+Bize [support@prompt-meister.com](mailto:support@prompt-meister.com) adresine doğrudan ya da İletişim sayfasındaki form aracılığıyla yazabilirsiniz. Form hiçbir veriyi bir sunucuya göndermez ve hiçbir şey kaydetmez: yazdıklarınız yalnızca kendi e-posta programınızda açılan bir taslağa aktarılır. Taslağı göndermek ya da göndermekten vazgeçmek size kalmıştır. Kişisel verileriniz, bize gönderdiğiniz e-posta aracılığıyla elektronik ortamda toplanır.
 
 ### Hangi veriler işlenir
 
@@ -114,7 +114,7 @@ KVKK'nın 11. maddesi uyarınca veri sorumlusuna başvurarak:
 
 ## Başvuru yolu
 
-Haklarınızı kullanmak için [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com) adresine e-posta gönderebilirsiniz. Başvurunuzda adınızı ve soyadınızı, talebinizi ve size ulaşabileceğimiz iletişim bilgisini belirtin. Başvurunun size ait olduğunu doğrulamak için gerekirse ek bilgi isteyebiliriz; yalnızca doğrulama için gereken kadarını isteriz.
+Haklarınızı kullanmak için [support@prompt-meister.com](mailto:support@prompt-meister.com) adresine e-posta gönderebilirsiniz. Başvurunuzda adınızı ve soyadınızı, talebinizi ve size ulaşabileceğimiz iletişim bilgisini belirtin. Başvurunun size ait olduğunu doğrulamak için gerekirse ek bilgi isteyebiliriz; yalnızca doğrulama için gereken kadarını isteriz.
 
 Başvurunuzu niteliğine göre en kısa sürede ve en geç 30 gün içinde sonuçlandırırız. Başvurular kural olarak ücretsizdir; işlem ayrıca bir maliyet gerektirirse Kişisel Verileri Koruma Kurulunun belirlediği tarifeye göre ücret alınabilir. Başvurunuz reddedilirse, yanıtı yetersiz bulursanız ya da süresi içinde yanıt verilmezse Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsiniz.
 

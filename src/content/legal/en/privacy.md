@@ -13,7 +13,7 @@ The site currently consists of introductory pages, a preview of the Prompt Libra
 ## Data controller
 
 - Data controller: Prompt Meister
-- Email: [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com)
+- Email: [support@prompt-meister.com](mailto:support@prompt-meister.com)
 
 Prompt Meister is an early-stage start-up project. The data controller's legal name, address and registration details will be added to this section once they are finalised. Until then, please use the email address above for any questions or requests about this notice.
 
@@ -72,7 +72,7 @@ Account data are kept on Supabase's servers. These servers may be located outsid
 
 ## Contacting us by email
 
-You can write to us directly at [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com) or through the form on the Contact page. The form does not send any data to a server and does not save anything: what you write is only passed to a draft that opens in your own email program. Whether you send the draft or not is up to you. Your personal data are collected electronically through the email you send us.
+You can write to us directly at [support@prompt-meister.com](mailto:support@prompt-meister.com) or through the form on the Contact page. The form does not send any data to a server and does not save anything: what you write is only passed to a draft that opens in your own email program. Whether you send the draft or not is up to you. Your personal data are collected electronically through the email you send us.
 
 ### Which data are processed
 
@@ -114,7 +114,7 @@ Under Article 11 of KVKK, you may apply to the data controller to:
 
 ## How to apply
 
-To exercise your rights, you can send an email to [iletisim@prompt-meister.com](mailto:iletisim@prompt-meister.com). In your application, state your first name and surname, your request and contact details at which we can reach you. If necessary, we may ask for additional information to confirm that the application is yours; we will ask only for as much as is needed for that verification.
+To exercise your rights, you can send an email to [support@prompt-meister.com](mailto:support@prompt-meister.com). In your application, state your first name and surname, your request and contact details at which we can reach you. If necessary, we may ask for additional information to confirm that the application is yours; we will ask only for as much as is needed for that verification.
 
 We will resolve your application as soon as possible depending on its nature, and within 30 days at the latest. Applications are free of charge as a rule; if handling the request involves an additional cost, a fee may be charged according to the tariff set by the Personal Data Protection Board (Kişisel Verileri Koruma Kurulu). If your application is refused, if you find the answer insufficient, or if no answer is given in time, you may lodge a complaint with the Personal Data Protection Board.
 

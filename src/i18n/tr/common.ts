@@ -89,7 +89,7 @@ const common = {
     tagline: 'Konuşmayı öğrenin, öğrendiklerinizi paylaşın.',
     description:
       'Yapay zekâ (YZ) ile konuşmanın mantığını öğreten Türkçe bir öğrenme projesi. Bir promptun neden işe yaradığını öğrenin, öğrendiklerinizi paylaşın.',
-    email: 'iletisim@prompt-meister.com',
+    email: 'support@prompt-meister.com',
     copyright: (year: number) => `© ${year} Prompt Meister`,
   },
   meta: {
