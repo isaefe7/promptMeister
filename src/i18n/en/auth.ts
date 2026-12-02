@@ -78,9 +78,7 @@ const auth: typeof tr = {
     password: 'Password',
     newPassword: 'New password',
     passwordHint: (min: string) => `At least ${min} characters, including at least one letter and one number.`,
-    passwordConfirm: 'Confirm password',
     showPassword: 'Show password',
-    hidePassword: 'Hide password',
   },
   errors: {
     summaryTitle: 'Please fix the following before you continue:',
@@ -96,8 +94,6 @@ const auth: typeof tr = {
     passwordTooLong: (max: string) =>
       `Your password is too long (at most ${max} bytes). Use fewer characters; letters such as é or ş count as two.`,
     passwordWeak: 'Your password must include at least one letter and one number.',
-    passwordConfirmMissing: 'Enter your password again.',
-    passwordMismatch: 'The two passwords do not match.',
   },
   /** What visitors see for errors returned by Supabase (src/lib/auth-errors.ts). */
   server: {

@@ -76,9 +76,7 @@ const auth = {
     password: 'Parola',
     newPassword: 'Yeni parola',
     passwordHint: (min: string) => `En az ${min} karakter; en az bir harf ve bir rakam içermeli.`,
-    passwordConfirm: 'Parola (tekrar)',
     showPassword: 'Parolayı göster',
-    hidePassword: 'Parolayı gizle',
   },
   errors: {
     summaryTitle: 'Devam etmeden önce şunları düzeltin:',
@@ -94,8 +92,6 @@ const auth = {
     passwordTooLong: (max: string) =>
       `Parola çok uzun (en fazla ${max} bayt). Daha az karakter kullanın; ş, ğ, ı gibi harfler iki karakter sayılır.`,
     passwordWeak: 'Parola en az bir harf ve bir rakam içermeli.',
-    passwordConfirmMissing: 'Parolanızı tekrar yazın.',
-    passwordMismatch: 'İki parola aynı değil.',
   },
   /** Supabase'in döndürdüğü hataların kullanıcıya gösterilen karşılıkları (src/lib/auth-errors.ts). */
   server: {

@@ -10,7 +10,6 @@ export const EMAIL_MAX_LENGTH = 254;
 export type NameError = 'missing' | 'tooShort' | 'tooLong';
 export type EmailError = 'missing' | 'invalid';
 export type PasswordError = 'missing' | 'tooShort' | 'tooLong' | 'weak';
-export type PasswordConfirmError = 'missing' | 'mismatch';
 
 /** Characters as people count them (code points). */
 function length(value: string): number {
@@ -45,9 +44,4 @@ export function validateNewPassword(value: string): PasswordError | null {
 
 export function validateLoginPassword(value: string): PasswordError | null {
   return value === '' ? 'missing' : null;
-}
-
-export function validatePasswordConfirm(password: string, confirm: string): PasswordConfirmError | null {
-  if (confirm === '') return 'missing';
-  return confirm === password ? null : 'mismatch';
 }

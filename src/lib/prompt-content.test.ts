@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { LEVELS, TECHNIQUES, USE_CASES } from '../data/taxonomy';
+import { defaultLocale, locales } from '../i18n/config';
 import { findVariableIssues, type PromptParts } from './prompt';
 
 interface RawPrompt {
@@ -18,14 +19,24 @@ interface RawPrompt {
   level?: string;
   featured?: boolean;
   tests?: unknown[];
+  translationKey?: string;
 }
 
-const directory = join(process.cwd(), 'src/content/prompts/tr');
-const files = readdirSync(directory).filter((file) => file.endsWith('.yaml'));
-const prompts = files.map((file) => ({
-  file,
-  data: parse(readFileSync(join(directory, file), 'utf8')) as RawPrompt,
-}));
+const root = join(process.cwd(), 'src/content/prompts');
+const prompts = locales.flatMap((locale) => {
+  const directory = join(root, locale);
+  return readdirSync(directory)
+    .filter((file) => file.endsWith('.yaml'))
+    .map((file) => ({
+      locale,
+      file,
+      name: `${locale}/${file}`,
+      data: parse(readFileSync(join(directory, file), 'utf8')) as RawPrompt,
+    }));
+});
+
+/** Shared key of a prompt and its translations; mirrors translationKey() in src/lib/prompts.ts. */
+const keyOf = ({ file, data }: { file: string; data: RawPrompt }) => data.translationKey ?? file.replace(/.yaml$/, '');
 
 const REQUIRED = ['title', 'summary', 'purpose', 'role', 'context', 'instructions', 'outputFormat', 'whyItWorks', 'techniques', 'useCase', 'level', 'updated'];
 
@@ -42,7 +53,7 @@ function toParts(data: RawPrompt): PromptParts {
   };
 }
 
-describe.each(prompts)('$file', ({ file, data }) => {
+describe.each(prompts)('$name', ({ file, data }) => {
   it('has an ASCII slug as its file name', () => {
     expect(file).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*\.yaml$/);
   });
@@ -69,15 +80,48 @@ describe.each(prompts)('$file', ({ file, data }) => {
   });
 });
 
-describe('library as a whole', () => {
+describe.each(locales)('library as a whole (%s)', (locale) => {
+  const own = prompts.filter((prompt) => prompt.locale === locale);
+
+  it('has prompts', () => {
+    expect(own.length).toBeGreaterThan(0);
+  });
+
   it('has no duplicate titles', () => {
-    const titles = prompts.map(({ data }) => String(data.title));
+    const titles = own.map(({ data }) => String(data.title));
     expect(new Set(titles).size).toBe(titles.length);
   });
 
   it('features one to three prompts on the home page', () => {
-    const featured = prompts.filter(({ data }) => data.featured === true).length;
+    const featured = own.filter(({ data }) => data.featured === true).length;
     expect(featured).toBeGreaterThanOrEqual(1);
     expect(featured).toBeLessThanOrEqual(3);
+  });
+
+  it('links each prompt to exactly one prompt of the default locale', () => {
+    const keys = own.map(keyOf);
+    expect(new Set(keys).size).toBe(keys.length);
+    const originals = new Set(prompts.filter((prompt) => prompt.locale === defaultLocale).map(keyOf));
+    for (const key of keys) expect(originals, `unknown translationKey "${key}"`).toContain(key);
+  });
+});
+
+describe('translations', () => {
+  const byKey = (locale: string) => new Map(prompts.filter((p) => p.locale === locale).map((p) => [keyOf(p), p.data]));
+  const originals = byKey(defaultLocale);
+
+  // Test records are not compared: a translation is a different prompt text and needs its own evidence.
+  it.each(locales.filter((locale) => locale !== defaultLocale))('%s keeps the taxonomy, date and featured flag of the original', (locale) => {
+    for (const [key, data] of byKey(locale)) {
+      const original = originals.get(key);
+      expect(original, key).toBeDefined();
+      expect([data.techniques, data.useCase, data.level, String(data.updated), data.featured ?? false], key).toEqual([
+        original?.techniques,
+        original?.useCase,
+        original?.level,
+        String(original?.updated),
+        original?.featured ?? false,
+      ]);
+    }
   });
 });

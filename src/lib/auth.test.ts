@@ -6,7 +6,6 @@ import {
   validateLoginPassword,
   validateName,
   validateNewPassword,
-  validatePasswordConfirm,
 } from './auth-validation';
 
 describe('parseSupabaseConfig', () => {
@@ -63,14 +62,6 @@ describe('validateNewPassword', () => {
   it('only requires a value on the login form', () => {
     expect(validateLoginPassword('')).toBe('missing');
     expect(validateLoginPassword('x')).toBeNull();
-  });
-});
-
-describe('validatePasswordConfirm', () => {
-  it('requires a matching repeat', () => {
-    expect(validatePasswordConfirm('abc12345', '')).toBe('missing');
-    expect(validatePasswordConfirm('abc12345', 'abc12346')).toBe('mismatch');
-    expect(validatePasswordConfirm('abc12345', 'abc12345')).toBeNull();
   });
 });
 
