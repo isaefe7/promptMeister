@@ -1,5 +1,6 @@
 ---
 import AuthForm from '../components/auth/AuthForm.astro';
+import OAuthButtons from '../components/auth/OAuthButtons.astro';
 import Callout from '../components/ui/Callout.astro';
 import { getDictionary, getLocale, pathTo } from '../i18n';
 import { supabaseConfig } from '../lib/auth-config';
@@ -26,7 +27,10 @@ const configured = supabaseConfig !== undefined;
 
       {
         configured ? (
-          <AuthForm mode={mode} />
+          <>
+            <AuthForm mode={mode} />
+            {(mode === 'login' || mode === 'signup') && <OAuthButtons />}
+          </>
         ) : (
           <Callout tone="warning">
             <p>{a.notConfigured}</p>

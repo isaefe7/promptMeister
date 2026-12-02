@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: Which personal data this site processes, why it processes them, and your rights under KVKK.
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 ## Scope of this notice
@@ -48,13 +48,14 @@ Cloudflare serves pages from servers in many countries, so your requests may be 
 
 ## Creating an account and logging in
 
-You can optionally create an account on the Sign up page. The account system runs on Supabase, an infrastructure that provides authentication services; Supabase processes these data on our behalf.
+You can optionally create an account on the Sign up page. The account system runs on Supabase, an infrastructure that provides authentication services; Supabase processes these data on our behalf. You can create your account with your email address and a password, or with your Google or GitHub account; if you continue with Google or GitHub, you sign in to that service and, with your approval, it sends us the information listed below. Those services are subject to their own privacy terms.
 
 ### Which data are processed
 
 - the first name and surname you give when signing up,
 - your email address,
 - your password (stored only in an irreversibly encrypted, "hashed" form; we cannot see your password either),
+- if you continue with Google or GitHub, the name, email address, profile picture link and account ID that service sends us (no password is stored in that case),
 - the times your account was created, your email address was verified and you last logged in,
 - technical records such as IP address and browser information for log-in and password reset requests.
 

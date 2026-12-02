@@ -1,7 +1,7 @@
 ---
 title: Gizlilik Politikası
 description: Bu sitede hangi kişisel verilerin işlendiği, neden işlendiği ve KVKK kapsamındaki haklarınız.
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 ## Bu metnin kapsamı
@@ -48,13 +48,14 @@ Cloudflare, sayfaları dünyanın farklı ülkelerindeki sunucularından sunar; 
 
 ## Hesap oluşturma ve oturum açma
 
-Kayıt Ol sayfasından isteğe bağlı olarak bir hesap oluşturabilirsiniz. Hesap sistemi, kimlik doğrulama hizmeti sağlayan Supabase altyapısı üzerinde çalışır; Supabase bu verileri bizim adımıza işler.
+Kayıt Ol sayfasından isteğe bağlı olarak bir hesap oluşturabilirsiniz. Hesap sistemi, kimlik doğrulama hizmeti sağlayan Supabase altyapısı üzerinde çalışır; Supabase bu verileri bizim adımıza işler. Hesabınızı e-posta adresiniz ve parolanızla ya da Google veya GitHub hesabınızla oluşturabilirsiniz; Google ya da GitHub ile devam ederseniz o hizmette oturum açarsınız ve hizmet, sizin onayınızla bize aşağıdaki bilgileri iletir. Bu hizmetler kendi gizlilik koşullarına tabidir.
 
 ### Hangi veriler işlenir
 
 - Kayıtta verdiğiniz ad ve soyadınız,
 - e-posta adresiniz,
 - parolanız (yalnızca geri döndürülemez biçimde şifrelenmiş, "hash" hâliyle saklanır; parolanızı biz de göremeyiz),
+- Google ya da GitHub ile devam ederseniz o hizmetin ilettiği ad, e-posta adresi, profil fotoğrafı bağlantısı ve hesap kimliği (bu durumda parola tutulmaz),
 - hesabın oluşturulma, e-posta doğrulama ve son giriş zamanları,
 - giriş ve parola sıfırlama isteklerinde IP adresi ve tarayıcı bilgisi gibi teknik kayıtlar.
 

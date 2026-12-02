@@ -68,6 +68,18 @@ const auth = {
       'Bu sayfayı parola sıfırlama e-postasındaki bağlantıyla açmanız gerekiyor. Bağlantının süresi dolmuş olabilir; yeni bir bağlantı isteyin.',
     requestNewLink: 'Yeni bağlantı iste',
   },
+  /** Google ve GitHub ile giriş (Supabase OAuth). */
+  oauth: {
+    divider: 'veya şununla devam et',
+    google: 'Google ile Devam Et',
+    github: 'GitHub ile Devam Et',
+    redirecting: 'Yönlendiriliyor…',
+    startFailed: (provider: string) =>
+      `${provider} ile giriş başlatılamadı. Yeniden deneyin ya da e-posta adresinizle devam edin.`,
+    returnFailed:
+      'Google ya da GitHub ile giriş tamamlanamadı. Yeniden deneyin ya da e-posta adresinizle giriş yapın.',
+    dismiss: 'Kapat',
+  },
   fields: {
     name: 'Ad Soyad',
     nameHint: 'Profilinizde görünecek adınız.',

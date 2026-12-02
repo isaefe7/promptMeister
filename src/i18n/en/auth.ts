@@ -70,6 +70,17 @@ const auth: typeof tr = {
       'You need to open this page from the link in your password reset email. The link may have expired; request a new one.',
     requestNewLink: 'Request a new link',
   },
+  /** Log in with Google or GitHub (Supabase OAuth). */
+  oauth: {
+    divider: 'or continue with',
+    google: 'Continue with Google',
+    github: 'Continue with GitHub',
+    redirecting: 'Redirecting…',
+    startFailed: (provider: string) =>
+      `We could not start logging in with ${provider}. Try again or continue with your email address.`,
+    returnFailed: 'Logging in with Google or GitHub did not complete. Try again or log in with your email address.',
+    dismiss: 'Dismiss',
+  },
   fields: {
     name: 'Full name',
     nameHint: 'The name shown on your profile.',

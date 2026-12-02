@@ -71,9 +71,44 @@ const links = items.map((item) => {
   </div>
   <!-- Auth announcements (log-out); outside the collapsible menu so it is always rendered. -->
   <p class="visually-hidden" role="status" aria-live="polite" data-authnav-status></p>
+  <!-- Shown by AuthNav when Google/GitHub log-in returns with an error in the URL. -->
+  <div class="oauth-return" role="alert" data-oauth-return-error hidden>
+    <div class="container oauth-return__inner">
+      <Icon name="alert" size={20} />
+      <p>{t.auth.oauth.returnFailed}</p>
+      <button type="button" class="btn btn--secondary btn--sm" data-oauth-return-dismiss>{t.auth.oauth.dismiss}</button>
+    </div>
+  </div>
 </header>
 
 <style>
+  .oauth-return[hidden] {
+    display: none;
+  }
+
+  .oauth-return {
+    border-block-start: 2px solid var(--color-error);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .oauth-return__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    padding-block: var(--space-2xs);
+  }
+
+  .oauth-return__inner > p {
+    flex: 1 1 16rem;
+  }
+
+  .oauth-return__inner > :global(svg) {
+    flex: none;
+    color: var(--color-error);
+  }
+
   .site-header {
     position: sticky;
     inset-block-start: 0;
