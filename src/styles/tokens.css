@@ -111,7 +111,7 @@
   :root {
     --color-ink: #f7ebdd; /* #26344F üzerinde 10,6:1 */
     --color-ink-soft: #c9cdd8; /* 7,8:1; kartta 6,7:1 */
-    --color-page: #26344f; /* açık lacivert */
+    --color-page: #f8f8ff; /* açık lacivert */
     --color-surface: #2f3e5b;
     --color-field: #2f3e5b;
     --color-accent-soft: #45404f; /* terakota %20 lacivert üzerinde; üstünde ana metin 8,5:1 */
