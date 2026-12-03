@@ -40,15 +40,13 @@
   --color-lockup-plate: #dbe0e6; /* logo-lockup.jpg kendi zemini; lockup yalnızca bu plaka üzerinde gösterilir */
 
   /* Prompt ve kod blokları */
-  --color-code-bg: #1c2740;
-  --color-code-text: #2f2a28; /* 11:1 */
-  --color-code-muted: #635a56; /* 5,2:1 */
-  --color-code-accent: #9a4629; /* değişkenler ve vurgu; 5,0:1 */
-  --color-code-bar: #c4623f; /* etkin parça çubuğu */
-  --color-code-focus: #c4623f; /* odak halkası; 3,2:1 */
-  --color-code-rule: #e4d4c1; /* yalnızca dekoratif ayırıcı */
-
-  /* Durum (yalnızca durum mesajları) */
+  --color-code-bg: #1c2740; /* lacivert arka plan kod yazma yeri */
+  --color-code-text: #f1f5f9; /* ana prompt ve kod metni (13,6:1 kontrast) */
+  --color-code-muted: #94a3b8; /* ikincil açıklamalar ve pasif metinler (5,8:1 kontrast) */
+  --color-code-accent: #85ced1; /* {{değişken}} ve vurgular - Aqua Splash (8,6:1 kontrast) */
+  --color-code-bar: #e8a27c; /* etkin sekme / parça çubuğu - Kayısı (7,1:1 kontrast) */
+  --color-code-focus: #85ced1; /* odak halkası (8,6:1 kontrast) */
+  --color-code-rule: #2f4066; /* kutu içi ince ayırıcı çizgi */  /* Durum (yalnızca durum mesajları) */
   --color-error: #b3261e; /* #F7EBDD üzerinde 5,6:1 */
   --color-success: #1e6b40; /* 5,5:1 */
   --color-warning: #8a5300; /* 5,4:1 */
