@@ -11,7 +11,7 @@
   /* Metin ve yüzeyler */
   --color-ink: #2f2a28; /* ana metin; #F7EBDD üzerinde 12,1:1 */
   --color-ink-soft: #635a56; /* ikincil metin, form ve ikincil düğme sınırı; 5,7:1 (kartta 6,3:1, kod bloğunda 5,2:1) */
-  --color-page: #f7ebdd; /* sayfa zemini (krem) */
+  --color-page: #e4f0f2; /* sayfa zemini */
   --color-surface: #fcf7f0; /* kart, bölüm, panel ve Footer zemini */
   --color-field: #fcf7f0; /* form alanı ve yükseltilmiş küçük yüzeyler */
   --color-accent-soft: #f4dcca; /* yumuşak dolgu: kayısı %20 krem üzerinde; üstünde ana metin 10,8:1, bağlantı 4,9:1 */
@@ -130,10 +130,10 @@
     --color-highlight: #e8a27c; /* metin olarak kartta 5,0:1 */
     --color-on-highlight: #2f2a28; /* 6,7:1 */
 
-    --color-logo-plate: #f7ebdd;
+    --color-logo-plate: #fcf7f0;
 
     --color-code-bg: #1c2740;
-    --color-code-text: #f7ebdd; /* 12,7:1 */
+    --color-code-text: #fcf7f0; /* 12,7:1 */
     --color-code-muted: #c9cdd8; /* 9,3:1 */
     --color-code-accent: #85ced1; /* 8,3:1 */
     --color-code-bar: #85ced1;
