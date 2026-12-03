@@ -40,7 +40,7 @@
   --color-lockup-plate: #dbe0e6; /* logo-lockup.jpg kendi zemini; lockup yalnızca bu plaka üzerinde gösterilir */
 
   /* Prompt ve kod blokları */
-  --color-code-bg: #efe1d0;
+  --color-code-bg: #1c2740;
   --color-code-text: #2f2a28; /* 11:1 */
   --color-code-muted: #635a56; /* 5,2:1 */
   --color-code-accent: #9a4629; /* değişkenler ve vurgu; 5,0:1 */
