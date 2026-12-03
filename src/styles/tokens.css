@@ -13,7 +13,7 @@
   --color-ink-soft: #635a56; /* ikincil metin, form ve ikincil düğme sınırı; 5,7:1 (kartta 6,3:1, kod bloğunda 5,2:1) */
   --color-page: #eceef1; /* sayfa zemini */
   --color-surface: #ffffff; /* kart, bölüm, panel ve Footer zemini */
-  --color-field: #fcfaf7; /* form alanı ve yükseltilmiş küçük yüzeyler */
+  --color-field: #2f3e5b; /* form alanı ve yükseltilmiş küçük yüzeyler */
   --color-accent-soft: #f4dcca; /* yumuşak dolgu: kayısı %20 krem üzerinde; üstünde ana metin 10,8:1, bağlantı 4,9:1 */
   --color-rule: #e4d4c1; /* YALNIZCA dekoratif ayırıcı ve kenarlık (1,2:1) */
   --color-white: #ffffff; /* sabit beyaz; tema ile değişmez */
