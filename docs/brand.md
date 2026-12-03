@@ -74,19 +74,20 @@ En olası ana logo 'promptmeister.jpg'. Birebir kopyası 'promptmeister - Kopya.
 
 ## Güncel palet: sıcak beş renk (02.12.2026)
 
-Kullanıcı 02.12.2026'da Aqua Splash merkezli soğuk paletin yerine sıcak beş renkli paleti seçti. Değerler ve kontrast oranları `src/styles/tokens.css` içinde, kurallar CLAUDE.md'de. Bu belgedeki eski palet bölümleri yalnızca geçmiş kayıttır.
+Kullanıcı 02.12.2026'da Aqua Splash merkezli soğuk paletin yerine sıcak beş renkli paleti seçti. Değerler ve kontrast oranları `src/styles/tokens.css` içinde, kurallar CLAUDE.md'de. Bu belgedeki eski palet bölümleri yalnızca geçmiş kayıttır. 03.12.2026'da kullanıcı koyu temadaki espresso zemini beğenmedi; koyu tema zemini açık lacivert oldu.
 
 | Rol | Açık tema | Koyu tema |
 |---|---|---|
-| Sayfa | Krem `#F7EBDD` | Espresso `#2F2A28` |
-| Kart / form | `#FCF7F0` | `#3A3431` |
-| Dekoratif kenarlık | `#E4D4C1` | `#4E4642` |
-| Kod / prompt bloğu | `#EFE1D0` | `#24201E` |
-| Ana metin | `#2F2A28` (12,1:1) | `#F7EBDD` (12,1:1) |
-| İkincil metin | `#635A56` (5,7:1) | `#C9BBAE` (7,6:1) |
+| Sayfa | Krem `#F7EBDD` | Açık lacivert `#26344F` |
+| Kart / form | `#FCF7F0` | `#2F3E5B` |
+| Dekoratif kenarlık | `#E4D4C1` | `#46536F` |
+| Kod / prompt bloğu | `#EFE1D0` | `#1C2740` |
+| Yumuşak dolgu | `#F4DCCA` | `#45404F` |
+| Ana metin | `#2F2A28` (12,1:1) | `#F7EBDD` (10,6:1) |
+| İkincil metin | `#635A56` (5,7:1) | `#C9CDD8` (7,8:1) |
 | Birincil düğme | `#85CED1` + `#2F2A28` metin (7,9:1) | aynı |
-| Bağlantı metni | `#9A4629` (5,5:1) | `#85CED1` (7,9:1) |
-| Vurgu çizgisi, odak | Terakota `#C4623F` (3,5:1) | çizgi `#C4623F`, odak `#85CED1` |
+| Bağlantı metni | `#9A4629` (5,5:1) | `#85CED1` (7,0:1) |
+| Vurgu çizgisi, odak | Terakota `#C4623F` (3,5:1) | çizgi açık terakota `#D4704B` (sayfada 3,7:1, kartta 3,2:1), odak `#85CED1` |
 | Rozet / etiket | Kayısı `#E8A27C` + `#2F2A28` (6,7:1) | aynı |
 
 Terakota `#C4623F` kremde 3,5:1 verdiği için küçük metinde kullanılmaz; bağlantı metni onun koyu tonu `#9A4629`'dur.

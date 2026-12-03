@@ -109,39 +109,39 @@
 /* Koyu tema: işletim sistemi tercihi. Yalnızca renkler değişir. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-ink: #f7ebdd; /* #2F2A28 üzerinde 12,1:1 */
-    --color-ink-soft: #c9bbae; /* 7,6:1; kartta 6,5:1 */
-    --color-page: #2f2a28;
-    --color-surface: #3a3431;
-    --color-field: #3a3431;
-    --color-accent-soft: #563d34; /* terakota %20; üstünde ana metin 8,5:1 */
-    --color-rule: #4e4642; /* YALNIZCA dekoratif */
+    --color-ink: #f7ebdd; /* #26344F üzerinde 10,6:1 */
+    --color-ink-soft: #c9cdd8; /* 7,8:1; kartta 6,7:1 */
+    --color-page: #26344f; /* açık lacivert */
+    --color-surface: #2f3e5b;
+    --color-field: #2f3e5b;
+    --color-accent-soft: #45404f; /* terakota %20 lacivert üzerinde; üstünde ana metin 8,5:1 */
+    --color-rule: #46536f; /* YALNIZCA dekoratif */
 
     --color-cta: #85ced1;
     --color-cta-hover: #a3dcde; /* #2F2A28 ile 9,3:1 */
     --color-on-cta: #2f2a28;
     --color-cta-border: #85ced1;
 
-    --color-accent-line: #c4623f; /* yalnızca çizgi ve gösterge; kartta 3,0:1 */
-    --color-link: #85ced1; /* #2F2A28 üzerinde 7,9:1, kartta 6,9:1 */
+    --color-accent-line: #d4704b; /* açık terakota: #C4623F lacivert kartta 2,6:1 kalıyor; sayfada 3,7:1, kartta 3,2:1 */
+    --color-link: #85ced1; /* sayfada 7,0:1, kartta 6,0:1 */
     --color-link-hover: #a3dcde;
     --color-focus: #85ced1;
 
-    --color-highlight: #e8a27c; /* metin olarak kartta 5,8:1 */
+    --color-highlight: #e8a27c; /* metin olarak kartta 5,0:1 */
     --color-on-highlight: #2f2a28; /* 6,7:1 */
 
     --color-logo-plate: #f7ebdd;
 
-    --color-code-bg: #24201e;
-    --color-code-text: #f7ebdd; /* 13,8:1 */
-    --color-code-muted: #c9bbae; /* 8,6:1 */
-    --color-code-accent: #85ced1; /* 9:1 */
+    --color-code-bg: #1c2740;
+    --color-code-text: #f7ebdd; /* 12,7:1 */
+    --color-code-muted: #c9cdd8; /* 9,3:1 */
+    --color-code-accent: #85ced1; /* 8,3:1 */
     --color-code-bar: #85ced1;
     --color-code-focus: #85ced1;
-    --color-code-rule: #4e4642;
+    --color-code-rule: #46536f;
 
-    --color-error: #ff8a80; /* kartta 5,4:1 */
-    --color-success: #7dd3a0; /* 6,8:1 */
-    --color-warning: #f2b661; /* 6,8:1 */
+    --color-error: #ff8a80; /* kartta 4,7:1 */
+    --color-success: #7dd3a0; /* kartta 6,0:1 */
+    --color-warning: #f2b661; /* kartta 5,9:1 */
   }
 }
