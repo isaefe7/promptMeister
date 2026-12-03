@@ -109,7 +109,7 @@
 /* Koyu tema: işletim sistemi tercihi. Yalnızca renkler değişir. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-ink: #fcf7f0; /* #26344F üzerinde 10,6:1 */
+    --color-ink: #eceef1; /* #26344F üzerinde 10,6:1 */
     --color-ink-soft: #c9cdd8; /* 7,8:1; kartta 6,7:1 */
     --color-page: #303030;
     --color-surface: #2f3e5b;
