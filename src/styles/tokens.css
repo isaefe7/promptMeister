@@ -24,15 +24,15 @@
   --color-on-cta: #2f2a28;
   --color-cta-border: #85ced1;
 
-  /* Terakota: bağlantı, etkin sekme ve vurgu çizgileri */
-  --color-accent-line: #c4623f; /* çizgi, alt çizgi, etkin sekme göstergesi; kremde 3,5:1 (≥ 3:1). Küçük metin için kullanılmaz. */
-  --color-link: #9a4629; /* bağlantı metni: #C4623F küçük metinde 4,5:1'i tutturmadığı için koyu terakota; kremde 5,5:1, kod bloğunda 5,0:1 */
-  --color-link-hover: #7e3820;
-  --color-focus: #c4623f; /* odak halkası; kremde 3,5:1, kartta 3,8:1 */
+  /* Terakota yerine Koyu Camgöbeği: bağlantı, etkin sekme ve vurgu çizgileri */
+  --color-accent-line: #0e7490; /* çizgi, alt çizgi, etkin sekme göstergesi */
+  --color-link: #0e7490; /* bağlantı metni */
+  --color-link-hover: #155e75;
+  --color-focus: #0e7490; /* butona basılınca yanan odak halkası */
 
-  /* İkincil vurgu: Kayısı (rozet ve kategori etiketi zemini) */
-  --color-highlight: #e8a27c;
-  --color-on-highlight: #2f2a28; /* 6,7:1 */
+  /* İkincil vurgu: Aqua Splash (rozet ve kategori etiketi zemini) */
+  --color-highlight: #85ced1;
+  --color-on-highlight: #0f172a;
 
   /* Logo plakası: koyu temada logonun lacivert parçaları görünsün diye ikonun arkasındaki açık zemin */
   --color-logo-plate: transparent;
