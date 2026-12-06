@@ -101,6 +101,8 @@ const auth = {
     nicknameMissing: 'Bir kullanıcı adı yazın.',
     nicknameTooShort: (min: string) => `Kullanıcı adınız en az ${min} karakter olmalı.`,
     nicknameTooLong: (max: string) => `Kullanıcı adınız en fazla ${max} karakter olabilir.`,
+    nicknameTaken:
+      'Bu kullanıcı adı ya da çok benzeri (büyük/küçük harf, Türkçe harfler, nokta, alt çizgi ve kısa çizgi farkı gözetilmez) başka bir hesapta kullanılıyor. Başka bir ad seçin.',
     nicknameInvalid:
       'Kullanıcı adında yalnızca harf, rakam, nokta (.), alt çizgi (_) ve kısa çizgi (-) kullanın; boşluk olmasın.',
     emailMissing: 'E-posta adresinizi yazın.',

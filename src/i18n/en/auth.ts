@@ -102,6 +102,8 @@ const auth: typeof tr = {
     nicknameMissing: 'Enter a nickname.',
     nicknameTooShort: (min: string) => `Your nickname must be at least ${min} characters.`,
     nicknameTooLong: (max: string) => `Your nickname can be at most ${max} characters.`,
+    nicknameTaken:
+      'This nickname, or one very like it (ignoring case, Turkish letters, full stops, underscores and hyphens), is already used by another account. Choose a different one.',
     nicknameInvalid:
       'Use only letters, numbers, full stops (.), underscores (_) and hyphens (-) in your nickname, with no spaces.',
     emailMissing: 'Enter your email address.',
