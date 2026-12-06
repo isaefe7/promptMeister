@@ -76,6 +76,52 @@ function localized404() {
 }
 
 /**
+ * Adds hreflang alternates and lastmod to the sitemap that @astrojs/sitemap wrote, from each built
+ * page's own data: its <link rel="alternate" hreflang> tags (HeadMeta) and, where it has one, the
+ * JSON-LD dateModified (prompt pages). Must run after the sitemap integration.
+ * @returns {import('astro').AstroIntegration}
+ */
+function sitemapAlternatesAndLastmod() {
+  return {
+    name: 'prompt-meister:sitemap-alternates-lastmod',
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        const { readdir, readFile, writeFile } = await import('node:fs/promises');
+        const { existsSync } = await import('node:fs');
+        const { fileURLToPath } = await import('node:url');
+        const { join } = await import('node:path');
+        const root = fileURLToPath(dir);
+        const siteOrigin = new URL(site).origin;
+        const sitemaps = (await readdir(root)).filter((name) => /^sitemap-\d+\.xml$/.test(name));
+        for (const name of sitemaps) {
+          const path = join(root, name);
+          const xml = await readFile(path, 'utf8');
+          const urls = [];
+          for (const match of xml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)) {
+            const loc = match[1] ?? '';
+            const pathname = new URL(loc).pathname;
+            const htmlPath = join(root, ...pathname.split('/').filter(Boolean), 'index.html');
+            let extra = '';
+            if (new URL(loc).origin === siteOrigin && existsSync(htmlPath)) {
+              const html = await readFile(htmlPath, 'utf8');
+              const modified = /"dateModified":"(\d{4}-\d{2}-\d{2})"/.exec(html)?.[1];
+              if (modified) extra += `<lastmod>${modified}</lastmod>`;
+              for (const link of html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)) {
+                extra += `<xhtml:link rel="alternate" hreflang="${link[1]}" href="${link[2]}"/>`;
+              }
+            }
+            urls.push([match[0], `<url><loc>${loc}</loc>${extra}</url>`]);
+          }
+          let out = xml;
+          for (const [from, to] of urls) out = out.replace(from, to);
+          if (out !== xml) await writeFile(path, out);
+        }
+      },
+    },
+  };
+}
+
+/**
  * Astro's CSP hashes the scripts it processes but not `is:inline` ones (BaseLayout's `js` class,
  * the root redirect, the shared 404 title switch). After the build this adds the SHA-256 of every
  * inline script on a page to that page's script-src, so the policy allows exactly that code.
@@ -135,6 +181,7 @@ export default defineConfig({
       // The root URL is only a redirect to /tr/; the auth pages are noindex.
       filter: (page) => !excludedFromSitemap.has(page),
     }),
+    sitemapAlternatesAndLastmod(),
     localized404(),
     cspInlineScriptHashes(),
   ],
