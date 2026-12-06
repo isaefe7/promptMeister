@@ -58,6 +58,10 @@ const prompts = defineCollection({
     level: z.enum(LEVELS),
     tests: z.array(testRecord).default([]),
     modelNotes: z.array(z.object({ model: text, note: text })).default([]),
+    /** Sources specific to this prompt; the techniques' own sources (src/data/technique-sources.ts) are added automatically. */
+    sources: z
+      .array(z.object({ title: text, authors: text, year: z.number().int(), url: z.url() }))
+      .default([]),
     cautions: z.array(text).default([]),
     updated: z.coerce.date(),
     featured: z.boolean().default(false),

@@ -10,6 +10,7 @@ import Button from '../components/ui/Button.astro';
 import Callout from '../components/ui/Callout.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
+import { sourcesFor } from '../data/technique-sources';
 import { getDictionary, getLocale, pathTo } from '../i18n';
 import { formatDate, isoDate } from '../lib/format';
 import { getPrompts, type PromptEntry } from '../lib/prompts';
@@ -24,6 +25,7 @@ const d = t.library.detail;
 const { entry } = Astro.props;
 const data = entry.data;
 const libraryPath = pathTo('library', locale);
+const sources = sourcesFor(data.techniques, data.sources);
 
 // Related prompts share at least one technique; more shared techniques rank higher,
 // then the same use case and level.
@@ -86,6 +88,21 @@ const related = (await getPrompts(locale))
           ))
         }
       </dl>
+      <h3 class="sources-heading">{d.sources.heading}</h3>
+      <p class="muted">{d.sources.intro}</p>
+      <ul class="source-list">
+        {
+          sources.map((source) => (
+            <li lang="en">
+              <a href={source.url} hreflang="en">{source.title}</a>
+              <span class="muted">
+                {' '}
+                ({source.authors}, {source.year})
+              </span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
 </Section>
@@ -220,6 +237,23 @@ const related = (await getPrompts(locale))
   .technique-list {
     display: grid;
     gap: var(--space-s);
+  }
+
+  .sources-heading {
+    margin-block-start: var(--space-l);
+  }
+
+  .source-list {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-xs);
+    padding-inline-start: 1.4em;
+    max-width: var(--measure);
+    overflow-wrap: anywhere;
+  }
+
+  .source-list a {
+    color: var(--color-link);
   }
 
   .technique-list dt {

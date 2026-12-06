@@ -3,6 +3,7 @@
  * Explains the techniques that appear as tags on a page (CLAUDE.md: jargon is explained
  * where it first appears on each page). Collapsed by default so lists stay scannable.
  */
+import { TECHNIQUE_SOURCES } from '../../data/technique-sources';
 import { TECHNIQUES, type Technique } from '../../data/taxonomy';
 import { getDictionary, getLocale } from '../../i18n';
 
@@ -25,7 +26,20 @@ const items = TECHNIQUES.filter((id) => techniques.includes(id));
         {items.map((id) => (
           <div class="glossary__item">
             <dt>{t.common.taxonomy.techniques[id].label}</dt>
-            <dd>{t.common.taxonomy.techniques[id].description}</dd>
+            <dd>
+              {t.common.taxonomy.techniques[id].description}
+              <span class="glossary__source">
+                {t.common.taxonomy.sourceLabel}{' '}
+                {TECHNIQUE_SOURCES[id].map((source, index) => (
+                  <>
+                    {index > 0 && ' · '}
+                    <a href={source.url} hreflang="en" lang="en">
+                      {source.title}
+                    </a>
+                  </>
+                ))}
+              </span>
+            </dd>
           </div>
         ))}
       </dl>
@@ -60,5 +74,16 @@ const items = TECHNIQUES.filter((id) => techniques.includes(id));
   .glossary__item dd {
     margin: 0;
     color: var(--color-ink-soft);
+  }
+
+  .glossary__source {
+    display: block;
+    margin-block-start: var(--space-3xs);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+
+  .glossary__source a {
+    color: var(--color-link);
   }
 </style>

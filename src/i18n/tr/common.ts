@@ -174,6 +174,7 @@ const common = {
     useCaseHeading: 'Kullanım alanı',
     levelHeading: 'Seviye',
     glossaryTitle: 'Etiketlerdeki teknikler ne anlama geliyor?',
+    sourceLabel: 'Kaynak:',
   },
   prompt: {
     labels: promptLabels,

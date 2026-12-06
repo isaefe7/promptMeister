@@ -146,6 +146,10 @@ const library = {
       general:
         'AI can produce fluent but wrong answers. Do not use the output without checking it, and do not put personal data or confidential information in the prompt.',
     },
+    sources: {
+      heading: 'Sources and further reading',
+      intro: 'Studies that introduced or surveyed the techniques used in this prompt. The text on this page is our own; the sources are in English.',
+    },
     related: {
       heading: 'Similar prompts',
     },

@@ -174,6 +174,7 @@ const common = {
     useCaseHeading: 'Use case',
     levelHeading: 'Level',
     glossaryTitle: 'What do the techniques in the tags mean?',
+    sourceLabel: 'Source:',
   },
   prompt: {
     labels: promptLabels,
