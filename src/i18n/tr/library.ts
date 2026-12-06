@@ -26,7 +26,13 @@ const library = {
     sort: 'Sıralama',
     sortLevel: 'Seviyeye göre',
     sortTitle: "A'dan Z'ye",
+    testedOnly: 'Yalnızca test edilenler',
     clear: 'Filtreleri temizle',
+  },
+  start: {
+    heading: 'Önerilen başlangıç sırası',
+    intro:
+      'Prompt yazmaya yeni başlıyorsanız başlangıç seviyesindeki promptlarla bu sırayla ilerleyin. Sıra, en temel teknikten başlar.',
   },
   results: {
     heading: 'Promptlar',

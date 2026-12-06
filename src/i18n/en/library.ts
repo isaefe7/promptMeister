@@ -26,7 +26,12 @@ const library = {
     sort: 'Sort by',
     sortLevel: 'Level',
     sortTitle: 'A to Z',
+    testedOnly: 'Tested only',
     clear: 'Clear filters',
+  },
+  start: {
+    heading: 'Suggested starting order',
+    intro: 'New to writing prompts? Work through the beginner prompts in this order. It starts with the most basic technique.',
   },
   results: {
     heading: 'Prompts',

@@ -40,6 +40,7 @@ const searchText = normalizeForSearch(
   data-use-case={data.useCase}
   data-level={data.level}
   data-title={data.title}
+  data-tested={data.tests.length > 0 ? 'true' : 'false'}
 >
   <Heading class="prompt-card__title">
     <a class="prompt-card__link" href={href}>{data.title}</a>
