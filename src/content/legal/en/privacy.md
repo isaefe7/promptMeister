@@ -52,7 +52,7 @@ You can optionally create an account on the Sign up page. The account system run
 
 ### Which data are processed
 
-- the first name and surname you give when signing up,
+- the nickname you choose when signing up,
 - your email address,
 - your password (stored only in an irreversibly encrypted, "hashed" form; we cannot see your password either),
 - if you continue with Google or GitHub, the name, email address, profile picture link and account ID that service sends us (no password is stored in that case),

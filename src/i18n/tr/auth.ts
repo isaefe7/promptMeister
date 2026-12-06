@@ -81,21 +81,28 @@ const auth = {
     dismiss: 'Kapat',
   },
   fields: {
-    name: 'Ad Soyad',
-    nameHint: 'Profilinizde görünecek adınız.',
+    nickname: 'Kullanıcı adı (nickname)',
+    nicknameHint: (min: string, max: string) =>
+      `Profilinizde görünür. ${min}-${max} karakter; harf, rakam, nokta (.), alt çizgi (_) ve kısa çizgi (-) kullanabilirsiniz, boşluk olmaz.`,
     email: 'E-posta',
     emailHint: 'Örnek: ad@ornek.com',
     password: 'Parola',
     newPassword: 'Yeni parola',
-    passwordHint: (min: string) => `En az ${min} karakter; en az bir harf ve bir rakam içermeli.`,
+    passwordHint: (min: string) =>
+      `En az ${min} karakter; en az bir harf ve bir rakam içermeli, kullanıcı adınızı içermemeli.`,
+    passwordConfirm: 'Parola (tekrar)',
+    newPasswordConfirm: 'Yeni parola (tekrar)',
+    passwordConfirmHint: 'Parolanızı bir kez daha yazın.',
     showPassword: 'Parolayı göster',
   },
   errors: {
     summaryTitle: 'Devam etmeden önce şunları düzeltin:',
     errorPrefix: 'Hata:',
-    nameMissing: 'Adınızı ve soyadınızı yazın.',
-    nameTooShort: 'Adınız en az 2 karakter olmalı.',
-    nameTooLong: (max: string) => `Adınız en fazla ${max} karakter olabilir.`,
+    nicknameMissing: 'Bir kullanıcı adı yazın.',
+    nicknameTooShort: (min: string) => `Kullanıcı adınız en az ${min} karakter olmalı.`,
+    nicknameTooLong: (max: string) => `Kullanıcı adınız en fazla ${max} karakter olabilir.`,
+    nicknameInvalid:
+      'Kullanıcı adında yalnızca harf, rakam, nokta (.), alt çizgi (_) ve kısa çizgi (-) kullanın; boşluk olmasın.',
     emailMissing: 'E-posta adresinizi yazın.',
     emailInvalid: 'E-posta adresini ad@ornek.com biçiminde yazın.',
     passwordMissing: 'Parolanızı yazın.',
@@ -104,6 +111,9 @@ const auth = {
     passwordTooLong: (max: string) =>
       `Parola çok uzun (en fazla ${max} bayt). Daha az karakter kullanın; ş, ğ, ı gibi harfler iki karakter sayılır.`,
     passwordWeak: 'Parola en az bir harf ve bir rakam içermeli.',
+    passwordContainsNickname: 'Parola kullanıcı adınızı içermemeli. Başka bir parola seçin.',
+    passwordConfirmMissing: 'Parolanızı tekrar yazın.',
+    passwordMismatch: 'İki parola aynı değil. Aynı parolayı iki kez yazın.',
   },
   /** Supabase'in döndürdüğü hataların kullanıcıya gösterilen karşılıkları (src/lib/auth-errors.ts). */
   server: {

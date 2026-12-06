@@ -8,8 +8,9 @@ import { mapAuthError, type AuthErrorKey } from '../lib/auth-errors';
 import {
   validateEmail,
   validateLoginPassword,
-  validateName,
   validateNewPassword,
+  validateNickname,
+  validatePasswordConfirm,
 } from '../lib/auth-validation';
 import { getSupabase } from '../lib/supabase';
 import { EMAIL_PLACEHOLDER, type AuthFieldKey, type AuthFormStrings, type AuthMode } from './auth-types';
@@ -31,7 +32,7 @@ interface FieldError {
 }
 
 interface Values {
-  name: string;
+  nickname: string;
   email: string;
   password: string;
 }
@@ -171,7 +172,11 @@ function setup(root: HTMLElement) {
 
   // ---------- Fields ----------
 
-  const passwordValidator = mode === 'login' ? validateLoginPassword : validateNewPassword;
+  /**
+   * Nickname of the signed-in account on the reset page (from its user metadata), so a new password
+   * cannot contain it either. On the sign-up page the nickname field is read instead.
+   */
+  let accountNickname = '';
   const message = (key: AuthFieldKey, code: string | null): string =>
     code === null ? '' : (strings.errors[key][code] ?? strings.server.unknown);
 
@@ -184,19 +189,25 @@ function setup(root: HTMLElement) {
       fields.push({ key, control, error, errorText, validate: () => message(key, validate(control.value)) });
     }
   };
-  addField('name', validateName);
-  addField('email', validateEmail);
-  addField('password', passwordValidator);
-
   const valueOf = (key: AuthFieldKey): string =>
     fields.find((field) => field.key === key)?.control.value ?? '';
 
+  addField('nickname', validateNickname);
+  addField('email', validateEmail);
+  addField('password', (value) =>
+    mode === 'login' ? validateLoginPassword(value) : validateNewPassword(value, valueOf('nickname') || accountNickname),
+  );
+  addField('passwordConfirm', (value) => validatePasswordConfirm(value, valueOf('password')));
+
   // Show/hide password: the accessible name stays the same, aria-pressed carries the state.
   const toggles = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-password-toggle]'));
+  // One toggle may control several inputs (new password and its confirmation): aria-controls lists their ids.
   const setPasswordVisible = (toggle: HTMLButtonElement, visible: boolean) => {
-    const input = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
-    if (!(input instanceof HTMLInputElement)) return;
-    input.type = visible ? 'text' : 'password';
+    const ids = (toggle.getAttribute('aria-controls') ?? '').split(/\s+/).filter(Boolean);
+    for (const id of ids) {
+      const input = document.getElementById(id);
+      if (input instanceof HTMLInputElement) input.type = visible ? 'text' : 'password';
+    }
     toggle.setAttribute('aria-pressed', String(visible));
   };
   for (const toggle of toggles) {
@@ -239,20 +250,35 @@ function setup(root: HTMLElement) {
 
   let submitted = false;
 
+  const isInvalid = (field: Field) => field.control.getAttribute('aria-invalid') === 'true';
+
+  /** Clears the error of every invalid field that has become valid (fields depend on each other). */
+  const clearFixed = () => {
+    for (const field of fields) {
+      if (isInvalid(field) && field.validate() === '') {
+        setFieldError(field, '');
+        syncSummary(field, '');
+      }
+    }
+  };
+
   for (const field of fields) {
     field.control.addEventListener('blur', () => {
       if (!submitted) return;
       const text = field.validate();
       setFieldError(field, text);
       syncSummary(field, text);
+      // Fields that depend on this one (password on the nickname, confirmation on the password) keep up.
+      for (const other of fields) {
+        if (other === field || !isInvalid(other)) continue;
+        const otherText = other.validate();
+        setFieldError(other, otherText);
+        syncSummary(other, otherText);
+      }
     });
     // While typing, an error is only cleared once the field is valid; new errors wait for blur or submit.
     field.control.addEventListener('input', () => {
-      if (!submitted || field.control.getAttribute('aria-invalid') !== 'true') return;
-      if (field.validate() === '') {
-        setFieldError(field, '');
-        syncSummary(field, '');
-      }
+      if (submitted) clearFixed();
     });
   }
 
@@ -282,7 +308,7 @@ function setup(root: HTMLElement) {
         email: values.email,
         password: values.password,
         options: {
-          data: { full_name: values.name },
+          data: { nickname: values.nickname },
           emailRedirectTo: `${window.location.origin}${data.redirect ?? ''}`,
         },
       });
@@ -343,7 +369,7 @@ function setup(root: HTMLElement) {
     renderSummary([]);
     hidePasswords();
     const values: Values = {
-      name: valueOf('name').trim(),
+      nickname: valueOf('nickname').trim(),
       email: valueOf('email').trim(),
       password: valueOf('password'),
     };
@@ -396,7 +422,8 @@ function setup(root: HTMLElement) {
     // The recovery link signs the visitor in (detectSessionInUrl); without that session the form cannot work.
     show('[data-auth-checking]');
     let ready = false;
-    const markReady = () => {
+    const markReady = (nickname: unknown) => {
+      if (typeof nickname === 'string') accountNickname = nickname;
       if (ready) return;
       ready = true;
       hide('[data-auth-invalid]');
@@ -404,12 +431,12 @@ function setup(root: HTMLElement) {
     };
     supabase.auth.onAuthStateChange((event, session) => {
       // No awaited Supabase calls in here: the callback runs while the client holds its lock.
-      if (event === 'PASSWORD_RECOVERY' && session) markReady();
+      if (event === 'PASSWORD_RECOVERY' && session) markReady(session.user.user_metadata.nickname);
     });
     supabase.auth
       .getSession()
       .then(({ data: sessionData }) => {
-        if (sessionData.session) markReady();
+        if (sessionData.session) markReady(sessionData.session.user.user_metadata.nickname);
         else if (!ready) {
           hide('[data-auth-checking]');
           show('[data-auth-invalid]');

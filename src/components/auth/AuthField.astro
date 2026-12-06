@@ -16,27 +16,32 @@ interface Props {
   errorPrefix: string;
   /** Accessible name of the show/hide toggle; only password fields get one. */
   showPasswordLabel?: string | undefined;
+  /** Ids of other password inputs the same toggle shows and hides (e.g. the confirmation field). */
+  alsoControls?: string[] | undefined;
 }
 
-const { control, id, label, type, autocomplete, hint, maxlength, errorPrefix, showPasswordLabel } = Astro.props;
+const { control, id, label, type, autocomplete, hint, maxlength, errorPrefix, showPasswordLabel, alsoControls = [] } =
+  Astro.props;
 const hintId = `${id}-hint`;
 const errorId = `${id}-error`;
 const isEmail = type === 'email';
+const isText = type === 'text';
+const toggleControls = [id, ...alsoControls].join(' ');
 ---
 
 <div class="field auth-field">
   <label class="field__label" for={id}>{label}</label>
   {hint && <p class="field__hint" id={hintId}>{hint}</p>}
   <input
-    class="input"
+    class="input auth-field__input"
     id={id}
     name={control}
     type={type}
     autocomplete={autocomplete}
     maxlength={maxlength}
     required
-    spellcheck={type === 'text' ? undefined : 'false'}
-    autocapitalize={isEmail ? 'off' : undefined}
+    spellcheck={isText && control !== 'nickname' ? undefined : 'false'}
+    autocapitalize={isEmail || control === 'nickname' ? 'off' : undefined}
     aria-describedby={hint ? hintId : undefined}
     data-control={control}
   />
@@ -45,7 +50,7 @@ const isEmail = type === 'email';
       <button
         type="button"
         class="btn btn--ghost btn--sm auth-field__toggle"
-        aria-controls={id}
+        aria-controls={toggleControls}
         aria-pressed="false"
         data-password-toggle
       >
@@ -67,9 +72,21 @@ const isEmail = type === 'email';
     min-width: 0;
   }
 
+  /* White writing areas in both themes (tokens.css); the border keeps the ≥ 3:1 field boundary. */
+  .auth-field__input {
+    /* Built-in parts (Edge's reveal eye, autofill) follow the white field, not the dark page theme. */
+    color-scheme: light;
+    background-color: var(--color-input-bg);
+    color: var(--color-input-text);
+    caret-color: var(--color-input-text);
+  }
+
+  /* Neutral text instead of the link colour, so the toggle reads as a control, not a link. */
   .auth-field__toggle {
     justify-self: start;
     padding-inline: 0;
+    color: var(--color-ink);
+    font-weight: 600;
     text-decoration: none;
   }
 
@@ -77,7 +94,7 @@ const isEmail = type === 'email';
     text-decoration: underline;
   }
 
-  /* A small box that shows a tick while the password is visible (state is also in aria-pressed). */
+  /* A small white box that turns orange with a tick while the password is visible (state is also in aria-pressed). */
   .auth-field__box {
     display: inline-grid;
     place-items: center;
@@ -85,8 +102,8 @@ const isEmail = type === 'email';
     height: 1.125rem;
     border: var(--border-width) solid var(--color-ink-soft);
     border-radius: var(--radius-tag);
-    background-color: var(--color-field);
-    color: var(--color-on-cta);
+    background-color: var(--color-input-bg);
+    color: var(--color-on-signup);
   }
 
   .auth-field__box :global(svg) {
@@ -94,8 +111,8 @@ const isEmail = type === 'email';
   }
 
   .auth-field__toggle[aria-pressed='true'] .auth-field__box {
-    border-color: var(--color-cta-border);
-    background-color: var(--color-cta);
+    border-color: var(--color-signup);
+    background-color: var(--color-signup);
   }
 
   .auth-field__toggle[aria-pressed='true'] .auth-field__box :global(svg) {

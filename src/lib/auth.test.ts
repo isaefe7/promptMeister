@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { parseSupabaseConfig } from './auth-config';
 import { mapAuthError } from './auth-errors';
 import {
+  passwordContainsNickname,
   validateEmail,
   validateLoginPassword,
-  validateName,
   validateNewPassword,
+  validateNickname,
+  validatePasswordConfirm,
 } from './auth-validation';
 
 describe('parseSupabaseConfig', () => {
@@ -25,12 +27,15 @@ describe('parseSupabaseConfig', () => {
   });
 });
 
-describe('validateName', () => {
-  it('checks presence and length', () => {
-    expect(validateName('  ')).toBe('missing');
-    expect(validateName('A')).toBe('tooShort');
-    expect(validateName('x'.repeat(101))).toBe('tooLong');
-    expect(validateName('İpek Işık')).toBeNull();
+describe('validateNickname', () => {
+  it('checks presence, length and characters', () => {
+    expect(validateNickname('  ')).toBe('missing');
+    expect(validateNickname('ab')).toBe('tooShort');
+    expect(validateNickname('x'.repeat(21))).toBe('tooLong');
+    expect(validateNickname('ipek ışık')).toBe('invalid');
+    expect(validateNickname('ipek@ışık')).toBe('invalid');
+    expect(validateNickname(' İpek_Işık-2.0 ')).toBeNull();
+    expect(validateNickname('çağrı')).toBeNull();
   });
 });
 
@@ -59,9 +64,37 @@ describe('validateNewPassword', () => {
     expect(validateNewPassword(`a1${'ğ'.repeat(40)}`)).toBe('tooLong');
   });
 
+  it('rejects passwords that contain the nickname, ignoring case', () => {
+    expect(validateNewPassword('meister2026', 'Meister')).toBe('containsNickname');
+    expect(validateNewPassword('xxISA1234', 'isa')).toBe('containsNickname');
+    expect(validateNewPassword('xxisa1234', 'ISA')).toBe('containsNickname');
+    expect(validateNewPassword('xxIŞIK1234', 'ışık')).toBe('containsNickname');
+    expect(validateNewPassword('başka1234', 'meister')).toBeNull();
+    // Without a nickname, or with one too short to be checked, only the other rules apply.
+    expect(validateNewPassword('meister2026')).toBeNull();
+    expect(validateNewPassword('abcd1234', 'ab')).toBeNull();
+  });
+
   it('only requires a value on the login form', () => {
     expect(validateLoginPassword('')).toBe('missing');
     expect(validateLoginPassword('x')).toBeNull();
+  });
+});
+
+describe('passwordContainsNickname', () => {
+  it('folds Turkish dotted and dotless i', () => {
+    expect(passwordContainsNickname('İSTANBUL34', 'istanbul')).toBe(true);
+    expect(passwordContainsNickname('Istanbul34', 'ıstanbul')).toBe(true);
+    expect(passwordContainsNickname('ankara06', 'istanbul')).toBe(false);
+  });
+});
+
+describe('validatePasswordConfirm', () => {
+  it('requires the same password again', () => {
+    expect(validatePasswordConfirm('', 'abc12345')).toBe('missing');
+    expect(validatePasswordConfirm('abc12346', 'abc12345')).toBe('mismatch');
+    expect(validatePasswordConfirm('Abc12345', 'abc12345')).toBe('mismatch');
+    expect(validatePasswordConfirm('abc12345', 'abc12345')).toBeNull();
   });
 });
 

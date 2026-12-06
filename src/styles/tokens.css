@@ -18,6 +18,15 @@
   --color-rule: #e4d4c1; /* YALNIZCA dekoratif ayırıcı ve kenarlık (1,2:1) */
   --color-white: #ffffff; /* sabit beyaz; tema ile değişmez */
 
+  /* Giriş ve kayıt formlarının yazı alanları: iki temada da beyaz zemin, espresso metin (14,2:1) */
+  --color-input-bg: #ffffff;
+  --color-input-text: #2f2a28;
+
+  /* Kayıt Ol düğmesi ve "Parolayı göster" işareti: Kayısı (turuncu) zemin, espresso metin; iki temada da aynı */
+  --color-signup: #e8a27c; /* üstünde #2F2A28 metin 6,7:1 */
+  --color-signup-hover: #e0905f; /* #2F2A28 ile 5,6:1 */
+  --color-on-signup: #2f2a28;
+
   /* Ana vurgu: Aqua Splash (yalnızca dolgu; açık zeminde metin rengi olarak kullanılmaz, 1,6:1) */
   --color-cta: #85ced1; /* birincil düğme zemini; üstünde #2F2A28 metin 7,9:1 */
   --color-cta-hover: #6fc1c5; /* #2F2A28 ile 6,8:1 */

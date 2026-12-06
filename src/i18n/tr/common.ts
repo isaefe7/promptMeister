@@ -132,6 +132,10 @@ const common = {
     home: 'Ana Sayfa',
     features: 'Özellikler',
     library: 'Prompt Kütüphanesi',
+    /** Kısa adlar; bağlantılar Özellikler sayfasındaki "Yakında" bölümlerine gider. */
+    lab: 'Laboratuvar',
+    learn: 'Eğitim',
+    community: 'Topluluk',
     about: 'Hakkında',
     contact: 'İletişim',
     privacy: 'Gizlilik Politikası',

@@ -31,7 +31,7 @@ const panelId = 'account-panel';
     <a class="btn btn--secondary btn--sm auth__action" href={pathTo('login', locale)} data-authnav-login>
       {account.login}
     </a>
-    <a class="btn btn--primary btn--sm auth__action" href={pathTo('signup', locale)}>
+    <a class="btn btn--accent btn--sm auth__action" href={pathTo('signup', locale)}>
       {account.signup}
     </a>
   </div>
@@ -189,7 +189,7 @@ const panelId = 'account-panel';
   }
 
   /* Collapsed header menu (keep the breakpoint in sync with SiteHeader.astro). */
-  @media (max-width: 74.9375rem) {
+  @media (max-width: 81.9375rem) {
     .auth {
       display: block;
       width: 100%;
@@ -237,7 +237,7 @@ const panelId = 'account-panel';
   const DISCLOSURE_EVENT = 'pm:disclosure-open';
   const NAME = 'account';
   // Keep in sync with the breakpoint in the styles above and in SiteHeader.astro.
-  const DESKTOP_QUERY = '(min-width: 75rem)';
+  const DESKTOP_QUERY = '(min-width: 82rem)';
 
   type AuthState = 'unknown' | 'guest' | 'user';
 

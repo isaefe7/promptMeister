@@ -52,7 +52,7 @@ Kayıt Ol sayfasından isteğe bağlı olarak bir hesap oluşturabilirsiniz. Hes
 
 ### Hangi veriler işlenir
 
-- Kayıtta verdiğiniz ad ve soyadınız,
+- Kayıtta seçtiğiniz kullanıcı adınız (nickname),
 - e-posta adresiniz,
 - parolanız (yalnızca geri döndürülemez biçimde şifrelenmiş, "hash" hâliyle saklanır; parolanızı biz de göremeyiz),
 - Google ya da GitHub ile devam ederseniz o hizmetin ilettiği ad, e-posta adresi, profil fotoğrafı bağlantısı ve hesap kimliği (bu durumda parola tutulmaz),
