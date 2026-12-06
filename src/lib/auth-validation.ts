@@ -17,13 +17,32 @@ function length(value: string): number {
   return Array.from(value).length;
 }
 
-/** Letters (Turkish ones included), digits, dot, underscore and hyphen; no spaces. */
-const NICKNAME_PATTERN = /^[\p{L}\p{N}._-]+$/u;
+/**
+ * ASCII letters and digits, the Turkish letters, dot, underscore and hyphen; no spaces. Other alphabets are
+ * left out on purpose: they allow look-alikes (Cyrillic "а" for "a"). Same rule as public.nickname_is_valid
+ * in supabase/migrations/.
+ */
+const NICKNAME_PATTERN = /^[A-Za-z0-9ÇçĞğİıÖöŞşÜü._-]+$/;
+
+/**
+ * Comparison key for nicknames, the same as public.nickname_key in the database: NFC, Turkish letters
+ * folded to ASCII, 0 -> o, 1 -> l, lower case, separators removed. Equal keys mean "the same name".
+ */
+export function nicknameKey(value: string): string {
+  const from = 'İIıÇçĞğÖöŞşÜüÂâÎîÛû01';
+  const to = 'iiiccggoossuuaaiiuuol';
+  const folded = Array.from(value.trim().normalize('NFC'), (char) => {
+    const index = from.indexOf(char);
+    return index === -1 ? char : (to[index] ?? char);
+  }).join('');
+  return folded.toLowerCase().replace(/[._-]/g, '');
+}
 
 export function validateNickname(value: string): NicknameError | null {
-  const trimmed = value.trim();
+  const trimmed = value.trim().normalize('NFC');
   if (trimmed === '') return 'missing';
-  if (length(trimmed) < NICKNAME_MIN_LENGTH) return 'tooShort';
+  // At least three letters or digits, not counting the separators (". _ -" alone is not a name).
+  if (length(trimmed) < NICKNAME_MIN_LENGTH || length(nicknameKey(trimmed)) < NICKNAME_MIN_LENGTH) return 'tooShort';
   if (length(trimmed) > NICKNAME_MAX_LENGTH) return 'tooLong';
   if (!NICKNAME_PATTERN.test(trimmed)) return 'invalid';
   return null;

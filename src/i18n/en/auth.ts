@@ -84,7 +84,7 @@ const auth: typeof tr = {
   fields: {
     nickname: 'Nickname',
     nicknameHint: (min: string, max: string) =>
-      `Shown on your profile. ${min}–${max} characters; you can use letters, numbers, full stops (.), underscores (_) and hyphens (-), but no spaces.`,
+      `Shown on your profile. ${min}–${max} characters; you can use Latin and Turkish letters, numbers, full stops (.), underscores (_) and hyphens (-), but no spaces. A name very like one already in use cannot be taken.`,
     email: 'Email',
     emailHint: 'For example: name@example.com',
     password: 'Password',
@@ -100,12 +100,12 @@ const auth: typeof tr = {
     summaryTitle: 'Please fix the following before you continue:',
     errorPrefix: 'Error:',
     nicknameMissing: 'Enter a nickname.',
-    nicknameTooShort: (min: string) => `Your nickname must be at least ${min} characters.`,
+    nicknameTooShort: (min: string) => `Your nickname must contain at least ${min} letters or numbers.`,
     nicknameTooLong: (max: string) => `Your nickname can be at most ${max} characters.`,
     nicknameTaken:
       'This nickname, or one very like it (ignoring case, Turkish letters, full stops, underscores and hyphens), is already used by another account. Choose a different one.',
     nicknameInvalid:
-      'Use only letters, numbers, full stops (.), underscores (_) and hyphens (-) in your nickname, with no spaces.',
+      'Use only Latin and Turkish letters, numbers, full stops (.), underscores (_) and hyphens (-) in your nickname, with no spaces.',
     emailMissing: 'Enter your email address.',
     emailInvalid: 'Enter your email address in the format name@example.com.',
     passwordMissing: 'Enter your password.',
