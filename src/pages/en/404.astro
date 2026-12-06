@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDictionary } from '../../i18n';
+import NotFoundView from '../../views/NotFoundView.astro';
+
+// Built as dist/en/404.html. Cloudflare (wrangler.jsonc, not_found_handling "404-page") serves the
+// nearest 404.html for a missing URL, so every unknown /en/ address gets this page: English header,
+// footer and lang="en", also without JavaScript. Other URLs keep the shared root 404 page.
+const t = getDictionary('en');
+---
+
+<BaseLayout title={t.notFound.meta.title} description={t.notFound.meta.description} noindex>
+  <NotFoundView locale="en" />
+</BaseLayout>
