@@ -1,0 +1,79 @@
+---
+/**
+ * Suggested order for newcomers: the beginner-level prompts, sorted by their most basic technique
+ * (taxonomy order, fundamentals first), then by title. Built from the content, so it updates itself
+ * when prompts are added; nothing is claimed beyond that order.
+ */
+import { TECHNIQUES } from '../../data/taxonomy';
+import { getDictionary, getLocale, intlLocale } from '../../i18n';
+import { promptPath } from '../../i18n/routes';
+import { promptSlug, type PromptEntry } from '../../lib/prompts';
+
+interface Props {
+  entries: PromptEntry[];
+}
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const s = t.library.start;
+const taxonomy = t.common.taxonomy;
+const collator = new Intl.Collator(intlLocale[locale]);
+const rank = (entry: PromptEntry) => Math.min(...entry.data.techniques.map((id) => TECHNIQUES.indexOf(id)));
+
+const steps = Astro.props.entries
+  .filter((entry) => entry.data.level === 'baslangic')
+  .sort((a, b) => rank(a) - rank(b) || collator.compare(a.data.title, b.data.title));
+---
+
+{
+  steps.length > 1 && (
+    <section class="start" aria-labelledby="start-heading">
+      <h2 id="start-heading" class="start__heading">
+        {s.heading}
+      </h2>
+      <p class="start__intro">{s.intro}</p>
+      <ol class="start__list">
+        {steps.map((entry) => (
+          <li>
+            <a href={promptPath(locale, promptSlug(entry))}>{entry.data.title}</a>
+            <span class="start__technique">
+              {entry.data.techniques.map((id) => taxonomy.techniques[id].label).join(' · ')}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+<style>
+  .start {
+    display: grid;
+    gap: var(--space-xs);
+    max-width: var(--measure);
+  }
+
+  .start__heading {
+    font-size: var(--step-2);
+  }
+
+  .start__intro {
+    color: var(--color-ink-soft);
+  }
+
+  .start__list {
+    display: grid;
+    gap: var(--space-xs);
+    padding-inline-start: 1.6em;
+  }
+
+  .start__list a {
+    font-weight: 650;
+  }
+
+  .start__technique {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+</style>

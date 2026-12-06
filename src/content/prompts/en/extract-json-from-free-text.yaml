@@ -1,6 +1,7 @@
 translationKey: metinden-json-veri-cikar
 title: Extract JSON data from free text
 summary: Turns the details in an event announcement into JSON that fits a defined schema, that is, structured data that programs can read directly, and writes null (an empty value) for fields the text does not mention.
+description: Turns an event announcement into JSON that fits a defined schema, a format programs can read, and writes null for fields the text leaves out.
 purpose: To transfer a freely written announcement into JSON, a data format made of field names and values that programs can read directly, in line with a schema.
 role: |
   You are a careful data processing assistant who extracts structured data from free text.

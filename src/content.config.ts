@@ -39,6 +39,8 @@ const prompts = defineCollection({
     translationKey: z.string().regex(/^[a-z0-9-]+$/).optional(),
     title: text,
     summary: text,
+    /** Meta description when the summary is longer than search results show (~160 characters). */
+    description: z.string().trim().min(1).max(160).optional(),
     purpose: text,
     role: text,
     context: text,

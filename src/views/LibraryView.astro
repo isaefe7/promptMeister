@@ -1,5 +1,6 @@
 ---
 import LibraryBrowser from '../components/library/LibraryBrowser.astro';
+import RecommendedStart from '../components/library/RecommendedStart.astro';
 import TechniqueGlossary from '../components/prompt/TechniqueGlossary.astro';
 import Badge from '../components/ui/Badge.astro';
 import Callout from '../components/ui/Callout.astro';
@@ -22,6 +23,7 @@ const prompts = await getPrompts(locale);
     <Callout title={t.library.notice.title}>
       <p>{t.library.notice.body}</p>
     </Callout>
+    <RecommendedStart entries={prompts} />
     <TechniqueGlossary techniques={prompts.flatMap((entry) => entry.data.techniques)} />
     <LibraryBrowser entries={prompts} />
   </div>

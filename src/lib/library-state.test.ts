@@ -20,7 +20,14 @@ describe('parseLibraryState', () => {
       new URLSearchParams('q=öğren&teknik=az-ornekli&alan=kod&seviye=orta&sira=title'),
       allowed,
     );
-    expect(state).toEqual({ q: 'öğren', technique: 'az-ornekli', useCase: 'kod', level: 'orta', sort: 'title' });
+    expect(state).toEqual({
+      q: 'öğren',
+      technique: 'az-ornekli',
+      useCase: 'kod',
+      level: 'orta',
+      tested: false,
+      sort: 'title',
+    });
   });
 
   it('ignores unknown or hostile values', () => {
@@ -56,8 +63,23 @@ describe('serializeLibraryState', () => {
   });
 
   it('round-trips through parseLibraryState', () => {
-    const state = { q: 'json veri', technique: 'rol-ve-baglam', useCase: 'egitim', level: 'ileri', sort: 'title' as const };
-    expect(parseLibraryState(new URLSearchParams(serializeLibraryState(state)), allowed)).toEqual(state);
+    const state = {
+      q: 'json veri',
+      technique: 'rol-ve-baglam',
+      useCase: 'egitim',
+      level: 'ileri',
+      tested: true,
+      sort: 'title' as const,
+    };
+    const withTested = { ...allowed, tested: true };
+    expect(parseLibraryState(new URLSearchParams(serializeLibraryState(state)), withTested)).toEqual(state);
+  });
+
+  it('accepts the tested filter only while it is offered', () => {
+    const params = new URLSearchParams('test=1');
+    expect(parseLibraryState(params, allowed).tested).toBe(false);
+    expect(parseLibraryState(params, { ...allowed, tested: true }).tested).toBe(true);
+    expect(parseLibraryState(new URLSearchParams('test=yes'), { ...allowed, tested: true }).tested).toBe(false);
   });
 });
 
@@ -68,6 +90,7 @@ function item(title: string, overrides: Partial<LibraryItem> = {}): LibraryItem 
     techniques: ['rol-ve-baglam'],
     useCase: 'egitim',
     level: 'baslangic',
+    tested: false,
     order: 0,
     ...overrides,
   };
@@ -122,6 +145,11 @@ describe('filterAndSort', () => {
     expect(filterAndSort(items, state).map((entry) => entry.title)).toEqual(['İnceleme listesi']);
     expect(filterAndSort(items, { ...DEFAULT_LIBRARY_STATE, technique: 'az-ornekli' })).toHaveLength(1);
     expect(filterAndSort(items, { ...DEFAULT_LIBRARY_STATE, q: 'yok-boyle-bir-sey' })).toEqual([]);
+  });
+
+  it('keeps only tested prompts when asked', () => {
+    const list = [item('A', { order: 0 }), item('B', { order: 1, tested: true })];
+    expect(filterAndSort(list, { ...DEFAULT_LIBRARY_STATE, tested: true }).map((entry) => entry.title)).toEqual(['B']);
   });
 });
 

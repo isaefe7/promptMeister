@@ -28,11 +28,13 @@ interface Props {
    * (prompt detail pages). Locales without an entry get the closest page in the language switcher.
    */
   alternates?: Partial<Record<Locale, string>>;
+  /** Extra schema.org objects for this page (JSON-LD), e.g. a prompt's LearningResource. */
+  structuredData?: Record<string, unknown>[];
 }
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
-const { title, description, fullTitle = false, noindex = false, alternates } = Astro.props;
+const { title, description, fullTitle = false, noindex = false, alternates, structuredData = [] } = Astro.props;
 const documentTitle = fullTitle ? title : `${title}${t.common.meta.titleSeparator}${t.common.site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 
@@ -59,6 +61,8 @@ const hreflang = noindex ? {} : exact;
       canonical={canonical}
       noindex={noindex}
       hreflang={hreflang}
+      structuredData={structuredData}
+      isHome={parsed?.route === 'home'}
     />
     <script is:inline>
       document.documentElement.classList.add('js');

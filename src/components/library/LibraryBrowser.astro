@@ -22,6 +22,13 @@ const techniques = TECHNIQUES.filter((id) => entries.some((entry) => entry.data.
 const useCases = USE_CASES.filter((id) => entries.some((entry) => entry.data.useCase === id));
 const levels = LEVELS.filter((id) => entries.some((entry) => entry.data.level === id));
 const summary = formatCount(r.summaryAll, { total: entries.length });
+
+// Option labels carry the number of prompts with that value (across the whole library).
+const count = (test: (entry: PromptEntry) => boolean) => entries.filter(test).length;
+const withCount = (label: string, n: number) => `${label} (${n})`;
+// The tested filter is offered only once at least one prompt has a recorded test; before that it
+// could only ever show an empty list.
+const testedCount = count((entry) => entry.data.tests.length > 0);
 ---
 
 <div
@@ -57,21 +64,31 @@ const summary = formatCount(r.summaryAll, { total: entries.length });
         <label class="field__label" for="library-technique">{f.technique}</label>
         <select class="input" id="library-technique" name="teknik" data-filter="technique">
           <option value="">{f.allTechniques}</option>
-          {techniques.map((id) => <option value={id}>{taxonomy.techniques[id].label}</option>)}
+          {techniques.map((id) => (
+            <option value={id}>
+              {withCount(taxonomy.techniques[id].label, count((entry) => entry.data.techniques.includes(id)))}
+            </option>
+          ))}
         </select>
       </div>
       <div class="field">
         <label class="field__label" for="library-use-case">{f.useCase}</label>
         <select class="input" id="library-use-case" name="alan" data-filter="useCase">
           <option value="">{f.allUseCases}</option>
-          {useCases.map((id) => <option value={id}>{taxonomy.useCases[id].label}</option>)}
+          {useCases.map((id) => (
+            <option value={id}>
+              {withCount(taxonomy.useCases[id].label, count((entry) => entry.data.useCase === id))}
+            </option>
+          ))}
         </select>
       </div>
       <div class="field">
         <label class="field__label" for="library-level">{f.level}</label>
         <select class="input" id="library-level" name="seviye" data-filter="level">
           <option value="">{f.allLevels}</option>
-          {levels.map((id) => <option value={id}>{taxonomy.levels[id].label}</option>)}
+          {levels.map((id) => (
+            <option value={id}>{withCount(taxonomy.levels[id].label, count((entry) => entry.data.level === id))}</option>
+          ))}
         </select>
       </div>
       <div class="field">
@@ -82,6 +99,15 @@ const summary = formatCount(r.summaryAll, { total: entries.length });
         </select>
       </div>
     </div>
+
+    {
+      testedCount > 0 && (
+        <label class="library__check">
+          <input type="checkbox" name="test" value="1" data-filter="tested" />
+          {withCount(f.testedOnly, testedCount)}
+        </label>
+      )
+    }
 
     <div class="library__actions">
       <button type="button" class="btn btn--ghost btn--sm" data-library-clear>
@@ -164,6 +190,21 @@ const summary = formatCount(r.summaryAll, { total: entries.length });
     justify-content: flex-end;
   }
 
+  .library__check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--touch-target);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .library__check input {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--color-accent-line);
+  }
+
   .library__summary {
     font-weight: 600;
     color: var(--color-ink-soft);
@@ -227,8 +268,11 @@ const summary = formatCount(r.summaryAll, { total: entries.length });
     const level = form?.querySelector<HTMLSelectElement>('[data-filter="level"]');
     const sort = form?.querySelector<HTMLSelectElement>('[data-filter="sort"]');
     if (!form || !list || !summary || !empty || !query || !technique || !useCase || !level || !sort) return;
+    // Present only when at least one prompt has a test record.
+    const tested = form.querySelector<HTMLInputElement>('[data-filter="tested"]');
 
     const allowed = {
+      tested: tested !== null,
       techniques: optionValues(technique),
       useCases: optionValues(useCase),
       levels: optionValues(level),
@@ -245,6 +289,7 @@ const summary = formatCount(r.summaryAll, { total: entries.length });
         techniques: (card?.dataset.techniques ?? '').split(' ').filter(Boolean),
         useCase: card?.dataset.useCase ?? '',
         level: card?.dataset.level ?? '',
+        tested: card?.dataset.tested === 'true',
         order,
       };
       return { element, item };
@@ -258,6 +303,7 @@ const summary = formatCount(r.summaryAll, { total: entries.length });
       technique: technique.value,
       useCase: useCase.value,
       level: level.value,
+      tested: tested?.checked ?? false,
       sort: sort.value === 'title' ? 'title' : 'level',
     });
 
@@ -266,6 +312,7 @@ const summary = formatCount(r.summaryAll, { total: entries.length });
       technique.value = state.technique;
       useCase.value = state.useCase;
       level.value = state.level;
+      if (tested) tested.checked = state.tested;
       sort.value = state.sort;
     };
 

@@ -1,5 +1,6 @@
 title: Serbest metinden JSON verisi çıkar
 summary: Bir etkinlik duyurusundaki bilgileri tanımlı bir şemaya uyan JSON verisine, yani programların doğrudan okuyabildiği yapılandırılmış veri biçimine dönüştürür; metinde olmayan alanlara null (boş değer) yazar.
+description: Etkinlik duyurusundaki bilgileri tanımlı bir şemaya uyan JSON verisine, yani programların okuyabildiği biçime dönüştürür; eksik alanlara null yazar.
 purpose: Serbest yazılmış bir duyuruyu, programların doğrudan okuyabildiği alan adı ve değer çiftlerinden oluşan bir veri biçimine, yani JSON'a, şemaya uygun olarak aktarmak.
 role: |
   Sen, serbest metinlerden yapılandırılmış veri çıkaran dikkatli bir veri işleme asistanısın.

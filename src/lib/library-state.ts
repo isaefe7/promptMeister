@@ -11,6 +11,8 @@ export interface LibraryState {
   technique: string;
   useCase: string;
   level: string;
+  /** Only prompts with at least one recorded test ("Test edildi"). */
+  tested: boolean;
   sort: LibrarySort;
 }
 
@@ -18,6 +20,8 @@ export interface LibraryOptions {
   techniques: readonly string[];
   useCases: readonly string[];
   levels: readonly string[];
+  /** The tested filter is offered only when at least one prompt has a test record. */
+  tested?: boolean;
 }
 
 /** A card as seen by the filter: values read from its data-* attributes. */
@@ -28,6 +32,7 @@ export interface LibraryItem {
   techniques: string[];
   useCase: string;
   level: string;
+  tested: boolean;
   /** Position in the server-rendered list (sorted by level, then title). */
   order: number;
 }
@@ -37,6 +42,7 @@ export const DEFAULT_LIBRARY_STATE: LibraryState = {
   technique: '',
   useCase: '',
   level: '',
+  tested: false,
   sort: 'level',
 };
 
@@ -52,6 +58,7 @@ export const PARAMS = {
   technique: 'teknik',
   useCase: 'alan',
   level: 'seviye',
+  tested: 'test',
   sort: 'sira',
 } as const;
 
@@ -65,6 +72,7 @@ export function parseLibraryState(params: URLSearchParams, allowed: LibraryOptio
     technique: pick(PARAMS.technique, allowed.techniques),
     useCase: pick(PARAMS.useCase, allowed.useCases),
     level: pick(PARAMS.level, allowed.levels),
+    tested: allowed.tested === true && params.get(PARAMS.tested) === '1',
     sort: params.get(PARAMS.sort) === 'title' ? 'title' : 'level',
   };
 }
@@ -75,6 +83,7 @@ export function serializeLibraryState(state: LibraryState): string {
   if (state.technique) params.set(PARAMS.technique, state.technique);
   if (state.useCase) params.set(PARAMS.useCase, state.useCase);
   if (state.level) params.set(PARAMS.level, state.level);
+  if (state.tested) params.set(PARAMS.tested, '1');
   if (state.sort !== DEFAULT_LIBRARY_STATE.sort) params.set(PARAMS.sort, state.sort);
   return params.toString();
 }
@@ -98,6 +107,7 @@ export function filterAndSort(
       (!state.technique || item.techniques.includes(state.technique)) &&
       (!state.useCase || item.useCase === state.useCase) &&
       (!state.level || item.level === state.level) &&
+      (!state.tested || item.tested) &&
       matchesQuery(item.search, state.q, intlLocale),
   );
   return state.sort === 'title'

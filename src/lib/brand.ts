@@ -33,3 +33,6 @@ export const logoLockupTransparent = first(
 
 /** Best available source for favicons. */
 export const faviconSource = logoIcon ?? logoIconDark;
+
+/** Size of the link-preview image built by src/pages/og-image.png.ts (Open Graph, summary_large_image). */
+export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
