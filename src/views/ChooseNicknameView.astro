@@ -1,0 +1,203 @@
+---
+/**
+ * "Choose your nickname": for signed-in accounts without a reserved nickname (Google/GitHub sign-ins,
+ * accounts made before nicknames). AuthNav sends such users here from the other pages.
+ * The name is reserved with the database function public.claim_nickname (supabase/migrations/).
+ */
+import AuthField from '../components/auth/AuthField.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getDictionary, getLocale, locales, pathTo } from '../i18n';
+import { formatNumber } from '../lib/format';
+import { NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGTH } from '../lib/auth-validation';
+import type { ChooseNicknameStrings } from '../scripts/choose-nickname';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const c = t.account.choose;
+const e = t.auth.errors;
+const min = formatNumber(NICKNAME_MIN_LENGTH, locale);
+const max = formatNumber(NICKNAME_MAX_LENGTH, locale);
+
+const strings: ChooseNicknameStrings = {
+  submitting: c.submitting,
+  success: c.success,
+  errors: {
+    missing: e.nicknameMissing,
+    tooShort: e.nicknameTooShort(min),
+    tooLong: e.nicknameTooLong(max),
+    invalid: e.nicknameInvalid,
+    taken: e.nicknameTaken,
+  },
+  server: t.auth.server,
+};
+---
+
+<section class="choose" aria-labelledby="choose-title">
+  <div class="container">
+    <div class="choose-card">
+      <h1 class="choose-card__title" id="choose-title">{c.title}</h1>
+      <p class="choose-card__lead">{c.lead}</p>
+
+      <div
+        class="choose__body"
+        data-choose-nickname
+        data-home={pathTo('home', locale)}
+        data-blocked={JSON.stringify(locales.map((code) => pathTo('chooseNickname', code)))}
+        data-strings={JSON.stringify(strings)}
+      >
+        <div class="choose-alert" role="alert" data-choose-error hidden>
+          <Icon name="alert" size={20} />
+          <p><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-panel-text></span></p>
+        </div>
+        <p class="choose-status" role="status" data-choose-status></p>
+        <p class="choose__note" data-choose-checking hidden>{t.account.checking}</p>
+        <p class="choose__note" data-choose-nojs>{t.auth.noScript}</p>
+
+        <div data-choose-signed-out hidden>
+          <p>{c.signedOut}</p>
+          <p><Button href={pathTo('login', locale)} variant="primary">{t.account.signedOut.login}</Button></p>
+        </div>
+
+        <form class="choose__form" method="post" novalidate data-choose-form hidden>
+          <div class="error-summary" role="alert" tabindex="-1" data-error-summary hidden>
+            <p class="error-summary__title">{e.summaryTitle}</p>
+            <ul class="error-summary__list" data-error-list></ul>
+          </div>
+          <AuthField
+            control="nickname"
+            id="choose-nickname"
+            label={t.auth.fields.nickname}
+            type="text"
+            autocomplete="nickname"
+            hint={t.auth.fields.nicknameHint(min, max)}
+            maxlength={NICKNAME_MAX_LENGTH}
+            errorPrefix={e.errorPrefix}
+          />
+          <div class="choose__actions">
+            <Button type="submit" variant="primary" data-submit>
+              <span data-submit-label>{c.submit}</span>
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .choose {
+    padding-block: var(--space-xl) var(--space-section);
+  }
+
+  .choose-card {
+    display: grid;
+    gap: var(--space-m);
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+    padding: clamp(var(--space-s), 5vw, var(--space-l));
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .choose-card > *,
+  .choose__body > *,
+  .choose__form > * {
+    min-width: 0;
+  }
+
+  .choose-card__title {
+    font-size: var(--step-3);
+  }
+
+  .choose-card__lead,
+  .choose__note {
+    color: var(--color-ink-soft);
+  }
+
+  .choose__body,
+  .choose__form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .choose__actions {
+    display: grid;
+  }
+
+  .choose__actions :global([data-submit]) {
+    width: 100%;
+  }
+
+  .choose__actions :global([data-submit][aria-disabled='true']) {
+    cursor: progress;
+  }
+
+  .choose-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding: var(--space-s) var(--space-m);
+    border: 2px solid var(--color-error);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-field);
+    font-weight: 600;
+  }
+
+  .choose-alert :global(svg) {
+    flex: none;
+    margin-block-start: 0.15em;
+    color: var(--color-error);
+  }
+
+  .choose-status:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .choose-status {
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 4px solid var(--color-success);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background-color: var(--color-field);
+    font-weight: 650;
+  }
+
+  .error-summary {
+    padding: var(--space-s) var(--space-m);
+    border: 2px solid var(--color-error);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-field);
+  }
+
+  .error-summary__title {
+    font-weight: 700;
+  }
+
+  .error-summary__list {
+    margin-block-start: var(--space-3xs);
+    padding-inline-start: 1.2em;
+  }
+
+  /* Ink, underlined: red on the field fill is only 3.7:1 in the light theme (CLAUDE.md). */
+  .error-summary__list :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--color-ink);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
+
+<script>
+  import { initChooseNickname } from '../scripts/choose-nickname';
+
+  initChooseNickname();
+</script>

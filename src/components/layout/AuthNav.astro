@@ -10,13 +10,24 @@
  * Log-out messages go to the polite live region [data-authnav-status] that SiteHeader renders
  * outside the collapsible menu.
  */
-import { getDictionary, getLocale, pathTo } from '../../i18n';
+import { getDictionary, getLocale, locales, pathTo } from '../../i18n';
 import Icon from '../ui/Icon.astro';
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const account = t.common.account;
 const panelId = 'account-panel';
+// Signed-in accounts without a reserved nickname are sent to the choose page, except from these pages:
+// the choose page itself and pages that must stay open without one (KVKK/GDPR: privacy notice,
+// contact, password reset, and My account for changing the password or deleting the account).
+const chooseNicknamePath = pathTo('chooseNickname', locale);
+const nicknameExempt = locales.flatMap((code) => [
+  pathTo('chooseNickname', code),
+  pathTo('privacy', code),
+  pathTo('contact', code),
+  pathTo('account', code),
+  pathTo('resetPassword', code),
+]);
 ---
 
 <div
@@ -26,6 +37,8 @@ const panelId = 'account-panel';
   data-msg-logging-out={account.loggingOut}
   data-msg-logged-out={account.loggedOut}
   data-msg-logout-failed={account.logoutFailed}
+  data-choose-nickname-path={chooseNicknamePath}
+  data-nickname-exempt={JSON.stringify(nicknameExempt)}
 >
   <div class="auth__guest">
     <a class="btn btn--secondary btn--sm auth__action" href={pathTo('login', locale)} data-authnav-login>
@@ -360,6 +373,28 @@ const panelId = 'account-panel';
         window.location.hash + window.location.search,
       );
 
+    /**
+     * Owner decision 07.12.2026: a signed-in account must have a nickname before using the site.
+     * The reserved name lives in public.nicknames (RLS: a user reads only their own row). On an error
+     * the visitor is not blocked; the next page load checks again.
+     */
+    const chooseNicknamePath = root.dataset.chooseNicknamePath ?? '';
+    let nicknameExempt: string[] = [];
+    try {
+      nicknameExempt = JSON.parse(root.dataset.nicknameExempt ?? '[]') as string[];
+    } catch {
+      nicknameExempt = [];
+    }
+    const ensureNickname = async (supabase: SupabaseClient, current: User | null | undefined) => {
+      if (!current || !chooseNicknamePath) return;
+      const here = window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`;
+      if (nicknameExempt.includes(here)) return;
+      const { data, error } = await supabase.from('nicknames').select('user_id').eq('user_id', current.id).maybeSingle();
+      if (error || data) return;
+      const next = `${window.location.pathname}${window.location.search}`;
+      window.location.replace(`${chooseNicknamePath}?next=${encodeURIComponent(next)}`);
+    };
+
     const sync = async () => {
       // No configuration, no stored session and no auth link: a guest, without loading the SDK.
       if (!supabaseConfig || (!hasStoredSession() && !urlHasAuth())) {
@@ -374,6 +409,7 @@ const panelId = 'account-panel';
         }
         const { data } = await supabase.auth.getSession();
         render(data.session?.user);
+        void ensureNickname(supabase, data.session?.user);
       } catch {
         render(null);
       }

@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDictionary } from '../../i18n';
+import ChooseNicknameView from '../../views/ChooseNicknameView.astro';
+
+const t = getDictionary('tr');
+---
+
+<BaseLayout title={t.account.choose.metaTitle} description={t.account.choose.metaDescription} noindex>
+  <ChooseNicknameView />
+</BaseLayout>

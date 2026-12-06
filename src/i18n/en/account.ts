@@ -48,6 +48,16 @@ const account: typeof tr = {
     submitting: 'Deleting…',
     success: 'Your account has been deleted. Taking you to the home page.',
   },
+  choose: {
+    metaTitle: 'Choose your nickname',
+    metaDescription: 'Choose a nickname for your Prompt Meister account.',
+    title: 'Choose your nickname',
+    lead: 'Before you continue, choose the nickname shown on your profile. It cannot be changed later.',
+    submit: 'Save',
+    submitting: 'Saving…',
+    success: 'Your nickname has been saved. Taking you back.',
+    signedOut: 'Log in first to choose a nickname.',
+  },
   errors: {
     currentMissing: 'Enter your current password.',
     currentWrong: 'Your current password is incorrect.',

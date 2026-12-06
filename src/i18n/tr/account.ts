@@ -46,6 +46,17 @@ const account = {
     submitting: 'Siliniyor…',
     success: 'Hesabınız silindi. Ana sayfaya yönlendiriliyorsunuz.',
   },
+  /** Kullanıcı adı olmayan hesaplar (Google/GitHub ile girenler, eski hesaplar) için seçim sayfası. */
+  choose: {
+    metaTitle: 'Kullanıcı adınızı seçin',
+    metaDescription: 'Prompt Meister hesabınız için bir kullanıcı adı seçin.',
+    title: 'Kullanıcı adınızı seçin',
+    lead: 'Devam etmeden önce profilinizde görünecek bir kullanıcı adı seçin. Kullanıcı adı daha sonra değiştirilemez.',
+    submit: 'Kaydet',
+    submitting: 'Kaydediliyor…',
+    success: 'Kullanıcı adınız kaydedildi. Yönlendiriliyorsunuz.',
+    signedOut: 'Kullanıcı adı seçmek için önce giriş yapın.',
+  },
   errors: {
     currentMissing: 'Mevcut parolanızı yazın.',
     currentWrong: 'Mevcut parola hatalı.',
