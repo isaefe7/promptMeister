@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: Which personal data this site processes, why it processes them, and your rights under KVKK.
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Scope of this notice
@@ -65,11 +65,13 @@ We process these data to create your account, verify your identity, keep you log
 
 ### Retention period
 
-Your account data are kept for as long as your account remains open. When you ask for your account to be deleted, we delete your account and the data linked to it, unless a legal obligation requires us to keep them. You can send your account deletion request through the application procedure below.
+Your account data are kept for as long as your account remains open. When you ask for your account to be deleted, we delete your account and the data linked to it, unless a legal obligation requires us to keep them. You can delete your account permanently yourself on the My account page, or send your deletion request through the application procedure below.
 
 ### Transfers
 
-Account data are kept on Supabase's servers. These servers may be located outside Turkey; in that case, the transfer of your data abroad is carried out in accordance with the conditions laid down in Article 9 of KVKK. The country where the service provider's servers are located will be added to this section once it is finalised.
+Account data are kept on Supabase's servers in Ireland (European Union). Because these servers are outside Turkey, the transfer of your data abroad is carried out in accordance with the conditions laid down in Article 9 of KVKK.
+
+Emails about your account (links to verify your email address and to reset your password) are sent through Resend, an email delivery service. For this, your email address and the content of the email are passed to Resend, which processes them on our behalf only to deliver the email to you. The emails are sent from servers in Ireland (European Union); because Resend is based outside Turkey, the transfer is carried out in accordance with the conditions laid down in Article 9 of KVKK. These emails do not use open or link-click tracking.
 
 ## Contacting us by email
 

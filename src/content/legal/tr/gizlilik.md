@@ -1,7 +1,7 @@
 ---
 title: Gizlilik Politikası
 description: Bu sitede hangi kişisel verilerin işlendiği, neden işlendiği ve KVKK kapsamındaki haklarınız.
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Bu metnin kapsamı
@@ -65,11 +65,13 @@ Bu verileri hesabınızı oluşturmak, kimliğinizi doğrulamak, oturumunuzu aç
 
 ### Saklama süresi
 
-Hesap verileriniz hesabınız açık kaldığı sürece saklanır. Hesabınızın silinmesini istediğinizde, saklamamızı gerektiren yasal bir yükümlülük yoksa hesabınızı ve ona bağlı verileri sileriz. Hesap silme talebinizi aşağıdaki başvuru yoluyla iletebilirsiniz.
+Hesap verileriniz hesabınız açık kaldığı sürece saklanır. Hesabınızın silinmesini istediğinizde, saklamamızı gerektiren yasal bir yükümlülük yoksa hesabınızı ve ona bağlı verileri sileriz. Hesabınızı Hesabım sayfasından kendiniz kalıcı olarak silebilirsiniz; dilerseniz silme talebinizi aşağıdaki başvuru yoluyla da iletebilirsiniz.
 
 ### Aktarım
 
-Hesap verileri Supabase'in sunucularında tutulur. Bu sunucular yurt dışında bulunabilir; bu durumda verilerinizin yurt dışına aktarımı KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır. Hizmet sağlayıcının sunucularının bulunduğu ülke kesinleştiğinde bu bölüme eklenecektir.
+Hesap verileri Supabase'in İrlanda'daki (Avrupa Birliği) sunucularında tutulur. Bu sunucular yurt dışında olduğu için verilerinizin yurt dışına aktarımı KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır.
+
+Hesabınızla ilgili e-postalar (e-posta adresinizi doğrulama ve parola sıfırlama bağlantıları), e-posta gönderim hizmeti sağlayan Resend aracılığıyla gönderilir. Bunun için e-posta adresiniz ve gönderilen e-postanın içeriği Resend'e iletilir; Resend bu verileri bizim adımıza, yalnızca e-postayı size teslim etmek için işler. Gönderim İrlanda'daki (Avrupa Birliği) sunuculardan yapılır; Resend yurt dışında yerleşik olduğu için aktarım KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır. Bu e-postalarda açılma ve bağlantı tıklama izlemesi kullanılmaz.
 
 ## E-postayla iletişim
 

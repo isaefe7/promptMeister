@@ -57,6 +57,7 @@ Durum değişince (kapsam, yığın, logo, kurulum/test komutları) bu bölüm a
 - **Açık işler:**
   - Gizlilik metni için hukuki inceleme gerekiyor; veri sorumlusunun tüzel kimliği, Supabase projesinin sunucu bölgesi (06.12.2026'da görüldü: `eu-west-1`, İrlanda) ve yurt dışı aktarım dayanağı eklenmeli. İngilizce metin Türkçenin çevirisidir.
   - Supabase bağlı (06.12.2026): Site URL `https://prompt-meister.com`; izinli yönlendirmeler `/tr/giris/`, `/en/login/`, `/tr/sifre-yenile/`, `/en/reset-password/`, `/tr/`, `/en/` (Google/GitHub dönüşü). `www` artık ana adrese yönlendiği için izinli listeye eklenmesi gerekmez. E-posta doğrulamasının açılmasını kullanıcı 06.12.2026'da istedi; durumu aşağıdaki maddede.
+  - Auth e-postaları (07.12.2026): Resend üzerinden gönderilecek. `prompt-meister.com` Resend'de doğrulandı (bölge `eu-west-1`, açılma/tıklama izleme kapalı); Cloudflare'e `resend._domainkey` (DKIM), `send` ve `rsend` CNAME (DNS only) ve `_dmarc` (`p=none`) eklendi. Resend'in alım (receiving) MX kaydı bilerek eklenmedi; gelen posta Cloudflare Email Routing'de kalır. Supabase'e SMTP bilgisini (host `smtp.resend.com`, port 465, kullanıcı `resend`, şifre bir Resend API anahtarı, gönderen `no-reply@prompt-meister.com`) kullanıcı kendisi girer; anahtar depoya ve sohbete yazılmaz. SMTP çalışınca e-posta doğrulaması (`mailer_autoconfirm` kapalı) açılır. Gizlilik metni Resend'i sağlayıcı olarak anar.
   - Gizlilik metninde Cloudflare kayıtlarının saklama süresi ve e-postaların tutulduğu sağlayıcı eksik.
 
 ## Web sitesi kuralları
