@@ -120,7 +120,10 @@
     --color-ink-soft: #c9cdd8; /* 7,8:1; kartta 6,7:1 */
     --color-page: #303030;
     --color-surface: #2f3e5b;
-    --color-field: #85ced1;
+    /* Form alanı, hata/durum kutusu, örnek ve etiket zemini: koyu lacivert (açık metin bu zeminde okunur).
+       Üstünde ana metin 12,8:1, ikincil metin 9,3:1, bağlantı 8,3:1, hata 6,5:1. Aqua (#85CED1) burada
+       açık metinle 1,5:1 kalıyordu. */
+    --color-field: #1c2740;
     --color-accent-soft: #45404f; /* terakota %20 lacivert üzerinde; üstünde ana metin 8,5:1 */
     --color-rule: #46536f; /* YALNIZCA dekoratif */
 

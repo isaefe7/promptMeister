@@ -1,9 +1,38 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { loadEnv } from 'vite';
 
 const site = 'https://prompt-meister.com';
 const base = '/';
+
+// The only outside origin the browser talks to: Supabase Auth (src/lib/supabase.ts). Read from .env
+// locally and from the Cloudflare build variables in production; left out when auth is not configured.
+const { PUBLIC_SUPABASE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), 'PUBLIC_');
+const supabaseOrigin = (() => {
+  try {
+    return PUBLIC_SUPABASE_URL ? new URL(PUBLIC_SUPABASE_URL).origin : '';
+  } catch {
+    return '';
+  }
+})();
+
+/**
+ * Content Security Policy, emitted by Astro as a <meta> tag on every page with hashes of the
+ * page's own scripts and styles (script-src / style-src). Directives a <meta> CSP cannot carry
+ * (frame-ancestors) are sent as an HTTP header from public/_headers.
+ * @type {Array<`${'default-src' | 'connect-src' | 'img-src' | 'font-src' | 'object-src' | 'base-uri' | 'form-action'}${string}`>}
+ */
+const cspDirectives = [
+  "default-src 'self'",
+  `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
+  "img-src 'self' data:",
+  // Vite inlines the smallest Fontsource subsets (under 4 KB) into the CSS as data: URIs.
+  "font-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+];
 
 // Keep in sync with the login, signup, forgotPassword and resetPassword slugs in src/i18n/routes.ts.
 const noindexPaths = [
@@ -44,10 +73,50 @@ function localized404() {
   };
 }
 
+/**
+ * Astro's CSP hashes the scripts it processes but not `is:inline` ones (BaseLayout's `js` class,
+ * the root redirect, the shared 404 title switch). After the build this adds the SHA-256 of every
+ * inline script on a page to that page's script-src, so the policy allows exactly that code.
+ * @returns {import('astro').AstroIntegration}
+ */
+function cspInlineScriptHashes() {
+  return {
+    name: 'prompt-meister:csp-inline-script-hashes',
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        const { readdir, readFile, writeFile } = await import('node:fs/promises');
+        const { createHash } = await import('node:crypto');
+        const { fileURLToPath } = await import('node:url');
+        const { join } = await import('node:path');
+        const root = fileURLToPath(dir);
+        const files = (await readdir(root, { recursive: true })).filter((file) => file.endsWith('.html'));
+        for (const file of files) {
+          const path = join(root, file);
+          const html = await readFile(path, 'utf8');
+          const meta = /(<meta http-equiv="content-security-policy" content=")([^"]*)(")/.exec(html);
+          if (!meta) continue;
+          const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+            .map((match) => match[1] ?? '')
+            .filter((body) => body.trim() !== '')
+            .map((body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);
+          const policy = (meta[2] ?? '').replace(/script-src([^;]*)/, (directive) => {
+            const missing = [...new Set(hashes)].filter((hash) => !directive.includes(hash));
+            return missing.length > 0 ? `${directive} ${missing.join(' ')}` : directive;
+          });
+          if (policy !== meta[2]) await writeFile(path, html.replace(meta[0], `${meta[1]}${policy}${meta[3]}`));
+        }
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
+  security: {
+    csp: { directives: cspDirectives },
+  },
   // Astro 7 defaults to 'jsx', which drops whitespace between inline elements.
   compressHTML: true,
   i18n: {
@@ -65,5 +134,6 @@ export default defineConfig({
       filter: (page) => !excludedFromSitemap.has(page),
     }),
     localized404(),
+    cspInlineScriptHashes(),
   ],
 });

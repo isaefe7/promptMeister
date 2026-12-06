@@ -1,0 +1,10 @@
+# Security headers for every response (Cloudflare Workers static assets read this file from dist/).
+# script-src, style-src and the other fetch directives come from Astro's <meta> CSP (astro.config.mjs);
+# frame-ancestors only works as an HTTP header, so it is set here together with the other hardening headers.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
