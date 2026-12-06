@@ -143,7 +143,8 @@ function cspInlineScriptHashes() {
           const html = await readFile(path, 'utf8');
           const meta = /(<meta http-equiv="content-security-policy" content=")([^"]*)(")/.exec(html);
           if (!meta) continue;
-          const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+          // Executable inline scripts only: JSON-LD (type="application/ld+json") is data and needs no hash.
+          const hashes = [...html.matchAll(/<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>([\s\S]*?)<\/script>/g)]
             .map((match) => match[1] ?? '')
             .filter((body) => body.trim() !== '')
             .map((body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);

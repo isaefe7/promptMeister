@@ -20,11 +20,15 @@ function setup(root: HTMLElement) {
   if (!supabaseConfig || !alert || !alertText || buttons.length === 0) return;
 
   // The SDK loads on first hover, focus or click of a button, not with the page.
+  // A failed import (e.g. offline for a moment) is not cached, so the next attempt retries.
   let clientPromise: Promise<SupabaseClient | undefined> | undefined;
   const loadClient = (): Promise<SupabaseClient | undefined> =>
     (clientPromise ??= import('../lib/supabase')
       .then((module) => module.getSupabase())
-      .catch(() => undefined));
+      .catch(() => {
+        clientPromise = undefined;
+        return undefined;
+      }));
 
   let busy = false;
 

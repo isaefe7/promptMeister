@@ -121,11 +121,15 @@ function setup(root: HTMLElement) {
   // The Supabase SDK (~56 KB gzipped) loads only when it is needed: at once on the reset page and on
   // the login page when a session is stored, otherwise when the visitor starts using the form, and at
   // the latest on submit.
+  // A failed import (e.g. offline for a moment) is not cached, so the next attempt retries.
   let clientPromise: Promise<SupabaseClient | undefined> | undefined;
   const loadClient = (): Promise<SupabaseClient | undefined> =>
     (clientPromise ??= import('../lib/supabase')
       .then((module) => module.getSupabase())
-      .catch(() => undefined));
+      .catch(() => {
+        clientPromise = undefined;
+        return undefined;
+      }));
 
   const show = (selector: string, text?: string): HTMLElement | null => {
     const panel = root.querySelector<HTMLElement>(selector);
@@ -407,8 +411,12 @@ function setup(root: HTMLElement) {
   form.addEventListener('focusin', () => void loadClient(), { once: true });
 
   if (mode === 'login') {
-    // No stored session: nobody is signed in in this browser, so no check (and no SDK) is needed.
-    if (!hasStoredSession()) {
+    // No stored session and no sign-in link in the address (e-mail confirmation lands here with the
+    // session in the fragment): nobody is signed in, so no check (and no SDK) is needed.
+    const urlHasAuth = /(?:^|[#&?])(access_token|refresh_token|code|error_description)=/.test(
+      window.location.hash + window.location.search,
+    );
+    if (!hasStoredSession() && !urlHasAuth) {
       revealForm();
       return;
     }
