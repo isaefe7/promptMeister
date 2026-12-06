@@ -55,6 +55,7 @@ const account = {
     submit: 'Kaydet',
     submitting: 'Kaydediliyor…',
     success: 'Kullanıcı adınız kaydedildi. Yönlendiriliyorsunuz.',
+    signedOut: 'Kullanıcı adı seçmek için önce giriş yapın.',
   },
   errors: {
     currentMissing: 'Mevcut parolanızı yazın.',

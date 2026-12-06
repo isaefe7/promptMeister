@@ -56,6 +56,7 @@ const account: typeof tr = {
     submit: 'Save',
     submitting: 'Saving…',
     success: 'Your nickname has been saved. Taking you back.',
+    signedOut: 'Log in first to choose a nickname.',
   },
   errors: {
     currentMissing: 'Enter your current password.',

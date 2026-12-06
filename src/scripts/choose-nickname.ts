@@ -17,10 +17,26 @@ export interface ChooseNicknameStrings {
 
 const REDIRECT_DELAY_MS = 1200;
 
-/** Only same-site paths are followed, so ?next= cannot send the visitor to another site. */
-export function safeNextPath(raw: string | null, fallback: string): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return fallback;
-  return raw;
+/**
+ * Only same-site paths are followed, so ?next= cannot send the visitor to another site. Control
+ * characters and backslashes are refused outright (browsers drop tabs and line breaks, so
+ * "/<TAB>/evil.example" would otherwise become "//evil.example"); the rest is resolved the way the
+ * browser would and kept only when it stays on this origin. Paths in `blocked` (the choose page
+ * itself) fall back too, so the page cannot send itself into a loop.
+ */
+export function safeNextPath(raw: string | null, fallback: string, origin: string, blocked: readonly string[] = []): string {
+  // eslint-disable-next-line no-control-regex
+  if (!raw || !raw.startsWith('/') || /[\u0000-\u001F\u007F\\]/.test(raw)) return fallback;
+  let url: URL;
+  try {
+    url = new URL(raw, origin);
+  } catch {
+    return fallback;
+  }
+  if (url.origin !== new URL(origin).origin) return fallback;
+  const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+  if (blocked.includes(path)) return fallback;
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 function setup(root: HTMLElement) {
@@ -31,7 +47,13 @@ function setup(root: HTMLElement) {
     return;
   }
   const home = root.dataset.home ?? '/';
-  const next = safeNextPath(new URLSearchParams(window.location.search).get('next'), home);
+  let blocked: string[] = [];
+  try {
+    blocked = JSON.parse(root.dataset.blocked ?? '[]') as string[];
+  } catch {
+    blocked = [];
+  }
+  const next = safeNextPath(new URLSearchParams(window.location.search).get('next'), home, window.location.origin, blocked);
   const form = root.querySelector<HTMLFormElement>('[data-choose-form]');
   const checking = root.querySelector<HTMLElement>('[data-choose-checking]');
   const signedOut = root.querySelector<HTMLElement>('[data-choose-signed-out]');
@@ -50,10 +72,18 @@ function setup(root: HTMLElement) {
   }
   if (noJs) noJs.hidden = true;
 
+  /** Moves focus to an element that has just replaced the focused form (WCAG 2.4.3). */
+  const focusOn = (element: HTMLElement) => {
+    element.setAttribute('tabindex', '-1');
+    element.focus();
+  };
+
   const showSignedOut = () => {
+    const hadFocus = form.contains(document.activeElement);
     if (checking) checking.hidden = true;
     form.hidden = true;
     signedOut.hidden = false;
+    if (hadFocus) focusOn(signedOut);
   };
 
   if (!supabaseConfig || !hasStoredSession()) {
@@ -148,6 +178,7 @@ function setup(root: HTMLElement) {
           done = true;
           form.hidden = true;
           status.textContent = strings.success;
+          focusOn(status);
           window.setTimeout(() => window.location.replace(next), REDIRECT_DELAY_MS);
           return;
         }
