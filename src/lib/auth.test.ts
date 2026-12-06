@@ -3,6 +3,7 @@ import { parseSupabaseConfig } from './auth-config';
 import { mapAuthError } from './auth-errors';
 import {
   passwordContainsNickname,
+  validateDeleteConfirm,
   validateEmail,
   validateLoginPassword,
   validateNewPassword,
@@ -95,6 +96,14 @@ describe('validatePasswordConfirm', () => {
     expect(validatePasswordConfirm('abc12346', 'abc12345')).toBe('mismatch');
     expect(validatePasswordConfirm('Abc12345', 'abc12345')).toBe('mismatch');
     expect(validatePasswordConfirm('abc12345', 'abc12345')).toBeNull();
+  });
+});
+
+describe('validateDeleteConfirm', () => {
+  it('requires the account e-mail, ignoring case and spaces', () => {
+    expect(validateDeleteConfirm('  ', 'ad@ornek.com')).toBe('missing');
+    expect(validateDeleteConfirm('baska@ornek.com', 'ad@ornek.com')).toBe('mismatch');
+    expect(validateDeleteConfirm(' AD@Ornek.com ', 'ad@ornek.com')).toBeNull();
   });
 });
 

@@ -1,10 +1,10 @@
 ---
 import Icon from '../ui/Icon.astro';
-import type { AuthFieldKey } from '../../scripts/auth-types';
+import type { AccountFieldKey, AuthFieldKey } from '../../scripts/auth-types';
 
 interface Props {
   /** Field key the script validates (data-control / data-error). */
-  control: AuthFieldKey;
+  control: AuthFieldKey | AccountFieldKey;
   /** Unique id prefix within the page, e.g. "signup-email". */
   id: string;
   label: string;

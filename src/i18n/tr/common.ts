@@ -124,6 +124,7 @@ const common = {
     signup: 'Kayıt Ol',
     logout: 'Çıkış Yap',
     signedInAs: 'Giriş yapan hesap',
+    myAccount: 'Hesabım',
     loggingOut: 'Çıkış yapılıyor…',
     loggedOut: 'Çıkış yaptınız.',
     logoutFailed: 'Çıkış yapılamadı. Yeniden deneyin.',

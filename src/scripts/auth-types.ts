@@ -8,6 +8,9 @@ export type AuthMode = 'login' | 'signup' | 'forgotPassword' | 'resetPassword';
 
 export type AuthFieldKey = 'nickname' | 'email' | 'password' | 'passwordConfirm';
 
+/** Fields of the account page (src/views/AccountView.astro). */
+export type AccountFieldKey = 'currentPassword' | 'newPassword' | 'newPasswordConfirm' | 'deletePassword' | 'deleteConfirm';
+
 /** Placeholder the script replaces with the visitor's e-mail address (always as text, never HTML). */
 export const EMAIL_PLACEHOLDER = '{email}';
 

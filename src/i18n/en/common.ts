@@ -124,6 +124,7 @@ const common = {
     signup: 'Sign up',
     logout: 'Log out',
     signedInAs: 'Signed in as',
+    myAccount: 'My account',
     loggingOut: 'Logging out…',
     loggedOut: 'You have logged out.',
     logoutFailed: 'We could not log you out. Please try again.',

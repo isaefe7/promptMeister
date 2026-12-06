@@ -78,3 +78,12 @@ export function validatePasswordConfirm(value: string, password: string): Passwo
   if (value !== password) return 'mismatch';
   return null;
 }
+
+export type DeleteConfirmError = 'missing' | 'mismatch';
+
+/** Account deletion: the visitor types their own e-mail address (case and surrounding spaces ignored). */
+export function validateDeleteConfirm(value: string, email: string): DeleteConfirmError | null {
+  const typed = value.trim();
+  if (typed === '') return 'missing';
+  return typed.toLocaleLowerCase('tr-TR') === email.trim().toLocaleLowerCase('tr-TR') ? null : 'mismatch';
+}

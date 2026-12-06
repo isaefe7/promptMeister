@@ -1,5 +1,6 @@
 import type { Dictionary } from '..';
 import about from './about';
+import account from './account';
 import auth from './auth';
 import common from './common';
 import contact from './contact';
@@ -9,6 +10,6 @@ import library from './library';
 import notFound from './notFound';
 import privacy from './privacy';
 
-const en: Dictionary = { common, auth, home, features, library, about, contact, privacy, notFound };
+const en: Dictionary = { common, auth, account, home, features, library, about, contact, privacy, notFound };
 
 export default en;
