@@ -3,8 +3,8 @@
  * signInWithOAuth only builds the provider URL and navigates there; Supabase then sends the visitor back
  * to the locale home page, where AuthNav reads the session (or the error) from the URL.
  */
-import type { Provider } from '@supabase/supabase-js';
-import { getSupabase } from '../lib/supabase';
+import type { Provider, SupabaseClient } from '@supabase/supabase-js';
+import { supabaseConfig } from '../lib/auth-config';
 
 const PROVIDERS: readonly Provider[] = ['google', 'github'];
 
@@ -17,8 +17,14 @@ function setup(root: HTMLElement) {
   const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-oauth-provider]'));
   const alert = root.querySelector<HTMLElement>('[data-oauth-error]');
   const alertText = root.querySelector<HTMLElement>('[data-oauth-error-text]');
-  const supabase = getSupabase();
-  if (!supabase || !alert || !alertText || buttons.length === 0) return;
+  if (!supabaseConfig || !alert || !alertText || buttons.length === 0) return;
+
+  // The SDK loads on first hover, focus or click of a button, not with the page.
+  let clientPromise: Promise<SupabaseClient | undefined> | undefined;
+  const loadClient = (): Promise<SupabaseClient | undefined> =>
+    (clientPromise ??= import('../lib/supabase')
+      .then((module) => module.getSupabase())
+      .catch(() => undefined));
 
   let busy = false;
 
@@ -48,6 +54,8 @@ function setup(root: HTMLElement) {
       alert.hidden = true;
       setBusy(button);
       try {
+        const supabase = await loadClient();
+        if (!supabase) throw new Error('Supabase client unavailable');
         const { error } = await supabase.auth.signInWithOAuth({
           provider,
           options: { redirectTo: `${window.location.origin}${data.redirect ?? '/'}` },
@@ -59,6 +67,9 @@ function setup(root: HTMLElement) {
         showError(button.dataset.oauthName ?? provider);
       }
     });
+    for (const type of ['pointerenter', 'focus'] as const) {
+      button.addEventListener(type, () => void loadClient(), { once: true });
+    }
     button.hidden = false;
   }
   // Without a working script the buttons cannot start the flow, so the block stays hidden until now.

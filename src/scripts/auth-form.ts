@@ -12,7 +12,7 @@ import {
   validateNickname,
   validatePasswordConfirm,
 } from '../lib/auth-validation';
-import { getSupabase } from '../lib/supabase';
+import { hasStoredSession, supabaseConfig } from '../lib/auth-config';
 import { EMAIL_PLACEHOLDER, type AuthFieldKey, type AuthFormStrings, type AuthMode } from './auth-types';
 
 /** How long success messages stay on screen before the redirect. */
@@ -112,12 +112,20 @@ function setup(root: HTMLElement) {
   const home = data.home ?? '/';
   const idleLabel = submitLabel.textContent ?? '';
 
-  const supabase = getSupabase();
-  if (!supabase) {
+  if (!supabaseConfig) {
     // Built without configuration, which AuthView normally handles at build time.
     showServerError('unknown');
     return;
   }
+
+  // The Supabase SDK (~56 KB gzipped) loads only when it is needed: at once on the reset page and on
+  // the login page when a session is stored, otherwise when the visitor starts using the form, and at
+  // the latest on submit.
+  let clientPromise: Promise<SupabaseClient | undefined> | undefined;
+  const loadClient = (): Promise<SupabaseClient | undefined> =>
+    (clientPromise ??= import('../lib/supabase')
+      .then((module) => module.getSupabase())
+      .catch(() => undefined));
 
   const show = (selector: string, text?: string): HTMLElement | null => {
     const panel = root.querySelector<HTMLElement>(selector);
@@ -375,7 +383,11 @@ function setup(root: HTMLElement) {
     };
 
     setBusy(true);
-    actions[mode](supabase, values)
+    loadClient()
+      .then((supabase) => {
+        if (!supabase) throw new TypeError('Failed to fetch the Supabase client');
+        return actions[mode](supabase, values);
+      })
       .catch((error: unknown) => {
         showServerError(mapAuthError(error));
       })
@@ -391,7 +403,15 @@ function setup(root: HTMLElement) {
     form.hidden = false;
   };
 
+  // Start loading the SDK as soon as the visitor starts using the form.
+  form.addEventListener('focusin', () => void loadClient(), { once: true });
+
   if (mode === 'login') {
+    // No stored session: nobody is signed in in this browser, so no check (and no SDK) is needed.
+    if (!hasStoredSession()) {
+      revealForm();
+      return;
+    }
     // Someone already signed in gets a link home instead of a second login form.
     // The check reads local storage, but a stored session may need a token refresh; do not wait long.
     show('[data-auth-checking]');
@@ -408,9 +428,10 @@ function setup(root: HTMLElement) {
       }
     };
     const timer = window.setTimeout(() => finish(undefined), 4000);
-    supabase.auth
-      .getSession()
-      .then(({ data: sessionData }) => {
+    loadClient()
+      .then(async (supabase) => {
+        if (!supabase) return finish(undefined);
+        const { data: sessionData } = await supabase.auth.getSession();
         const session = sessionData.session;
         finish(session ? (session.user.email ?? '') : undefined);
       })
@@ -429,18 +450,21 @@ function setup(root: HTMLElement) {
       hide('[data-auth-invalid]');
       revealForm();
     };
-    supabase.auth.onAuthStateChange((event, session) => {
-      // No awaited Supabase calls in here: the callback runs while the client holds its lock.
-      if (event === 'PASSWORD_RECOVERY' && session) markReady(session.user.user_metadata.nickname);
-    });
-    supabase.auth
-      .getSession()
-      .then(({ data: sessionData }) => {
+    const invalid = () => {
+      if (ready) return;
+      hide('[data-auth-checking]');
+      show('[data-auth-invalid]');
+    };
+    loadClient()
+      .then(async (supabase) => {
+        if (!supabase) return invalid();
+        supabase.auth.onAuthStateChange((event, session) => {
+          // No awaited Supabase calls in here: the callback runs while the client holds its lock.
+          if (event === 'PASSWORD_RECOVERY' && session) markReady(session.user.user_metadata.nickname);
+        });
+        const { data: sessionData } = await supabase.auth.getSession();
         if (sessionData.session) markReady(sessionData.session.user.user_metadata.nickname);
-        else if (!ready) {
-          hide('[data-auth-checking]');
-          show('[data-auth-invalid]');
-        }
+        else invalid();
       })
       .catch(() => {
         if (ready) return;
