@@ -12,7 +12,8 @@ export type RouteKey =
   | 'signup'
   | 'forgotPassword'
   | 'resetPassword'
-  | 'account';
+  | 'account'
+  | 'chooseNickname';
 
 /** URL segment of each page, per locale. Adding a locale means adding its slugs here. */
 export const routes: Record<RouteKey, Record<Locale, string>> = {
@@ -27,6 +28,7 @@ export const routes: Record<RouteKey, Record<Locale, string>> = {
   forgotPassword: { tr: 'sifre-sifirla', en: 'forgot-password' },
   resetPassword: { tr: 'sifre-yenile', en: 'reset-password' },
   account: { tr: 'hesabim', en: 'account' },
+  chooseNickname: { tr: 'kullanici-adi', en: 'nickname' },
 };
 
 /** Base-aware path with a trailing slash, e.g. pathTo('features', 'tr') → '/tr/ozellikler/'. */

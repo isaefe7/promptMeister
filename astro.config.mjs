@@ -46,6 +46,8 @@ const noindexPaths = [
   'en/reset-password/',
   'tr/hesabim/',
   'en/account/',
+  'tr/kullanici-adi/',
+  'en/nickname/',
 ];
 // Localised 404 pages (src/pages/<locale>/404.astro). Astro builds them as <locale>/404/index.html;
 // Cloudflare's not_found_handling "404-page" (wrangler.jsonc) looks for the nearest 404.html,

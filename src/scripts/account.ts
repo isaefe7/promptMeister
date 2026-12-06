@@ -130,7 +130,10 @@ function setup(root: HTMLElement) {
     return Array.from(new Set([...fromIdentities, ...fromMeta]));
   };
   const hasPassword = (current: User) => providers(current).includes('email');
+  /** The reserved nickname (public.nicknames); the user metadata is only a fallback. */
+  let reservedNickname = '';
   const nicknameOf = (current: User): string => {
+    if (reservedNickname) return reservedNickname;
     const value: unknown = current.user_metadata.nickname;
     return typeof value === 'string' ? value : '';
   };
@@ -398,6 +401,8 @@ function setup(root: HTMLElement) {
         return;
       }
       user = data.user;
+      const { data: row } = await client.from('nicknames').select('nickname').eq('user_id', user.id).maybeSingle();
+      reservedNickname = typeof row?.nickname === 'string' ? row.nickname : '';
       renderProfile(user);
       if (checking) checking.hidden = true;
       content.hidden = false;
