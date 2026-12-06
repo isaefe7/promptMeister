@@ -82,21 +82,28 @@ const auth: typeof tr = {
     dismiss: 'Dismiss',
   },
   fields: {
-    name: 'Full name',
-    nameHint: 'The name shown on your profile.',
+    nickname: 'Nickname',
+    nicknameHint: (min: string, max: string) =>
+      `Shown on your profile. ${min}–${max} characters; you can use letters, numbers, full stops (.), underscores (_) and hyphens (-), but no spaces.`,
     email: 'Email',
     emailHint: 'For example: name@example.com',
     password: 'Password',
     newPassword: 'New password',
-    passwordHint: (min: string) => `At least ${min} characters, including at least one letter and one number.`,
+    passwordHint: (min: string) =>
+      `At least ${min} characters, including at least one letter and one number. It must not contain your nickname.`,
+    passwordConfirm: 'Confirm password',
+    newPasswordConfirm: 'Confirm new password',
+    passwordConfirmHint: 'Type your password again.',
     showPassword: 'Show password',
   },
   errors: {
     summaryTitle: 'Please fix the following before you continue:',
     errorPrefix: 'Error:',
-    nameMissing: 'Enter your full name.',
-    nameTooShort: 'Your name must be at least 2 characters.',
-    nameTooLong: (max: string) => `Your name can be at most ${max} characters.`,
+    nicknameMissing: 'Enter a nickname.',
+    nicknameTooShort: (min: string) => `Your nickname must be at least ${min} characters.`,
+    nicknameTooLong: (max: string) => `Your nickname can be at most ${max} characters.`,
+    nicknameInvalid:
+      'Use only letters, numbers, full stops (.), underscores (_) and hyphens (-) in your nickname, with no spaces.',
     emailMissing: 'Enter your email address.',
     emailInvalid: 'Enter your email address in the format name@example.com.',
     passwordMissing: 'Enter your password.',
@@ -105,6 +112,9 @@ const auth: typeof tr = {
     passwordTooLong: (max: string) =>
       `Your password is too long (at most ${max} bytes). Use fewer characters; letters such as é or ş count as two.`,
     passwordWeak: 'Your password must include at least one letter and one number.',
+    passwordContainsNickname: 'Your password must not contain your nickname. Choose a different password.',
+    passwordConfirmMissing: 'Type your password again.',
+    passwordMismatch: 'The two passwords do not match. Type the same password twice.',
   },
   /** What visitors see for errors returned by Supabase (src/lib/auth-errors.ts). */
   server: {

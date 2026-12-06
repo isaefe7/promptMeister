@@ -6,7 +6,7 @@ import type { AuthErrorKey } from '../lib/auth-errors';
 
 export type AuthMode = 'login' | 'signup' | 'forgotPassword' | 'resetPassword';
 
-export type AuthFieldKey = 'name' | 'email' | 'password';
+export type AuthFieldKey = 'nickname' | 'email' | 'password' | 'passwordConfirm';
 
 /** Placeholder the script replaces with the visitor's e-mail address (always as text, never HTML). */
 export const EMAIL_PLACEHOLDER = '{email}';

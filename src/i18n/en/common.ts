@@ -132,6 +132,10 @@ const common = {
     home: 'Home',
     features: 'Features',
     library: 'Prompt Library',
+    /** Short names; the links lead to the "Coming soon" sections on the Features page. */
+    lab: 'Lab',
+    learn: 'Learning',
+    community: 'Community',
     about: 'About',
     contact: 'Contact',
     privacy: 'Privacy Policy',

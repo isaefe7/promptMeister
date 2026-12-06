@@ -15,17 +15,27 @@ const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const current = normalizePathname(Astro.url.pathname);
 
-const items: { route: RouteKey; label: string }[] = [
+/**
+ * Laboratuvar, Eğitim and Topluluk are not built yet ("Yakında"): they lead to their section on the
+ * Features page, which carries the "Yakında" badge. `hash` is the section's fragment id.
+ */
+const sections = t.features.sections;
+const items: { route: RouteKey; label: string; hash?: string }[] = [
   { route: 'features', label: t.common.nav.features },
   { route: 'library', label: t.common.nav.library },
+  { route: 'features', label: t.common.nav.lab, hash: sections.lab.anchor },
+  { route: 'features', label: t.common.nav.learn, hash: sections.learn.anchor },
+  { route: 'features', label: t.common.nav.community, hash: sections.community.anchor },
   { route: 'about', label: t.common.nav.about },
   { route: 'contact', label: t.common.nav.contact },
 ];
 
 const links = items.map((item) => {
-  const href = pathTo(item.route, locale);
-  const exact = current === href;
-  const inside = !exact && current.startsWith(href);
+  const page = pathTo(item.route, locale);
+  const href = item.hash ? `${page}#${item.hash}` : page;
+  // Section links never mark themselves current; the Features link does that for the whole page.
+  const exact = !item.hash && current === page;
+  const inside = !item.hash && !exact && current.startsWith(page);
   // "page" on the page itself; "true" on its sub-pages (e.g. a prompt inside the library).
   const ariaCurrent: 'page' | 'true' | undefined = exact ? 'page' : inside ? 'true' : undefined;
   return { ...item, href, current: ariaCurrent };
@@ -57,8 +67,18 @@ const links = items.map((item) => {
           {
             links.map((link) => (
               <li>
-                <a class="site-nav__link" href={link.href} aria-current={link.current}>
+                <a
+                  class:list={['site-nav__link', link.hash && 'site-nav__link--soon']}
+                  href={link.href}
+                  aria-current={link.current}
+                >
                   {link.label}
+                  {link.hash && (
+                    <>
+                      <span class="visually-hidden"> </span>
+                      <span class="site-nav__soon">{t.common.status.soon}</span>
+                    </>
+                  )}
                 </a>
               </li>
             ))
@@ -117,11 +137,16 @@ const links = items.map((item) => {
     border-block-end: var(--border-width) solid var(--color-rule);
   }
 
+  /*
+   * Wider than the page container so the seven nav links, the auth controls and the language
+   * switcher fit on one row from the 82rem breakpoint up (TR labels are the longest).
+   */
   .site-header__inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs) var(--space-s);
+    width: min(100% - 2 * var(--gutter), 84rem);
     min-height: var(--header-height);
   }
 
@@ -196,6 +221,23 @@ const links = items.map((item) => {
     white-space: nowrap;
   }
 
+  /*
+   * Unbuilt sections carry a "Yakında" tag (CLAUDE.md). On the desktop bar it sits under the label,
+   * so the row does not get wider; in the open menu it follows the label.
+   */
+  .site-nav__link--soon {
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.15;
+  }
+
+  .site-nav__soon {
+    font-size: 0.6875rem;
+    font-weight: 650;
+    color: var(--color-ink-soft);
+    letter-spacing: 0.02em;
+  }
+
   .site-nav__link:hover {
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -215,7 +257,7 @@ const links = items.map((item) => {
    * Narrow screens: with JS the links and auth controls open from the "Menü" button; without JS they wrap
    * to their own row. Keep this breakpoint in sync with AuthNav.astro and the script below.
    */
-  @media (max-width: 74.9375rem) {
+  @media (max-width: 81.9375rem) {
     /* Without JS the wrapped header is taller than scroll-padding allows, so it does not stick. */
     :global(html:not(.js)) .site-header {
       position: relative;
@@ -275,6 +317,17 @@ const links = items.map((item) => {
       font-size: var(--step-1);
     }
 
+    :global(.js) .site-header[data-nav-open] .site-nav__link--soon {
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: var(--space-2xs);
+    }
+
+    :global(.js) .site-header[data-nav-open] .site-nav__soon {
+      font-size: var(--step--1);
+    }
+
     :global(.js) .site-header[data-nav-open] .site-header__menu > :global(.auth) {
       padding-block-start: var(--space-s);
       border-block-start: var(--border-width) solid var(--color-rule);
@@ -312,7 +365,7 @@ const links = items.map((item) => {
 
   if (header && toggle && panel) {
     // Keep in sync with the breakpoint in the styles above.
-    const desktop = window.matchMedia('(min-width: 75rem)');
+    const desktop = window.matchMedia('(min-width: 82rem)');
     const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
     const setOpen = (open: boolean) => {
       if (open === isOpen()) return;

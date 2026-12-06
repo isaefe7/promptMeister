@@ -283,6 +283,18 @@ html.js .nojs-only {
   background-color: var(--color-cta-hover);
 }
 
+/* Kayıt Ol: turuncu (Kayısı) düğme */
+.btn--accent {
+  background-color: var(--color-signup);
+  border-color: var(--color-signup);
+  color: var(--color-on-signup);
+}
+
+.btn--accent:hover {
+  background-color: var(--color-signup-hover);
+  border-color: var(--color-signup-hover);
+}
+
 .btn--secondary {
   color: var(--color-ink);
   border-color: var(--color-ink-soft);
