@@ -83,7 +83,7 @@ const auth = {
   fields: {
     nickname: 'Kullanıcı adı (nickname)',
     nicknameHint: (min: string, max: string) =>
-      `Profilinizde görünür. ${min}-${max} karakter; harf, rakam, nokta (.), alt çizgi (_) ve kısa çizgi (-) kullanabilirsiniz, boşluk olmaz.`,
+      `Profilinizde görünür. ${min}-${max} karakter; Latin ve Türkçe harfler, rakam, nokta (.), alt çizgi (_) ve kısa çizgi (-) kullanabilirsiniz, boşluk olmaz. Çok benzeri başka bir hesapta olan ad alınamaz.`,
     email: 'E-posta',
     emailHint: 'Örnek: ad@ornek.com',
     password: 'Parola',
@@ -99,10 +99,12 @@ const auth = {
     summaryTitle: 'Devam etmeden önce şunları düzeltin:',
     errorPrefix: 'Hata:',
     nicknameMissing: 'Bir kullanıcı adı yazın.',
-    nicknameTooShort: (min: string) => `Kullanıcı adınız en az ${min} karakter olmalı.`,
+    nicknameTooShort: (min: string) => `Kullanıcı adınız en az ${min} harf ya da rakam içermeli.`,
     nicknameTooLong: (max: string) => `Kullanıcı adınız en fazla ${max} karakter olabilir.`,
+    nicknameTaken:
+      'Bu kullanıcı adı ya da çok benzeri (büyük/küçük harf, Türkçe harfler, nokta, alt çizgi ve kısa çizgi farkı gözetilmez) başka bir hesapta kullanılıyor. Başka bir ad seçin.',
     nicknameInvalid:
-      'Kullanıcı adında yalnızca harf, rakam, nokta (.), alt çizgi (_) ve kısa çizgi (-) kullanın; boşluk olmasın.',
+      'Kullanıcı adında yalnızca Latin ve Türkçe harfler, rakam, nokta (.), alt çizgi (_) ve kısa çizgi (-) kullanın; boşluk olmasın.',
     emailMissing: 'E-posta adresinizi yazın.',
     emailInvalid: 'E-posta adresini ad@ornek.com biçiminde yazın.',
     passwordMissing: 'Parolanızı yazın.',
