@@ -9,6 +9,7 @@ import {
   validateEmail,
   validateLoginPassword,
   validateNewPassword,
+  nicknameKey,
   validateNickname,
   validatePasswordConfirm,
 } from '../lib/auth-validation';
@@ -24,6 +25,19 @@ interface Field {
   error: HTMLElement;
   errorText: HTMLElement;
   validate: () => string;
+}
+
+/** The nickname (or a look-alike) belongs to someone else; shown on the nickname field. */
+class NicknameTakenError extends Error {}
+
+/**
+ * Supabase answers a sign-up that the nickname trigger rejected (public.sync_nickname, unique key) with a
+ * generic database error. Sign-up has no other trigger, so on that page it means the nickname is taken.
+ */
+function isNicknameConflict(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const { message } = error as { message?: unknown };
+  return typeof message === 'string' && /database error saving new user|nickname_taken/i.test(message);
 }
 
 interface FieldError {
@@ -189,6 +203,8 @@ function setup(root: HTMLElement) {
    * cannot contain it either. On the sign-up page the nickname field is read instead.
    */
   let accountNickname = '';
+  /** Key of the last nickname the server reported as taken; the error stays until the name changes. */
+  let takenNicknameKey = '';
   const message = (key: AuthFieldKey, code: string | null): string =>
     code === null ? '' : (strings.errors[key][code] ?? strings.server.unknown);
 
@@ -201,13 +217,18 @@ function setup(root: HTMLElement) {
       fields.push({ key, control, error, errorText, validate: () => message(key, validate(control.value)) });
     }
   };
-  const valueOf = (key: AuthFieldKey): string =>
-    fields.find((field) => field.key === key)?.control.value ?? '';
+  const valueOf = (key: AuthFieldKey): string => fields.find((field) => field.key === key)?.control.value ?? '';
 
-  addField('nickname', validateNickname);
+  addField('nickname', (value) => {
+    const formatError = validateNickname(value);
+    if (formatError) return formatError;
+    return takenNicknameKey !== '' && nicknameKey(value) === takenNicknameKey ? 'taken' : null;
+  });
   addField('email', validateEmail);
   addField('password', (value) =>
-    mode === 'login' ? validateLoginPassword(value) : validateNewPassword(value, valueOf('nickname') || accountNickname),
+    mode === 'login'
+      ? validateLoginPassword(value)
+      : validateNewPassword(value, valueOf('nickname') || accountNickname),
   );
   addField('passwordConfirm', (value) => validatePasswordConfirm(value, valueOf('password')));
 
@@ -316,6 +337,12 @@ function setup(root: HTMLElement) {
     },
 
     async signup(client, values) {
+      // Ask first so the visitor gets a clear message; the database still enforces it on sign-up.
+      const { data: available, error: availabilityError } = await client.rpc('nickname_available', {
+        p_nickname: values.nickname,
+      });
+      // If the check itself fails (offline, server error), go on: the database still refuses a taken name.
+      if (!availabilityError && available === false) throw new NicknameTakenError();
       const { data: result, error } = await client.auth.signUp({
         email: values.email,
         password: values.password,
@@ -324,7 +351,7 @@ function setup(root: HTMLElement) {
           emailRedirectTo: `${window.location.origin}${data.redirect ?? ''}`,
         },
       });
-      if (error) throw error;
+      if (error) throw isNicknameConflict(error) ? new NicknameTakenError() : error;
       if (result.session) {
         form.hidden = true;
         announce(strings.success);
@@ -381,7 +408,7 @@ function setup(root: HTMLElement) {
     renderSummary([]);
     hidePasswords();
     const values: Values = {
-      nickname: valueOf('nickname').trim(),
+      nickname: valueOf('nickname').trim().normalize('NFC'),
       email: valueOf('email').trim(),
       password: valueOf('password'),
     };
@@ -393,6 +420,15 @@ function setup(root: HTMLElement) {
         return actions[mode](supabase, values);
       })
       .catch((error: unknown) => {
+        const nickname = fields.find((field) => field.key === 'nickname');
+        if (error instanceof NicknameTakenError && nickname) {
+          takenNicknameKey = nicknameKey(values.nickname);
+          const text = strings.errors.nickname.taken ?? strings.server.unknown;
+          setFieldError(nickname, text);
+          renderSummary([{ field: nickname, text }]);
+          focusField(nickname);
+          return;
+        }
         showServerError(mapAuthError(error));
       })
       .finally(() => {

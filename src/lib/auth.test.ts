@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSupabaseConfig } from './auth-config';
 import { mapAuthError } from './auth-errors';
 import {
+  nicknameKey,
   passwordContainsNickname,
   validateDeleteConfirm,
   validateEmail,
@@ -28,7 +29,28 @@ describe('parseSupabaseConfig', () => {
   });
 });
 
+describe('nicknameKey', () => {
+  it('treats look-alike nicknames as the same (matches public.nickname_key)', () => {
+    expect(nicknameKey('Çağrı')).toBe('cagri');
+    expect(nicknameKey('CAGRI')).toBe('cagri');
+    expect(nicknameKey('Ali_Veli')).toBe(nicknameKey('ali.veli'));
+    expect(nicknameKey('A1i.ve1i')).toBe('aliveli');
+    expect(nicknameKey('ad0')).toBe('ado');
+    expect(nicknameKey('İSA')).toBe(nicknameKey('isa'));
+    // A decomposed "C + combining cedilla" is the same as "Ç".
+    expect(nicknameKey('Çagri')).toBe('cagri');
+  });
+});
+
 describe('validateNickname', () => {
+  it('rejects other alphabets, invisible characters and separator-only names', () => {
+    expect(validateNickname('аli')).toBe('invalid');
+    expect(validateNickname('ali​')).toBe('invalid');
+    expect(validateNickname('...')).toBe('tooShort');
+    expect(validateNickname('a.b')).toBe('tooShort');
+    expect(validateNickname('Çagri')).toBeNull();
+  });
+
   it('checks presence, length and characters', () => {
     expect(validateNickname('  ')).toBe('missing');
     expect(validateNickname('ab')).toBe('tooShort');
