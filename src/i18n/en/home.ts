@@ -2,7 +2,7 @@ const home = {
   meta: {
     title: 'Prompt Meister | The new alphabet of AI',
     description:
-      'Learn the logic of talking to artificial intelligence (AI): a model-agnostic learning project that explains why prompts work, built first for the Turkish-speaking community.',
+      'Learn the logic of talking to artificial intelligence (AI): a model-agnostic project that explains why prompts work, built first for Turkish speakers.',
   },
   hero: {
     title: 'The new alphabet of AI',

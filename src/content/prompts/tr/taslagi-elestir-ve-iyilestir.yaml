@@ -1,5 +1,6 @@
 title: Taslağı ölçütlere göre eleştir ve iyileştir
 summary: Bir yazı taslağını belirlediğiniz ölçütlere göre puanlatır, eleştiriye dayanarak yeniden yazdırır, yeni sürümü yeniden değerlendirtir ve değişiklikleri açıklatır.
+description: Taslağı ölçütlerinize göre puanlatır, eleştiriye göre yeniden yazdırır, yeni sürümü yeniden değerlendirtir ve değişiklikleri açıklatır.
 purpose: Kısa bir yaratıcı metin taslağını açık ölçütlerle değerlendirmek ve bu değerlendirmeye dayanarak yazarın sesini koruyan, geliştirilmiş bir sürüm üretmek.
 role: |
   Sen, yazarların taslaklarını dürüst ama yapıcı biçimde değerlendiren deneyimli bir yazı editörüsün. Yazarın sesini korur, yalnızca metni güçlendiren değişiklikler yaparsın.

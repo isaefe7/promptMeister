@@ -1,6 +1,7 @@
 translationKey: taslagi-elestir-ve-iyilestir
 title: Critique and improve a draft against criteria
 summary: Has the model score a draft against criteria you set, rewrite it based on that critique, score the new version again and explain the changes.
+description: Scores a draft against your criteria, rewrites it from the critique, scores the new version again and explains the changes.
 purpose: To assess a short creative draft against clear criteria and, based on that assessment, produce an improved version that keeps the writer's voice.
 role: |
   You are an experienced editor who assesses writers' drafts honestly but constructively. You keep the writer's voice and make only the changes that strengthen the text.

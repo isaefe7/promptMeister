@@ -1,0 +1,5 @@
+# Security contact for prompt-meister.com (RFC 9116).
+Contact: mailto:support@prompt-meister.com
+Expires: 2027-12-06T00:00:00.000Z
+Preferred-Languages: tr, en
+Canonical: https://prompt-meister.com/.well-known/security.txt

@@ -4,6 +4,7 @@ import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jaka
 import jakartaLatinExt from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2?url';
 import { defaultLocale, getDictionary, getLocale, htmlLang, locales, ogLocale, type Locale } from '../../i18n';
 import { faviconSource, logoLockup } from '../../lib/brand';
+import { siteGraph } from '../../lib/structured-data';
 import { withBase } from '../../lib/url';
 
 interface Props {
@@ -13,11 +14,15 @@ interface Props {
   noindex?: boolean;
   /** Paths of this page in each locale that has it (the current one included). */
   hreflang?: Partial<Record<Locale, string>>;
+  /** Page-specific schema.org objects, added to the JSON-LD graph. */
+  structuredData?: Record<string, unknown>[];
+  /** Home pages also describe the site and its publisher (Organization, WebSite). */
+  isHome?: boolean;
 }
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
-const { title, description, canonical, noindex = false, hreflang = {} } = Astro.props;
+const { title, description, canonical, noindex = false, hreflang = {}, structuredData = [], isHome = false } = Astro.props;
 const siteUrl = Astro.site ?? Astro.url;
 const hreflangLinks = locales.flatMap((target) => {
   const path = hreflang[target];
@@ -42,6 +47,16 @@ const touchIcon = faviconSource
 const ogImage = logoLockup ? await getImage({ src: logoLockup, width: 512, format: 'jpg' }) : undefined;
 const ogImageUrl = ogImage && Astro.site ? new URL(ogImage.src, Astro.site).href : undefined;
 const sitemapUrl = withBase('sitemap-index.xml');
+
+// JSON-LD (schema.org). Escaping "<" keeps a title like "</script>" from ending the block.
+const graph = [
+  ...(isHome ? siteGraph({ siteUrl, locale, logoUrl: favicon192 ? new URL(favicon192.src, siteUrl).href : undefined }) : []),
+  ...structuredData,
+];
+const jsonLd =
+  graph.length > 0
+    ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, `${String.fromCharCode(92)}u003c`)
+    : undefined;
 ---
 
 <meta charset="utf-8" />
@@ -69,6 +84,7 @@ const sitemapUrl = withBase('sitemap-index.xml');
 {favicon192 && <link rel="icon" type="image/png" sizes="192x192" href={favicon192.src} />}
 {touchIcon && <link rel="apple-touch-icon" sizes="180x180" href={touchIcon.src} />}
 <link rel="sitemap" href={sitemapUrl} />
+{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={t.common.site.name} />
