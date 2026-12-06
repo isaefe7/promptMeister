@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDictionary } from '../../i18n';
+import AccountView from '../../views/AccountView.astro';
+
+const t = getDictionary('tr');
+---
+
+<BaseLayout title={t.account.meta.title} description={t.account.meta.description} noindex>
+  <AccountView />
+</BaseLayout>

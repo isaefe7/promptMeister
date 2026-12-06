@@ -1,0 +1,357 @@
+---
+/**
+ * My account: profile (read-only), change password, delete account.
+ * The page is static; src/scripts/account.ts reads the session in the browser and fills it in.
+ * Without a stored session the Supabase SDK is not loaded (CLAUDE.md) and the page asks the visitor to log in.
+ * Account deletion calls the database function public.delete_own_account (supabase/migrations/).
+ */
+import AuthField from '../components/auth/AuthField.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getDictionary, getLocale, intlLocale, pathTo } from '../i18n';
+import { formatNumber } from '../lib/format';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../lib/auth-validation';
+import type { AccountStrings } from '../scripts/account';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const a = t.account;
+const e = t.auth.errors;
+const min = formatNumber(PASSWORD_MIN_LENGTH, locale);
+const max = formatNumber(PASSWORD_MAX_LENGTH, locale);
+
+const strings: AccountStrings = {
+  notSet: a.profile.notSet,
+  providerNames: a.profile.providerNames,
+  passwordSubmitting: a.password.submitting,
+  passwordSuccess: a.password.success,
+  deleteSubmitting: a.delete.submitting,
+  deleteSuccess: a.delete.success,
+  errors: {
+    currentPassword: { missing: a.errors.currentMissing, wrong: a.errors.currentWrong },
+    deletePassword: { missing: a.errors.currentMissing, wrong: a.errors.currentWrong },
+    newPassword: {
+      missing: e.passwordMissing,
+      tooShort: e.passwordTooShort(min),
+      tooLong: e.passwordTooLong(max),
+      weak: e.passwordWeak,
+      containsNickname: e.passwordContainsNickname,
+    },
+    newPasswordConfirm: { missing: e.passwordConfirmMissing, mismatch: e.passwordMismatch },
+    deleteConfirm: { missing: a.errors.confirmMissing, mismatch: a.errors.confirmMismatch },
+  },
+  server: t.auth.server,
+};
+---
+
+<section class="account" aria-labelledby="account-title">
+  <div class="container account__inner">
+    <header class="account__header">
+      <h1 id="account-title">{a.title}</h1>
+      <p class="account__lead">{a.lead}</p>
+    </header>
+
+    <div
+      class="account__body"
+      data-account
+      data-home={pathTo('home', locale)}
+      data-date-locale={intlLocale[locale]}
+      data-strings={JSON.stringify(strings)}
+    >
+      {/* Live regions exist from the start so screen readers pick up later changes. */}
+      <div class="account-alert" role="alert" data-account-error hidden>
+        <Icon name="alert" size={20} />
+        <p><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-panel-text></span></p>
+      </div>
+      <p class="account-status" role="status" data-account-status></p>
+
+      <p class="account__note" data-account-checking hidden>{a.checking}</p>
+      <p class="account__note" data-account-nojs>{t.auth.noScript}</p>
+
+      <div class="account-card" data-account-signed-out hidden>
+        <p>{a.signedOut.text}</p>
+        <p>
+          <Button href={pathTo('login', locale)} variant="primary">{a.signedOut.login}</Button>
+        </p>
+      </div>
+
+      <div class="account__content" data-account-content hidden>
+        <section class="account-card" aria-labelledby="profile-heading">
+          <h2 id="profile-heading">{a.profile.heading}</h2>
+          <dl class="account-profile">
+            <div>
+              <dt>{a.profile.nickname}</dt>
+              <dd data-profile="nickname"></dd>
+            </div>
+            <div>
+              <dt>{a.profile.email}</dt>
+              <dd data-profile="email"></dd>
+            </div>
+            <div>
+              <dt>{a.profile.providers}</dt>
+              <dd data-profile="providers"></dd>
+            </div>
+            <div>
+              <dt>{a.profile.created}</dt>
+              <dd data-profile="created"></dd>
+            </div>
+          </dl>
+          <p class="account__note">{a.profile.nicknameNote}</p>
+        </section>
+
+        <section class="account-card" aria-labelledby="password-heading">
+          <h2 id="password-heading">{a.password.heading}</h2>
+          <p class="account__note" data-password-oauth hidden>{a.password.oauthOnly}</p>
+          <form class="account-form" method="post" novalidate data-password-form hidden>
+            <p class="account__note">{a.password.intro}</p>
+            <div class="error-summary" role="alert" tabindex="-1" data-error-summary hidden>
+              <p class="error-summary__title">{e.summaryTitle}</p>
+              <ul class="error-summary__list" data-error-list></ul>
+            </div>
+            <AuthField
+              control="currentPassword"
+              id="account-current-password"
+              label={a.password.current}
+              type="password"
+              autocomplete="current-password"
+              errorPrefix={e.errorPrefix}
+            />
+            <AuthField
+              control="newPassword"
+              id="account-new-password"
+              label={t.auth.fields.newPassword}
+              type="password"
+              autocomplete="new-password"
+              hint={t.auth.fields.passwordHint(min)}
+              errorPrefix={e.errorPrefix}
+              showPasswordLabel={t.auth.fields.showPassword}
+              alsoControls={['account-current-password', 'account-new-password-confirm']}
+            />
+            <AuthField
+              control="newPasswordConfirm"
+              id="account-new-password-confirm"
+              label={t.auth.fields.newPasswordConfirm}
+              type="password"
+              autocomplete="new-password"
+              hint={t.auth.fields.passwordConfirmHint}
+              errorPrefix={e.errorPrefix}
+            />
+            <div class="account-form__actions">
+              <Button type="submit" variant="primary" data-submit>
+                <span data-submit-label>{a.password.submit}</span>
+              </Button>
+            </div>
+          </form>
+        </section>
+
+        <section class="account-card account-card--danger" aria-labelledby="delete-heading">
+          <h2 id="delete-heading">{a.delete.heading}</h2>
+          <p>{a.delete.intro}</p>
+          <form class="account-form" method="post" novalidate data-delete-form>
+            <div class="error-summary" role="alert" tabindex="-1" data-error-summary hidden>
+              <p class="error-summary__title">{e.summaryTitle}</p>
+              <ul class="error-summary__list" data-error-list></ul>
+            </div>
+            <div data-delete-password-field hidden>
+              <AuthField
+                control="deletePassword"
+                id="account-delete-password"
+                label={a.delete.password}
+                type="password"
+                autocomplete="current-password"
+                errorPrefix={e.errorPrefix}
+                showPasswordLabel={t.auth.fields.showPassword}
+              />
+            </div>
+            <AuthField
+              control="deleteConfirm"
+              id="account-delete-confirm"
+              label={a.delete.confirm}
+              type="email"
+              autocomplete="off"
+              hint={a.delete.confirmHint}
+              errorPrefix={e.errorPrefix}
+            />
+            <div class="account-form__actions">
+              <button type="submit" class="btn account-danger" data-submit>
+                <Icon name="alert" size={18} />
+                <span data-submit-label>{a.delete.submit}</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .account {
+    padding-block: var(--space-xl) var(--space-section);
+  }
+
+  .account__inner {
+    display: grid;
+    gap: var(--space-l);
+    max-width: 44rem;
+  }
+
+  .account__header {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .account__header h1 {
+    font-size: var(--step-4);
+  }
+
+  .account__lead,
+  .account__note {
+    color: var(--color-ink-soft);
+  }
+
+  .account__body,
+  .account__content {
+    display: grid;
+    gap: var(--space-l);
+    min-width: 0;
+  }
+
+  .account__body > *,
+  .account__content > * {
+    min-width: 0;
+  }
+
+  .account-card {
+    display: grid;
+    gap: var(--space-m);
+    padding: clamp(var(--space-s), 5vw, var(--space-l));
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .account-card h2 {
+    font-size: var(--step-2);
+  }
+
+  /* The red top edge marks the destructive section; the heading and button text say what it does. */
+  .account-card--danger {
+    border-block-start: 4px solid var(--color-error);
+  }
+
+  .account-profile {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .account-profile dt {
+    font-weight: 700;
+  }
+
+  .account-profile dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .account-form {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .account-form > * {
+    min-width: 0;
+  }
+
+  .account-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .account-form :global([data-submit][aria-disabled='true']) {
+    cursor: progress;
+  }
+
+  /* Outline button in the error colour (≥ 4.5:1 on the card in both themes). */
+  .account-danger {
+    border-color: var(--color-error);
+    background-color: transparent;
+    color: var(--color-error);
+  }
+
+  .account-danger:hover {
+    background-color: var(--color-field);
+  }
+
+  .account-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding: var(--space-s) var(--space-m);
+    border: 2px solid var(--color-error);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-field);
+    font-weight: 600;
+  }
+
+  .account-alert :global(svg) {
+    flex: none;
+    margin-block-start: 0.15em;
+    color: var(--color-error);
+  }
+
+  .account-alert p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Empty status takes no space but stays rendered, so screen readers keep watching it. */
+  .account-status:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .account-status {
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 4px solid var(--color-success);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background-color: var(--color-field);
+    font-weight: 650;
+  }
+
+  .error-summary {
+    padding: var(--space-s) var(--space-m);
+    border: 2px solid var(--color-error);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-field);
+  }
+
+  .error-summary__title {
+    font-weight: 700;
+  }
+
+  .error-summary__list {
+    margin-block-start: var(--space-3xs);
+    padding-inline-start: 1.2em;
+  }
+
+  /* Ink, underlined: red on the field fill is only 3.7:1 in the light theme (CLAUDE.md). */
+  .error-summary__list :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--color-ink);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
+
+<script>
+  import { initAccountPage } from '../scripts/account';
+
+  initAccountPage();
+</script>

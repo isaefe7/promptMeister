@@ -18,7 +18,7 @@ const techniques: Record<Technique, TaxonomyLabel> = {
   },
   'yapilandirilmis-cikti': {
     label: 'Structured output',
-    description: 'Spelling out the shape of the output (a list, a table, JSON) to get consistent answers you can process.',
+    description: 'Spelling out the shape of the output (a list, a table, or JSON, a field-and-value format that programs can read) to get consistent answers you can process.',
   },
   'dusunce-zinciri': {
     label: 'Chain-of-thought',
@@ -124,6 +124,7 @@ const common = {
     signup: 'Sign up',
     logout: 'Log out',
     signedInAs: 'Signed in as',
+    myAccount: 'My account',
     loggingOut: 'Logging out…',
     loggedOut: 'You have logged out.',
     logoutFailed: 'We could not log you out. Please try again.',
@@ -174,6 +175,7 @@ const common = {
     useCaseHeading: 'Use case',
     levelHeading: 'Level',
     glossaryTitle: 'What do the techniques in the tags mean?',
+    sourceLabel: 'Source:',
   },
   prompt: {
     labels: promptLabels,

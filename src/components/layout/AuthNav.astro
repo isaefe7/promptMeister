@@ -54,6 +54,10 @@ const panelId = 'account-panel';
         <span class="auth__signed-in-label">{account.signedInAs}</span>
         <span class="auth__email-full" data-authnav-email></span>
       </p>
+      <a class="btn btn--secondary btn--sm auth__logout" href={pathTo('account', locale)}>
+        <Icon name="user" size={16} />
+        {account.myAccount}
+      </a>
       <button type="button" class="btn btn--secondary btn--sm auth__logout" data-authnav-logout>
         <Icon name="logout" size={16} />
         {account.logout}

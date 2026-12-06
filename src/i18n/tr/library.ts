@@ -146,6 +146,11 @@ const library = {
       general:
         'Yapay zekâ akıcı ama yanlış yanıtlar üretebilir. Çıktıyı doğrulamadan kullanmayın ve prompta kişisel veri ya da gizli bilgi eklemeyin.',
     },
+    sources: {
+      heading: 'Kaynaklar ve ileri okuma',
+      intro: 'Bu prompttaki tekniklerle ilgili makaleler, standartlar ve başvuru kaynakları. Sayfadaki metin özgündür.',
+      languageNames: { tr: 'Türkçe', en: 'İngilizce' },
+    },
     related: {
       heading: 'Benzer promptlar',
     },

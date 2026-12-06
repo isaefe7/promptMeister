@@ -40,13 +40,15 @@ whyItWorks:
     - Ara adımları tek tek yazdırmak, sonuca tek hamlede atlamayı engeller. Her adımda tek işlem yapıldığı için bir hata olursa hangi adımda olduğunu kolayca bulursunuz.
     - Kontrol adımı, bulunan sonucu problemdeki koşullara geri koydurur. Model kendi çözümünü denetler ve bir tutarsızlık bulursa hatalı adımdan itibaren düzeltir.
     - Nihai yanıtın sabit bir kalıpla ayrı bir satırda verilmesi, uzun bir çözümün içinde sonucu aramanızı gereksiz kılar. Birden çok problemin sonuçlarını karşılaştırmak da kolaylaşır.
-    - Bazı modeller yanıt vermeden önce kendiliğinden adım adım düşünecek biçimde tasarlanmıştır; bunlara akıl yürütme modelleri (reasoning models) denir. Bu modellerde ayrıca "adım adım düşün" demek fark yaratmayabilir. Yine de çözümü görünür adımlarla yazdırmak, sonucu denetlemeniz için işe yarar.
 techniques:
   - dusunce-zinciri
 useCase: egitim
 level: orta
+modelNotes:
+  - model: Akıl yürütme modelleri (reasoning models)
+    note: Bu modeller yanıt vermeden önce kendiliğinden adım adım düşünecek biçimde tasarlanmıştır. Ayrıca "adım adım düşün" demek fark yaratmayabilir; yine de çözümü görünür adımlarla yazdırmak, sonucu denetlemeniz için işe yarar.
 cautions:
   - Sonucu kendiniz de kontrol edin; model ara adımları düzgün gösterse bile hesaplama hatası yapabilir.
   - Ara adımlar yanıtı uzatır ve daha fazla token (modelin metni işlerken kullandığı küçük metin parçaları) harcar. Tek adımlık basit sorularda bu yapıya gerek olmayabilir.
-updated: 2026-11-30
+updated: 2026-12-06
 featured: true

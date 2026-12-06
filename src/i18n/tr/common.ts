@@ -18,7 +18,7 @@ const techniques: Record<Technique, TaxonomyLabel> = {
   },
   'yapilandirilmis-cikti': {
     label: 'Yapılandırılmış çıktı (structured output)',
-    description: 'Çıktının yapısını (liste, tablo, JSON) açıkça tanımlayarak tutarlı ve işlenebilir yanıt almak.',
+    description: 'Çıktının yapısını (liste, tablo ya da programların okuyabildiği alan-değer biçimi JSON) açıkça tanımlayarak tutarlı ve işlenebilir yanıt almak.',
   },
   'dusunce-zinciri': {
     label: 'Düşünce zinciri (chain-of-thought)',
@@ -124,6 +124,7 @@ const common = {
     signup: 'Kayıt Ol',
     logout: 'Çıkış Yap',
     signedInAs: 'Giriş yapan hesap',
+    myAccount: 'Hesabım',
     loggingOut: 'Çıkış yapılıyor…',
     loggedOut: 'Çıkış yaptınız.',
     logoutFailed: 'Çıkış yapılamadı. Yeniden deneyin.',
@@ -174,6 +175,7 @@ const common = {
     useCaseHeading: 'Kullanım alanı',
     levelHeading: 'Seviye',
     glossaryTitle: 'Etiketlerdeki teknikler ne anlama geliyor?',
+    sourceLabel: 'Kaynak:',
   },
   prompt: {
     labels: promptLabels,

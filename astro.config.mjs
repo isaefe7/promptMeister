@@ -34,7 +34,7 @@ const cspDirectives = [
   "form-action 'self'",
 ];
 
-// Keep in sync with the login, signup, forgotPassword and resetPassword slugs in src/i18n/routes.ts.
+// Keep in sync with the login, signup, forgotPassword, resetPassword and account slugs in src/i18n/routes.ts.
 const noindexPaths = [
   'tr/giris/',
   'tr/kayit/',
@@ -44,6 +44,8 @@ const noindexPaths = [
   'en/signup/',
   'en/forgot-password/',
   'en/reset-password/',
+  'tr/hesabim/',
+  'en/account/',
 ];
 // Localised 404 pages (src/pages/<locale>/404.astro). Astro builds them as <locale>/404/index.html;
 // Cloudflare's not_found_handling "404-page" (wrangler.jsonc) looks for the nearest 404.html,

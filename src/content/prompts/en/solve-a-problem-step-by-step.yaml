@@ -41,13 +41,15 @@ whyItWorks:
     - Writing the intermediate steps one by one stops the model jumping straight to an answer. Because each step does a single operation, you can easily find which step went wrong if there is a mistake.
     - The check step makes the model put its result back into the conditions of the problem. The model reviews its own solution and, if it finds an inconsistency, corrects it from the faulty step onwards.
     - Giving the final answer on a separate line in a fixed form means you do not have to search for it in a long solution. It also makes comparing the results of several problems easier.
-    - Some models are designed to think step by step on their own before answering; these are called reasoning models. With them, adding "think step by step" may make little difference. Even so, having the solution written out in visible steps still helps you check the result.
 techniques:
   - dusunce-zinciri
 useCase: egitim
 level: orta
+modelNotes:
+  - model: Reasoning models
+    note: These models are designed to think step by step on their own before answering. Adding "think step by step" may make little difference; even so, having the solution written out in visible steps still helps you check the result.
 cautions:
   - Check the result yourself as well; a model can make calculation errors even when it shows the intermediate steps clearly.
   - Intermediate steps make the answer longer and use more tokens (the small pieces of text a model processes). For simple one-step questions, this structure may not be needed.
-updated: 2026-11-30
+updated: 2026-12-06
 featured: true
