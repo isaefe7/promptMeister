@@ -18,7 +18,7 @@ const techniques: Record<Technique, TaxonomyLabel> = {
   },
   'yapilandirilmis-cikti': {
     label: 'Structured output',
-    description: 'Spelling out the shape of the output (a list, a table, JSON) to get consistent answers you can process.',
+    description: 'Spelling out the shape of the output (a list, a table, or JSON, a field-and-value format that programs can read) to get consistent answers you can process.',
   },
   'dusunce-zinciri': {
     label: 'Chain-of-thought',

@@ -29,6 +29,13 @@ const ogAlternates = locales.filter((target) => target !== locale && hreflang[ta
 const favicon = faviconSource
   ? await getImage({ src: faviconSource, width: 32, height: 32, format: 'png' })
   : undefined;
+// Google Search wants a square favicon whose size is a multiple of 48 px.
+const favicon48 = faviconSource
+  ? await getImage({ src: faviconSource, width: 48, height: 48, format: 'png' })
+  : undefined;
+const favicon192 = faviconSource
+  ? await getImage({ src: faviconSource, width: 192, height: 192, format: 'png' })
+  : undefined;
 const touchIcon = faviconSource
   ? await getImage({ src: faviconSource, width: 180, height: 180, format: 'png' })
   : undefined;
@@ -58,6 +65,8 @@ const sitemapUrl = withBase('sitemap-index.xml');
 <link rel="preload" href={jakartaLatinExt} as="font" type="font/woff2" crossorigin />
 
 {favicon && <link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />}
+{favicon48 && <link rel="icon" type="image/png" sizes="48x48" href={favicon48.src} />}
+{favicon192 && <link rel="icon" type="image/png" sizes="192x192" href={favicon192.src} />}
 {touchIcon && <link rel="apple-touch-icon" sizes="180x180" href={touchIcon.src} />}
 <link rel="sitemap" href={sitemapUrl} />
 
