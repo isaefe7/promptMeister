@@ -92,15 +92,19 @@ const related = (await getPrompts(locale))
       <p class="muted">{d.sources.intro}</p>
       <ul class="source-list">
         {
-          sources.map((source) => (
-            <li lang="en">
-              <a href={source.url} hreflang="en">{source.title}</a>
-              <span class="muted">
-                {' '}
-                ({source.authors}, {source.year})
-              </span>
-            </li>
-          ))
+          sources.map((source) => {
+            const lang = source.lang ?? 'en';
+            return (
+              <li>
+                <a href={source.url} hreflang={lang} lang={lang}>
+                  {source.title}
+                </a>
+                <span class="muted">
+                  {` (${source.authors}, ${source.year}${lang !== locale ? `, ${d.sources.languageNames[lang]}` : ''})`}
+                </span>
+              </li>
+            );
+          })
         }
       </ul>
     </div>

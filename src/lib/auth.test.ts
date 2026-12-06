@@ -104,6 +104,8 @@ describe('validateDeleteConfirm', () => {
     expect(validateDeleteConfirm('  ', 'ad@ornek.com')).toBe('missing');
     expect(validateDeleteConfirm('baska@ornek.com', 'ad@ornek.com')).toBe('mismatch');
     expect(validateDeleteConfirm(' AD@Ornek.com ', 'ad@ornek.com')).toBeNull();
+    // A phone keyboard capitalises the first letter; "I" must still match "i".
+    expect(validateDeleteConfirm('Isa@example.com', 'isa@example.com')).toBeNull();
   });
 });
 

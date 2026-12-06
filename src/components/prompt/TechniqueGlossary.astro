@@ -33,7 +33,7 @@ const items = TECHNIQUES.filter((id) => techniques.includes(id));
                 {TECHNIQUE_SOURCES[id].map((source, index) => (
                   <>
                     {index > 0 && ' · '}
-                    <a href={source.url} hreflang="en" lang="en">
+                    <a href={source.url} hreflang={source.lang ?? 'en'} lang={source.lang ?? 'en'}>
                       {source.title}
                     </a>
                   </>

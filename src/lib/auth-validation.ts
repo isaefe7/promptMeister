@@ -85,5 +85,6 @@ export type DeleteConfirmError = 'missing' | 'mismatch';
 export function validateDeleteConfirm(value: string, email: string): DeleteConfirmError | null {
   const typed = value.trim();
   if (typed === '') return 'missing';
-  return typed.toLocaleLowerCase('tr-TR') === email.trim().toLocaleLowerCase('tr-TR') ? null : 'mismatch';
+  // Locale-independent on purpose: under tr-TR "I" lowercases to "ı", so "Isa@…" would not match "isa@…".
+  return typed.toLowerCase() === email.trim().toLowerCase() ? null : 'mismatch';
 }

@@ -60,7 +60,7 @@ const prompts = defineCollection({
     modelNotes: z.array(z.object({ model: text, note: text })).default([]),
     /** Sources specific to this prompt; the techniques' own sources (src/data/technique-sources.ts) are added automatically. */
     sources: z
-      .array(z.object({ title: text, authors: text, year: z.number().int(), url: z.url() }))
+      .array(z.object({ title: text, authors: text, year: z.number().int(), url: z.url(), lang: z.enum(['tr', 'en']).default('en') }))
       .default([]),
     cautions: z.array(text).default([]),
     updated: z.coerce.date(),

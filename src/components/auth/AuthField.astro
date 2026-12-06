@@ -26,6 +26,8 @@ const hintId = `${id}-hint`;
 const errorId = `${id}-error`;
 const isEmail = type === 'email';
 const isText = type === 'text';
+// Typed identifiers: no spell check and no automatic capital letter on phone keyboards.
+const isIdentifier = control === 'nickname' || control === 'deleteConfirm';
 const toggleControls = [id, ...alsoControls].join(' ');
 ---
 
@@ -40,8 +42,8 @@ const toggleControls = [id, ...alsoControls].join(' ');
     autocomplete={autocomplete}
     maxlength={maxlength}
     required
-    spellcheck={isText && control !== 'nickname' ? undefined : 'false'}
-    autocapitalize={isEmail || control === 'nickname' ? 'off' : undefined}
+    spellcheck={isText && !isIdentifier ? undefined : 'false'}
+    autocapitalize={isEmail || isIdentifier ? 'off' : undefined}
     aria-describedby={hint ? hintId : undefined}
     data-control={control}
   />

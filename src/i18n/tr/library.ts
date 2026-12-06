@@ -148,7 +148,8 @@ const library = {
     },
     sources: {
       heading: 'Kaynaklar ve ileri okuma',
-      intro: 'Bu prompttaki teknikleri ilk ortaya koyan ya da derleyen çalışmalar. Sayfadaki metin özgündür; kaynaklar İngilizcedir.',
+      intro: 'Bu prompttaki tekniklerle ilgili makaleler, standartlar ve başvuru kaynakları. Sayfadaki metin özgündür.',
+      languageNames: { tr: 'Türkçe', en: 'İngilizce' },
     },
     related: {
       heading: 'Benzer promptlar',

@@ -148,7 +148,8 @@ const library = {
     },
     sources: {
       heading: 'Sources and further reading',
-      intro: 'Studies that introduced or surveyed the techniques used in this prompt. The text on this page is our own; the sources are in English.',
+      intro: 'Papers, standards and reference material on the techniques used in this prompt. The text on this page is our own.',
+      languageNames: { tr: 'Turkish', en: 'English' },
     },
     related: {
       heading: 'Similar prompts',

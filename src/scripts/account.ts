@@ -333,6 +333,7 @@ function setup(root: HTMLElement) {
   });
 
   let deleteBusy = false;
+  let deleted = false;
   deleteForm.addEventListener('submit', (event) => {
     event.preventDefault();
     if (deleteBusy || !client || !user) return;
@@ -346,22 +347,36 @@ function setup(root: HTMLElement) {
     busyButton(deleteForm, true, strings.deleteSubmitting);
     void (async () => {
       try {
-        if (needsPassword && !(await passwordIsRight(supabase, password))) {
-          failField(deleteForm, deleteFields.find((field) => field.key === 'deletePassword'), 'wrong');
-          return;
+        // The database function only accepts a token issued in the last 5 minutes, so get a fresh one:
+        // the password sign-in does that for e-mail accounts, a session refresh for Google/GitHub accounts.
+        if (needsPassword) {
+          if (!(await passwordIsRight(supabase, password))) {
+            failField(deleteForm, deleteFields.find((field) => field.key === 'deletePassword'), 'wrong');
+            return;
+          }
+        } else {
+          const { error: refreshError } = await supabase.auth.refreshSession();
+          if (refreshError) throw refreshError;
         }
         const { error } = await supabase.rpc('delete_own_account');
         if (error) throw error;
         // The user no longer exists; drop this browser's session without asking the server.
         await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        deleted = true;
         content.hidden = true;
         announce(strings.deleteSuccess);
+        // The focused button has just been hidden; move focus to the message so it is not lost.
+        status.setAttribute('tabindex', '-1');
+        status.focus();
         window.setTimeout(() => window.location.assign(home), REDIRECT_DELAY_MS);
       } catch (error) {
         showError(mapAuthError(error));
       } finally {
-        deleteBusy = false;
-        busyButton(deleteForm, false, strings.deleteSubmitting);
+        // After a successful deletion the form stays locked until the redirect.
+        if (!deleted) {
+          deleteBusy = false;
+          busyButton(deleteForm, false, strings.deleteSubmitting);
+        }
       }
     })();
   });

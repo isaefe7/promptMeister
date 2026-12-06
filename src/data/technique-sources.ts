@@ -1,7 +1,7 @@
 /**
  * Primary sources for each technique (CLAUDE.md: original content is written and the source is linked,
  * never copied). Shown on prompt pages ("Kaynaklar") and in the technique glossary.
- * Titles stay in their original language (English). Each link was checked on 06.12.2026.
+ * Titles stay in their original language (all English here; set `lang` for others). Each link was checked on 06.12.2026.
  * Neutral sources only: papers, standards and community security references, no provider documentation.
  */
 import type { Technique } from './taxonomy';
@@ -12,6 +12,8 @@ export interface Source {
   authors: string;
   year: number;
   url: string;
+  /** Language of the source; defaults to English. Shown next to the title when it differs from the page. */
+  lang?: 'tr' | 'en';
 }
 
 const promptReport: Source = {
