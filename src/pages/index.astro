@@ -16,12 +16,18 @@ const targetEn = pathTo('home', 'en');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
     <link rel="canonical" href={canonical} />
     <title>{t.common.site.name}</title>
+    <!--
+      Supabase falls back to the site root when a sign-in redirect is not on its allow list, and puts
+      the session in the URL fragment (#access_token=…) or an error in the query. Both are carried over
+      to /tr/, where AuthNav and the Supabase client read them; dropping them would lose the sign-in.
+    -->
     <script is:inline define:vars={{ target }}>
-      window.location.replace(target);
+      window.location.replace(target + window.location.search + window.location.hash);
     </script>
+    {/* Without JavaScript only; a refresh racing the script above would drop the fragment. */}
+    <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
   </head>
   <body>
     <main>
