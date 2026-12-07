@@ -21,7 +21,8 @@ export function evidencePath(root: string, fields: PathFields, exists: (path: st
 /** YAML that reads back to exactly the same evidence, outputs included. */
 export function serializeEvidence(evidence: Evidence): string {
   const { date, ...rest } = evidence;
-  return stringify({ ...rest, date: isoDate(date) }, { lineWidth: 0, blockQuote: 'literal' });
+  // customTags: Astro reads data YAML with the timestamp tag, so date-like strings must be quoted.
+  return stringify({ ...rest, date: isoDate(date) }, { lineWidth: 0, blockQuote: 'literal', customTags: ['timestamp'] });
 }
 
 export function assertNoSecrets(text: string, secrets: string[]): void {

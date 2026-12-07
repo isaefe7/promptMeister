@@ -126,6 +126,54 @@ describe('callProvider', () => {
     expect(result.version).toBe('mistral@ffffffffffff');
   });
 
+  for (const [host, expected] of [
+    ['0.0.0.0', 'http://localhost:11434/api/chat'],
+    ['127.0.0.1:11500', 'http://127.0.0.1:11500/api/chat'],
+    ['0.0.0.0:11434', 'http://localhost:11434/api/chat'],
+    ['https://ollama.example.test/', 'https://ollama.example.test/api/chat'],
+  ] as const) {
+    it(`reads OLLAMA_HOST "${host}" the way Ollama does`, async () => {
+      const { calls, fetchFn } = fakeFetch({
+        '/api/tags': { body: { models: [{ name: 'm:latest', digest: 'abcdefabcdef00' }] } },
+        '/api/chat': { body: { message: { content: 'x' }, done_reason: 'stop', prompt_eval_count: 1, eval_count: 1 } },
+      });
+      await callProvider('ollama', 'm', 'Prompt', params, { OLLAMA_HOST: host }, fetchFn);
+      expect(calls.find((call) => call.url.endsWith('/api/chat'))?.url).toBe(expected);
+    });
+  }
+
+  it('names the host when Ollama cannot be reached', async () => {
+    const fetchFn = (async () => {
+      throw new TypeError('fetch failed');
+    }) as typeof fetch;
+    const error = await callProvider('ollama', 'm', 'Prompt', params, {}, fetchFn).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ProviderError);
+    expect((error as Error).message).toContain('localhost:11434');
+    expect((error as Error).message).toContain('fetch failed');
+  });
+
+  it('records an OpenAI refusal as the output instead of an empty answer', async () => {
+    const { fetchFn } = fakeFetch({
+      'api.openai.com': {
+        body: {
+          model: 'm-1',
+          choices: [{ message: { content: null, refusal: 'I cannot help with that.' }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 4, completion_tokens: 6 },
+        },
+      },
+    });
+    const result = await callProvider('openai', 'm', 'Prompt', params, env, fetchFn);
+    expect(result).toMatchObject({ output: 'I cannot help with that.', finishReason: 'refusal' });
+  });
+
+  it('records an empty Anthropic refusal as an empty output with its stop reason', async () => {
+    const { fetchFn } = fakeFetch({
+      'api.anthropic.com': { body: { model: 'c-1', content: [], stop_reason: 'refusal', usage: { input_tokens: 3, output_tokens: 0 } } },
+    });
+    const result = await callProvider('anthropic', 'c', 'Prompt', params, env, fetchFn);
+    expect(result).toMatchObject({ output: '', finishReason: 'refusal' });
+  });
+
   it('reports a rejected temperature setting', async () => {
     const { fetchFn } = fakeFetch({
       'api.anthropic.com': { status: 400, body: { error: { message: 'temperature is not supported for this model' } } },

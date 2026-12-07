@@ -52,7 +52,8 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
   try {
     response = await fetchFn(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
   } catch (error) {
-    throw new ProviderError(`Could not reach ${new URL(url).host}: ${(error as Error).message}`);
+    const host = URL.canParse(url) ? new URL(url).host : url;
+    throw new ProviderError(`Could not reach ${host}: ${(error as Error).message}`);
   }
   return readJson(response, secret);
 }
@@ -92,11 +93,12 @@ export async function callProvider(
     );
     const choice = json.choices?.[0];
     return {
-      output: choice?.message?.content ?? '',
+      // A refusal comes in message.refusal with null content; keep its text as the evidence.
+      output: choice?.message?.content ?? choice?.message?.refusal ?? '',
       version: String(json.model ?? model),
       inputTokens: json.usage?.prompt_tokens ?? 0,
       outputTokens: json.usage?.completion_tokens ?? 0,
-      finishReason: String(choice?.finish_reason ?? 'unknown'),
+      finishReason: choice?.message?.refusal ? 'refusal' : String(choice?.finish_reason ?? 'unknown'),
       latencyMs: latency(),
     };
   }
@@ -145,7 +147,7 @@ export async function callProvider(
     };
   }
 
-  const host = (env.OLLAMA_HOST || 'http://localhost:11434').replace(/\/+$/, '');
+  const host = ollamaBase(env.OLLAMA_HOST);
   const json = await postJson(
     `${host}/api/chat`,
     {},
@@ -166,6 +168,19 @@ export async function callProvider(
     finishReason: String(json.done_reason ?? 'unknown'),
     latencyMs: latency(),
   };
+}
+
+/**
+ * Base URL from OLLAMA_HOST, read as Ollama reads it: the scheme and port may be left out
+ * (default http and 11434), and the server's listen-everywhere address 0.0.0.0 means this machine.
+ */
+function ollamaBase(value: string | undefined): string {
+  let host = (value ?? '').trim() || 'localhost:11434';
+  if (!/^https?:\/\//i.test(host)) host = `http://${host}`;
+  const url = URL.canParse(host) ? new URL(host) : new URL('http://localhost:11434');
+  if (url.hostname === '0.0.0.0') url.hostname = 'localhost';
+  if (url.port === '' && url.protocol === 'http:' && !/:\d+$/.test(url.host)) url.port = '11434';
+  return url.origin + url.pathname.replace(/\/+$/, '');
 }
 
 /** `<model>@<first 12 digest characters>` from the local model list. */

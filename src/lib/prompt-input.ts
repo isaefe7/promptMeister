@@ -17,6 +17,30 @@ export interface CardData {
   variables: { name: string; example: string }[];
 }
 
+const trimmed = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+const optional = (value: unknown) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined);
+const list = <T>(value: unknown, map: (item: Record<string, unknown>) => T): T[] =>
+  Array.isArray(value) ? value.map((item) => map(item as Record<string, unknown>)) : [];
+
+/**
+ * A card read straight from its YAML file, shaped as the prompts collection schema shapes it
+ * (src/content.config.ts trims every text field and defaults the optional lists). The script
+ * reads cards this way so its prompt text, and hash, match what the site build computes.
+ */
+export function normalizeCard(raw: Record<string, unknown>): CardData {
+  return {
+    role: trimmed(raw.role),
+    context: trimmed(raw.context),
+    instructions: Array.isArray(raw.instructions) ? raw.instructions.map(trimmed) : [],
+    examples: list(raw.examples, (item) => ({ input: trimmed(item.input), output: trimmed(item.output) })),
+    constraints: Array.isArray(raw.constraints) ? raw.constraints.map(trimmed) : [],
+    outputFormat: trimmed(raw.outputFormat),
+    exitPath: optional(raw.exitPath),
+    input: optional(raw.input),
+    variables: list(raw.variables, (item) => ({ name: trimmed(item.name), example: trimmed(item.example) })),
+  };
+}
+
 export function partsFromCard(data: CardData): PromptParts {
   return {
     role: data.role,

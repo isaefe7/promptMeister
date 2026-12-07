@@ -5,7 +5,7 @@ import { parse } from 'yaml';
 import en from '../i18n/en/common.ts';
 import tr from '../i18n/tr/common.ts';
 import { assemblePrompt, extractVariables, fillTemplate } from './prompt.ts';
-import { buildTestInput, partsFromCard, sha256Hex, type CardData } from './prompt-input.ts';
+import { buildTestInput, normalizeCard, partsFromCard, sha256Hex, type CardData } from './prompt-input.ts';
 
 const labels = { tr: tr.prompt.labels, en: en.prompt.labels };
 
@@ -37,6 +37,23 @@ describe('buildTestInput', () => {
       });
     }
   }
+});
+
+describe('normalizeCard', () => {
+  it('trims text like the prompts collection schema, so the script and the site hash the same prompt', () => {
+    const raw = {
+      ...card,
+      role: 'Sen bir öğretmensin.\n',
+      instructions: ['  {{konu}} hakkında üç madde yaz.\n'],
+      variables: [{ name: 'konu', example: 'İklim\n' }],
+    };
+    expect(buildTestInput(normalizeCard(raw), labels.tr)).toBe(buildTestInput(card, labels.tr));
+  });
+
+  it('fills the optional lists a card file may leave out', () => {
+    const { examples: _e, constraints: _c, variables: _v, ...rest } = card;
+    expect(normalizeCard(rest)).toMatchObject({ examples: [], constraints: [], variables: [] });
+  });
 });
 
 describe('sha256Hex', () => {

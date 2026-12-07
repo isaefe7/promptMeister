@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
+import { parseYaml } from '@astrojs/internal-helpers/yaml';
 import { evidenceSchema, type Evidence } from '../../src/lib/prompt-evidence.ts';
 import { assertNoSecrets, evidencePath, serializeEvidence } from './evidence-file.ts';
 
@@ -9,7 +9,7 @@ function evidence(outputs: string[]): Evidence {
     locale: 'tr',
     provider: 'ollama',
     model: 'llama3.1:8b',
-    version: 'llama3.1:8b@0123456789ab',
+    version: '2026-12-07',
     date: '2026-12-07',
     parameters: { temperature: 0.7, max_output_tokens: 4096 },
     promptSha256: 'c'.repeat(64),
@@ -36,10 +36,10 @@ describe('evidencePath', () => {
 });
 
 describe('serializeEvidence', () => {
-  it('round-trips outputs exactly', () => {
-    const outputs = ['  leading\n\nİı🙂 trailing\n', '', 'no newline', 'line: with colon # hash', '\n\nstarts blank', 'ends with spaces   '];
+  it('round-trips outputs exactly through the parser Astro uses', () => {
+    const outputs = ['  leading\n\nİı🙂 trailing\n', '', 'no newline', 'line: with colon # hash', '\n\nstarts blank', 'ends with spaces   ', '2026-12-07', '2026-12-07T10:00:00Z', 'yes', '1.0', 'null', '~'];
     const original = evidence([...outputs]);
-    const back = evidenceSchema.parse(parse(serializeEvidence(original)));
+    const back = evidenceSchema.parse(parseYaml(serializeEvidence(original)));
     expect(back).toEqual(original);
   });
 });
