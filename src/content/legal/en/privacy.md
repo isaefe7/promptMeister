@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 This notice explains what happens to your personal data when you visit this site, create an account or email us. It has been prepared as part of the data controller's duty to inform under Turkey's Personal Data Protection Law No. 6698 (Kişisel Verilerin Korunması Kanunu, KVKK).
 
-The site currently consists of introductory pages, previews of the Prompt Library and the Prompt Lab, and an optional account system (sign-up and log-in). A prompt is a written instruction that tells an artificial intelligence (AI) tool what you want; the library offers examples of such instructions. You do not need an account to use the site. If you do not create an account, the site does not collect any form data from you.
+The site currently consists of introductory pages, previews of the Prompt Library, the Prompt Lab and Community, and an optional account system (sign-up and log-in). A prompt is a written instruction that tells an artificial intelligence (AI) tool what you want; the library offers examples of such instructions. You do not need an account to use the site. If you do not create an account, the site does not collect any form data from you.
 
 ## Data controller
 
@@ -23,9 +23,9 @@ This site:
 
 - does not use cookies;
 - contains no analytics tools that count visitors or track behaviour, no advertising tools, no tracking pixels and no social media plugins;
-- loads its fonts from its own server; unless you log in, no requests are sent to third-party services when pages load.
+- loads its fonts from its own server; unless you log in, no requests are sent to third-party services when pages load. The only exception is the Community page (and a Community prompt you open in the Lab): published shares are read from Supabase, and your IP address reaches Supabase while this happens.
 
-Information is stored in your browser only when you log in: the session information needed to keep you logged in (an access token and a refresh token) is written to your browser's local storage (localStorage). This information is used only to provide the account service, is not used to track you, and is deleted when you press the "Log out" button. If you do not log in, nothing is stored in your browser.
+Only two items are written to your browser's local storage (localStorage): when you log in, the session information needed to keep you logged in (an access token and a refresh token); and when you choose the light or dark theme with the button in the header, that choice ("light" or "dark"). The session information is used only to provide the account service and is deleted when you press the "Log out" button; the theme choice never leaves your device and is deleted when you choose your operating system's theme again. Neither is used to track you. If you do not log in and do not choose a theme, nothing is stored in your browser.
 
 For this reason, the site does not ask for cookie consent.
 
@@ -97,24 +97,15 @@ When you write to us, the email service you use also processes your message. Tha
 
 ## Prompt Lab
 
-The fields you fill in and any prompt you paste in the Prompt Lab are processed in your browser only: the quality checks, splitting a prompt into parts, converting it into a model's layout, counting tokens and working out the cost all happen on your device. For these, the prompt is not sent to any server or to any AI model, and it is not stored in your browser; it is gone when you close the page.
+What you write in the Lab is processed in your browser; it is not sent to any server or AI model. If you log in and press "Save", the title, form fields, variable values (except those you mark sensitive) and your model choice are saved to your account so that they can be shown to you again (Article 5(2)(c) KVKK, Article 6(1)(b) GDPR). Saved prompts are kept on Supabase servers in Ireland (Article 9 KVKK); only you can see them, and they are not analysed or used for model training without your explicit consent. You can remove them with "Delete" or by deleting your account. Do not put personal data, passwords or API keys in your prompts.
 
-### When you save your prompts
+### When you share to Community
 
-If you are logged in and press "Save", the following are stored with your account:
-
-- the title you give and the form fields (role, context, task steps, examples, constraints, output format, exit path and input),
-- the variable values you filled in under "Adapt to a model" (values you mark as sensitive are not saved and never leave your browser),
-- the target model and compression setting you chose,
-- when the entry was created and last changed.
-
-We process these data only to show your saved prompts back to you. The legal basis is the necessity for entering into and performing a contract under Article 5(2)(c) KVKK (Article 6(1)(b) GDPR). Only you can see your saved prompts; they are not shared or published, and they are not analysed, used for model training or licensed without your explicit consent. You can delete a saved prompt at any time with the "Delete" button in the Lab; deleting your account deletes all your saved prompts. Like account data, they are kept on Supabase servers in Ireland (European Union); the transfer is made in line with Article 9 KVKK.
-
-We recommend that you do not put personal data, passwords or API keys in your prompts.
+If you press "Share to Community" on a saved prompt, its title and form fields as they are at that moment, your nickname and the model you chose are sent to an administrator for review; variable values are not shared. If the administrator approves, this information is published for everyone on the Community page together with the publication date; if they reject it, it is not published and only you see the administrator's note, if any. Sharing is your choice (Article 5(2)(c) KVKK, Article 6(1)(b) GDPR). You can remove a share at any time with "Withdraw share", by deleting the saved prompt or by deleting your account. Because others can copy a published prompt, copies may remain elsewhere after you remove it.
 
 ## Future features
 
-The Arena (comparing the outputs of the same prompt from different AI models side by side) and Community (sharing prompts and contributing) are not yet available. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
+The Arena (comparing the outputs of the same prompt from different AI models side by side) and the Community features other than sharing (version history, contribution suggestions, profiles) are not yet available. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
 
 The principle we commit to today is this: the prompts you write and your interaction data will not be analysed, used for model training or licensed without your explicit consent.
 

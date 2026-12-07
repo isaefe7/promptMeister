@@ -1,0 +1,148 @@
+---
+/**
+ * Community (preview): prompts shared from the Lab and approved by an administrator.
+ * The list is read in the browser from Supabase's REST API with the public anon key (src/lib/community-api.ts),
+ * without the SDK; src/scripts/community.ts builds the cards with DOM calls (shared text is user content).
+ */
+import Button from '../components/ui/Button.astro';
+import Callout from '../components/ui/Callout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale, intlLocale, pathTo } from '../i18n';
+import { supabaseConfig } from '../lib/auth-config';
+import { listProfiles } from '../lib/syntaprompt/compiler/index';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const c = t.community;
+const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'generic' ? t.lab.extras.adapt.genericTarget : p.name]));
+---
+
+<PageHeader title={c.title} lead={c.lead}>
+  <Callout title={c.notice.title}>
+    <p>{c.notice.body}</p>
+  </Callout>
+  <p><Button href={pathTo('lab', locale)} variant="secondary">{c.labCta}</Button></p>
+</PageHeader>
+
+<Section>
+  <div
+    class="community"
+    data-community
+    data-strings={JSON.stringify(c.list)}
+    data-labels={JSON.stringify(t.common.prompt.labels)}
+    data-targets={JSON.stringify(targets)}
+    data-date-locale={intlLocale[locale]}
+    data-lab={pathTo('lab', locale)}
+    data-configured={supabaseConfig ? 'on' : 'off'}
+  >
+    <p class="nojs-only">{c.noJs}</p>
+    <div class="community__tools js-only">
+      <div class="field">
+        <label class="field__label" for="community-search">{c.list.searchLabel}</label>
+        <input class="input" id="community-search" type="search" placeholder={c.list.searchPlaceholder} autocomplete="off" data-community-search />
+      </div>
+      <p class="community__count" aria-live="polite" data-community-count></p>
+    </div>
+    <p class="community__status" role="status" data-community-status></p>
+    <ol class="community__list" data-community-list></ol>
+    <p class="community__report">{c.list.report}</p>
+  </div>
+</Section>
+
+<script>
+  import { initCommunity } from '../scripts/community';
+
+  initCommunity();
+</script>
+
+<style is:global>
+  /* Global: the cards are built by src/scripts/community.ts. Classes start with community. */
+  .community {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .community__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .community__tools .field {
+    flex: 1 1 20rem;
+    max-width: 32rem;
+  }
+
+  .community__count,
+  .community__report {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .community__status:empty {
+    display: none;
+  }
+
+  .community__list {
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .community-card {
+    display: grid;
+    gap: var(--space-xs);
+    padding: clamp(var(--space-m), 4vw, var(--space-l));
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule);
+    border-inline-start: 4px solid var(--color-accent-line);
+    border-radius: var(--radius-panel);
+  }
+
+  .community-card h2 {
+    font-size: var(--step-1);
+  }
+
+  .community-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .community-card details > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-link);
+  }
+
+  .community-card pre {
+    margin: var(--space-xs) 0 0;
+    max-height: 28rem;
+    overflow: auto;
+    padding: var(--space-m);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--color-code-text);
+    background-color: var(--color-code-bg);
+    border-radius: var(--radius-control);
+  }
+
+  .community-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+</style>

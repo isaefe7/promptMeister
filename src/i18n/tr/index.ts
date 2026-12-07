@@ -2,6 +2,7 @@ import about from './about';
 import account from './account';
 import auth from './auth';
 import common from './common';
+import community from './community';
 import contact from './contact';
 import features from './features';
 import home from './home';
@@ -11,6 +12,6 @@ import library from './library';
 import notFound from './notFound';
 import privacy from './privacy';
 
-const tr = { common, auth, account, home, features, library, learn, lab, about, contact, privacy, notFound };
+const tr = { common, auth, account, home, features, library, learn, lab, community, about, contact, privacy, notFound };
 
 export default tr;

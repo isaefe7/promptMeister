@@ -39,6 +39,7 @@ const showUntestedNote = prompts.length > 0 && !prompts.some(isTested);
 const libraryPath = pathTo('library', locale);
 const learnPath = pathTo('learn', locale);
 const labPath = pathTo('lab', locale);
+const communityPath = pathTo('community', locale);
 ---
 
 <PageHeader title={f.title} lead={f.lead}>
@@ -74,6 +75,11 @@ const labPath = pathTo('lab', locale);
             {feature.key === 'learn' && (
               <p class="feature-action">
                 <Button href={learnPath}>{f.labels.learnCta}</Button>
+              </p>
+            )}
+            {feature.key === 'community' && (
+              <p class="feature-action">
+                <Button href={communityPath}>{f.labels.communityCta}</Button>
               </p>
             )}
             {feature.key === 'lab' && (

@@ -3,6 +3,7 @@ import { getDictionary, getLocale, normalizePathname, pathTo, type Locale, type 
 import Icon from '../ui/Icon.astro';
 import AuthNav from './AuthNav.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import Logo from './Logo.astro';
 
 interface Props {
@@ -16,8 +17,8 @@ const t = getDictionary(locale);
 const current = normalizePathname(Astro.url.pathname);
 
 /**
- * Topluluk is not built yet ("Yakında"): it leads to its section on the Features page,
- * which carries the "Yakında" badge. `hash` is the section's fragment id.
+ * An entry with `hash` leads to a section of the Features page that carries the "Yakında" badge
+ * (none at the moment; Topluluk opened as a preview on 07.12.2026). `hash` is the section's fragment id.
  */
 const sections = t.features.sections;
 const items: { route: RouteKey; label: string; hash?: string }[] = [
@@ -25,7 +26,7 @@ const items: { route: RouteKey; label: string; hash?: string }[] = [
   { route: 'library', label: t.common.nav.library },
   { route: 'learn', label: t.common.nav.learn },
   { route: 'lab', label: t.common.nav.lab },
-  { route: 'features', label: t.common.nav.community, hash: sections.community.anchor },
+  { route: 'community', label: t.common.nav.community },
   { route: 'about', label: t.common.nav.about },
   { route: 'contact', label: t.common.nav.contact },
 ];
@@ -87,7 +88,10 @@ const links = items.map((item) => {
       </nav>
       <AuthNav />
     </div>
-    <LanguageSwitcher languageLinks={languageLinks} />
+    <div class="site-header__tools">
+      <ThemeToggle />
+      <LanguageSwitcher languageLinks={languageLinks} />
+    </div>
   </div>
   <!-- Auth announcements (log-out); outside the collapsible menu so it is always rendered. -->
   <p class="visually-hidden" role="status" aria-live="polite" data-authnav-status></p>
@@ -153,6 +157,14 @@ const links = items.map((item) => {
   /* With JS the bar never wraps: if space runs short, the nav links wrap inside it and the logo name truncates. */
   :global(.js) .site-header__inner {
     flex-wrap: nowrap;
+  }
+
+  /* Theme switch and language switcher, always visible at the end of the bar. */
+  .site-header__tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2xs);
   }
 
   .site-header__toggle {

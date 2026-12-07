@@ -100,10 +100,11 @@ const sections: Record<FeatureKey, Feature> = {
   community: {
     anchor: 'topluluk',
     name: 'Topluluk',
-    status: 'soon',
+    status: 'preview',
     summary:
       'Promptlarınızı paylaşacağınız, başkalarının promptlarını birlikte geliştireceğiniz ve birbirinizden öğreneceğiniz bölüm. Paylaşılan içerik moderasyondan, yani yayımlanmadan önce kurallara uygunluk denetiminden geçecek.',
     points: [
+      'İlk adım yayında: Laboratuvar’da kaydettiğiniz bir promptu “Toplulukta paylaş” ile gönderebilirsiniz; bir yönetici onayladıktan sonra Topluluk sayfasında kullanıcı adınızla yayımlanır.',
       'Paylaştığınız promptta yapılan her değişiklik sürüm geçmişinde saklanacak; önceki bir sürüme dönebileceksiniz.',
       'Başkasının promptuna PR (pull request) ile katkı verebileceksiniz. PR, bir promptta yapmak istediğiniz değişikliği, sahibinin inceleyip kabul edebileceği bir öneri olarak göndermektir.',
       'Rozetler ve puanlar şeffaf ölçütlerle verilecek; bir rozetin neden kazanıldığını herkes görebilecek.',
@@ -162,8 +163,8 @@ const features = {
   title: 'Özellikler',
   lead: "Prompt Meister, yapay zekâ (YZ) ile çalışırken istediğiniz sonucu almayı öğretmek için altı bölümden oluşacak. Prompt, YZ'ye bir iş yaptırmak için yazdığınız talimat metnidir; her bölüm bu metni daha iyi yazmanın bir adımını üstlenecek.",
   notice: {
-    title: 'Prompt Kütüphanesi, Öğren ve Prompt Laboratuvarı önizlemeleri yayında',
-    body: 'Arena, Soru-Cevap ve Topluluk geliştirme aşamasında; bu yüzden "Yakında" etiketi taşıyor. Aşağıda çalışan önizlemeleri ve diğer bölümlerin nasıl çalışmasını planladığımızı anlatıyoruz.',
+    title: 'Prompt Kütüphanesi, Öğren, Prompt Laboratuvarı ve Topluluk önizlemeleri yayında',
+    body: 'Arena ve Soru-Cevap geliştirme aşamasında; bu yüzden "Yakında" etiketi taşıyor. Aşağıda çalışan önizlemeleri ve diğer bölümlerin nasıl çalışmasını planladığımızı anlatıyoruz.',
   },
   tocTitle: 'Bu sayfada',
   labels: {
@@ -173,6 +174,7 @@ const features = {
     libraryCta: 'Kütüphaneyi incele',
     learnCta: 'Öğren paketlerini incele',
     labCta: 'Laboratuvarı aç',
+    communityCta: 'Paylaşılan promptları incele',
   },
   sections,
   loop: {

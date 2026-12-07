@@ -96,7 +96,7 @@ const home = {
   },
   approach: {
     title: 'Ezber değil, mantık',
-    lead: 'Hazır prompt dağıtmak yerine, iyi bir promptun neden işe yaradığını öğretmeyi amaçlıyoruz. Bunu altı bölümle yapmayı planlıyoruz; şu an Prompt Kütüphanesi, Öğren ve Prompt Laboratuvarı önizleme olarak yayında.',
+    lead: 'Hazır prompt dağıtmak yerine, iyi bir promptun neden işe yaradığını öğretmeyi amaçlıyoruz. Bunu altı bölümle yapmayı planlıyoruz; şu an Prompt Kütüphanesi, Öğren, Prompt Laboratuvarı ve Topluluk önizleme olarak yayında.',
     items: [
       {
         id: 'library',
@@ -126,7 +126,7 @@ const home = {
       {
         id: 'community',
         title: 'Topluluk',
-        text: 'Promptlarınızı paylaşacağınız, sürüm geçmişiyle birlikte geliştireceğiniz ve katkıların şeffaf biçimde değerlendirileceği alan.',
+        text: 'Laboratuvar’da hazırladığınız promptları paylaştığınız, yönetici onayından sonra herkesin görebildiği alan. Sürüm geçmişi ve katkı önerileri yakında.',
       },
     ],
     link: 'Özellikleri ayrıntılı inceleyin',
@@ -185,7 +185,7 @@ const home = {
         id: 'schedule',
         question: 'Arena, Soru-Cevap ve Topluluk ne zaman açılacak?',
         answer: [
-          'Henüz bir tarih yok. Prompt Kütüphanesi, Öğren ve Prompt Laboratuvarı önizlemeleri yayında; diğer üç bölüm “Yakında” olarak işaretli ve hazır olana kadar çalışıyormuş gibi gösterilmeyecek.',
+          'Henüz bir tarih yok. Prompt Kütüphanesi, Öğren, Prompt Laboratuvarı ve Topluluk önizlemeleri yayında; diğer iki bölüm “Yakında” olarak işaretli ve hazır olana kadar çalışıyormuş gibi gösterilmeyecek.',
         ],
         link: {
           before: 'Nasıl çalışacaklarını ',

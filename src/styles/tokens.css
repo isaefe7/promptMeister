@@ -2,20 +2,30 @@
  * Prompt Meister tasarım değişkenleri.
  * Tüm renkler yalnızca burada tanımlanır (CLAUDE.md). Sıcak beş renkli palet (kullanıcı 02.12.2026'da seçti):
  * Krem #F7EBDD, Espresso #2F2A28, Aqua Splash #85CED1, Terakota #C4623F, Kayısı #E8A27C.
- * Açık tema varsayılandır; koyu tema işletim sisteminin tercihini (prefers-color-scheme) izler.
+ * Açık tema varsayılandır; koyu tema işletim sisteminin tercihini (prefers-color-scheme) izler. Renkler
+ * light-dark(açık, koyu) ile tek satırda tanımlıdır; başlıktaki tema düğmesi <html data-theme> ile tercihi geçersiz kılar.
  * Oranlar WCAG 2.2 kontrast oranıdır.
  */
+/* Elle seçilen tema (src/components/layout/ThemeToggle.astro) işletim sisteminin tercihinin yerine geçer. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 :root {
   color-scheme: light dark;
 
   /* Metin ve yüzeyler */
-  --color-ink: #2f2a28; /* ana metin; #F7EBDD üzerinde 12,1:1 */
-  --color-ink-soft: #635a56; /* ikincil metin, form ve ikincil düğme sınırı; 5,7:1 (kartta 6,3:1, kod bloğunda 5,2:1) */
-  --color-page: #eceef1; /* sayfa zemini */
-  --color-surface: #ffffff; /* kart, bölüm, panel ve Footer zemini */
-  --color-field: #85ced1; /* form alanı ve yükseltilmiş küçük yüzeyler */
-  --color-accent-soft: #f4dcca; /* yumuşak dolgu: kayısı %20 krem üzerinde; üstünde ana metin 10,8:1, bağlantı 4,9:1 */
-  --color-rule: #e4d4c1; /* YALNIZCA dekoratif ayırıcı ve kenarlık (1,2:1) */
+  --color-ink: light-dark(#2f2a28, #eceef1); /* ana metin; #F7EBDD üzerinde 12,1:1; koyu: #26344F üzerinde 10,6:1 */
+  --color-ink-soft: light-dark(#635a56, #c9cdd8); /* ikincil metin, form ve ikincil düğme sınırı; 5,7:1 (kartta 6,3:1, kod bloğunda 5,2:1); koyu: 7,8:1; kartta 6,7:1 */
+  --color-page: light-dark(#eceef1, #303030); /* sayfa zemini */
+  --color-surface: light-dark(#ffffff, #2f3e5b); /* kart, bölüm, panel ve Footer zemini */
+  --color-field: light-dark(#85ced1, #1c2740); /* form alanı ve yükseltilmiş küçük yüzeyler */
+  --color-accent-soft: light-dark(#f4dcca, #45404f); /* yumuşak dolgu: kayısı %20 krem üzerinde; üstünde ana metin 10,8:1, bağlantı 4,9:1; koyu: terakota %20 lacivert üzerinde; üstünde ana metin 8,5:1 */
+  --color-rule: light-dark(#e4d4c1, #46536f); /* YALNIZCA dekoratif ayırıcı ve kenarlık (1,2:1); koyu: YALNIZCA dekoratif */
   --color-white: #ffffff; /* sabit beyaz; tema ile değişmez */
 
   /* Giriş ve kayıt formlarının yazı alanları: iki temada da beyaz zemin, espresso metin (14,2:1) */
@@ -28,47 +38,47 @@
   --color-on-signup: #2f2a28;
 
   /* Ana vurgu: Aqua Splash (yalnızca dolgu; açık zeminde metin rengi olarak kullanılmaz, 1,6:1) */
-  --color-cta: #85ced1; /* birincil düğme zemini; üstünde #2F2A28 metin 7,9:1 */
-  --color-cta-hover: #6fc1c5; /* #2F2A28 ile 6,8:1 */
-  --color-on-cta: #2f2a28;
-  --color-cta-border: #85ced1;
+  --color-cta: light-dark(#85ced1, #85ced1); /* birincil düğme zemini; üstünde #2F2A28 metin 7,9:1 */
+  --color-cta-hover: light-dark(#6fc1c5, #a3dcde); /* #2F2A28 ile 6,8:1; koyu: #2F2A28 ile 9,3:1 */
+  --color-on-cta: light-dark(#2f2a28, #2f2a28);
+  --color-cta-border: light-dark(#85ced1, #85ced1);
 
   /* Terakota yerine Koyu Camgöbeği: bağlantı, etkin sekme ve vurgu çizgileri */
-  --color-accent-line: #0e7490; /* çizgi, alt çizgi, etkin sekme göstergesi */
-  --color-link: #0e7490; /* bağlantı metni */
-  --color-link-hover: #155e75;
-  --color-focus: #0e7490; /* butona basılınca yanan odak halkası */
+  --color-accent-line: light-dark(#0e7490, #d4704b); /* çizgi, alt çizgi, etkin sekme göstergesi; koyu: açık terakota: #C4623F lacivert kartta 2,6:1 kalıyor; sayfada 3,7:1, kartta 3,2:1 */
+  --color-link: light-dark(#0e7490, #85ced1); /* bağlantı metni; koyu: sayfada 7,0:1, kartta 6,0:1 */
+  --color-link-hover: light-dark(#155e75, #a3dcde);
+  --color-focus: light-dark(#0e7490, #85ced1); /* butona basılınca yanan odak halkası */
 
   /* İkincil vurgu: Aqua Splash (rozet ve kategori etiketi zemini) */
-  --color-highlight: #85ced1;
-  --color-on-highlight: #0f172a;
+  --color-highlight: light-dark(#85ced1, #e8a27c); /* koyu: metin olarak kartta 5,0:1 */
+  --color-on-highlight: light-dark(#0f172a, #2f2a28); /* koyu: 6,7:1 */
 
   /* Logo plakası: koyu temada logonun lacivert parçaları görünsün diye ikonun arkasındaki açık zemin */
-  --color-logo-plate: transparent;
+  --color-logo-plate: light-dark(transparent, #fcf7f0);
   /* Lockup plate: the JPG lockup has an opaque light-grey background (#DBE0E6, sampled) and may only sit on it */
   --color-lockup-plate: #dbe0e6; /* logo-lockup.jpg kendi zemini; lockup yalnızca bu plaka üzerinde gösterilir */
 
   /* Prompt ve kod blokları */
-  --color-code-bg: #1c2740; /* lacivert arka plan kod yazma yeri */
-  --color-code-text: #f1f5f9; /* ana prompt ve kod metni (13,6:1 kontrast) */
-  --color-code-muted: #94a3b8; /* ikincil açıklamalar ve pasif metinler (5,8:1 kontrast) */
-  --color-code-accent: #85ced1; /* {{değişken}} ve vurgular - Aqua Splash (8,6:1 kontrast) */
-  --color-code-bar: #85ced1; /* etkin sekme / parça çubuğu - Kayısı (7,1:1 kontrast) */
-  --color-code-focus: #85ced1; /* odak halkası (8,6:1 kontrast) */
-  --color-code-rule: #2f4066; /* kutu içi ince ayırıcı çizgi */  /* Durum (yalnızca durum mesajları) */
-  --color-error: #b3261e; /* #F7EBDD üzerinde 5,6:1 */
-  --color-success: #1e6b40; /* 5,5:1 */
-  --color-warning: #8a5300; /* 5,4:1 */
+  --color-code-bg: light-dark(#1c2740, #1c2740); /* lacivert arka plan kod yazma yeri */
+  --color-code-text: light-dark(#f1f5f9, #fcf7f0); /* ana prompt ve kod metni (13,6:1 kontrast); koyu: 12,7:1 */
+  --color-code-muted: light-dark(#94a3b8, #c9cdd8); /* ikincil açıklamalar ve pasif metinler (5,8:1 kontrast); koyu: 9,3:1 */
+  --color-code-accent: light-dark(#85ced1, #85ced1); /* {{değişken}} ve vurgular - Aqua Splash (8,6:1 kontrast); koyu: 8,3:1 */
+  --color-code-bar: light-dark(#85ced1, #85ced1); /* etkin sekme / parça çubuğu - Kayısı (7,1:1 kontrast) */
+  --color-code-focus: light-dark(#85ced1, #85ced1); /* odak halkası (8,6:1 kontrast) */
+  --color-code-rule: light-dark(#2f4066, #46536f); /* kutu içi ince ayırıcı çizgi */  /* Durum (yalnızca durum mesajları) */
+  --color-error: light-dark(#b3261e, #ff8a80); /* #F7EBDD üzerinde 5,6:1; koyu: kartta 4,7:1 */
+  --color-success: light-dark(#1e6b40, #7dd3a0); /* 5,5:1; koyu: kartta 6,0:1 */
+  --color-warning: light-dark(#8a5300, #f2b661); /* 5,4:1; koyu: kartta 5,9:1 */
 
   /* Prompt Laboratuvarı: prompt parçalarının işaret renkleri (alt çizgi ve dolgu; beyaz kartta en az 4,5:1).
      Renk tek başına anlam taşımaz: her parçanın adı da yazılır. */
-  --color-part-role: #6b5ca5;
-  --color-part-goal: #1f7a6d;
-  --color-part-context: #8a6d2f;
-  --color-part-constraints: #b23a48;
-  --color-part-examples: #3c6e9f;
-  --color-part-output: #4f7a1f;
-  --color-part-dropped: #6b7280;
+  --color-part-role: light-dark(#6b5ca5, #c4b5fd);
+  --color-part-goal: light-dark(#1f7a6d, #6fd3c2);
+  --color-part-context: light-dark(#8a6d2f, #e2c27a);
+  --color-part-constraints: light-dark(#b23a48, #ff9aa5);
+  --color-part-examples: light-dark(#3c6e9f, #9cc7f2);
+  --color-part-output: light-dark(#4f7a1f, #b5db7a);
+  --color-part-dropped: light-dark(#6b7280, #aab2c0);
 
   /* Yazı tipleri */
   --font-sans: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -123,54 +133,3 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Koyu tema: işletim sistemi tercihi. Yalnızca renkler değişir. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-ink: #eceef1; /* #26344F üzerinde 10,6:1 */
-    --color-ink-soft: #c9cdd8; /* 7,8:1; kartta 6,7:1 */
-    --color-page: #303030;
-    --color-surface: #2f3e5b;
-    /* Form alanı, hata/durum kutusu, örnek ve etiket zemini: koyu lacivert (açık metin bu zeminde okunur).
-       Üstünde ana metin 12,8:1, ikincil metin 9,3:1, bağlantı 8,3:1, hata 6,5:1. Aqua (#85CED1) burada
-       açık metinle 1,5:1 kalıyordu. */
-    --color-field: #1c2740;
-    --color-accent-soft: #45404f; /* terakota %20 lacivert üzerinde; üstünde ana metin 8,5:1 */
-    --color-rule: #46536f; /* YALNIZCA dekoratif */
-
-    --color-cta: #85ced1;
-    --color-cta-hover: #a3dcde; /* #2F2A28 ile 9,3:1 */
-    --color-on-cta: #2f2a28;
-    --color-cta-border: #85ced1;
-
-    --color-accent-line: #d4704b; /* açık terakota: #C4623F lacivert kartta 2,6:1 kalıyor; sayfada 3,7:1, kartta 3,2:1 */
-    --color-link: #85ced1; /* sayfada 7,0:1, kartta 6,0:1 */
-    --color-link-hover: #a3dcde;
-    --color-focus: #85ced1;
-
-    --color-highlight: #e8a27c; /* metin olarak kartta 5,0:1 */
-    --color-on-highlight: #2f2a28; /* 6,7:1 */
-
-    --color-logo-plate: #fcf7f0;
-
-    --color-code-bg: #1c2740;
-    --color-code-text: #fcf7f0; /* 12,7:1 */
-    --color-code-muted: #c9cdd8; /* 9,3:1 */
-    --color-code-accent: #85ced1; /* 8,3:1 */
-    --color-code-bar: #85ced1;
-    --color-code-focus: #85ced1;
-    --color-code-rule: #46536f;
-
-    /* Prompt Laboratuvarı parça renkleri: lacivert kartta (#2F3E5B) en az 4,5:1 */
-    --color-part-role: #c4b5fd;
-    --color-part-goal: #6fd3c2;
-    --color-part-context: #e2c27a;
-    --color-part-constraints: #ff9aa5;
-    --color-part-examples: #9cc7f2;
-    --color-part-output: #b5db7a;
-    --color-part-dropped: #aab2c0;
-
-    --color-error: #ff8a80; /* kartta 4,7:1 */
-    --color-success: #7dd3a0; /* kartta 6,0:1 */
-    --color-warning: #f2b661; /* kartta 5,9:1 */
-  }
-}

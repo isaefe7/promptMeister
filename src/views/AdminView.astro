@@ -1,0 +1,130 @@
+---
+/**
+ * Community moderation (noindex). Only accounts listed in public.admins can use it: the page asks
+ * public.is_admin() and the database refuses everything else anyway (RLS and the review function).
+ * Without a stored session the Supabase SDK is not loaded. Logic: src/scripts/admin.ts.
+ */
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale, intlLocale, pathTo } from '../i18n';
+import { supabaseConfig } from '../lib/auth-config';
+import { listProfiles } from '../lib/syntaprompt/compiler/index';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const a = t.community.admin;
+const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'generic' ? t.lab.extras.adapt.genericTarget : p.name]));
+---
+
+<PageHeader title={a.title} lead={a.lead} />
+
+<Section>
+  <div
+    class="admin"
+    data-admin
+    data-strings={JSON.stringify(a)}
+    data-labels={JSON.stringify(t.common.prompt.labels)}
+    data-targets={JSON.stringify(targets)}
+    data-date-locale={intlLocale[locale]}
+    data-configured={supabaseConfig ? 'on' : 'off'}
+  >
+    <p class="nojs-only">{t.auth.noScript}</p>
+    <p class="admin__note js-only" data-admin-checking>{a.checking}</p>
+    <div data-admin-signed-out hidden>
+      <p>{a.signedOut}</p>
+      <p><a class="btn btn--primary" href={pathTo('login', locale)}>{a.login}</a></p>
+    </div>
+    <p data-admin-denied hidden>{a.notAdmin}</p>
+    <div class="admin__body" data-admin-body hidden>
+      <div class="field admin__filter">
+        <label class="field__label" for="admin-filter">{a.filter}</label>
+        <select class="input" id="admin-filter" data-admin-filter>
+          <option value="pending">{a.filters.pending}</option>
+          <option value="approved">{a.filters.approved}</option>
+          <option value="rejected">{a.filters.rejected}</option>
+        </select>
+      </div>
+      <p class="admin__status" role="status" data-admin-status></p>
+      <ol class="admin__list" data-admin-list></ol>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initAdmin } from '../scripts/admin';
+
+  initAdmin();
+</script>
+
+<style is:global>
+  /* Global: the review cards are built by src/scripts/admin.ts. Classes start with admin. */
+  .admin,
+  .admin__body {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .admin__filter {
+    max-width: 20rem;
+  }
+
+  .admin__status:empty {
+    display: none;
+  }
+
+  .admin__status.is-error {
+    color: var(--color-error);
+  }
+
+  .admin__list {
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .admin-card {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+  }
+
+  .admin-card h2 {
+    font-size: var(--step-1);
+  }
+
+  .admin-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .admin-card pre {
+    margin: 0;
+    max-height: 24rem;
+    overflow: auto;
+    padding: var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--color-code-text);
+    background-color: var(--color-code-bg);
+    border-radius: var(--radius-control);
+  }
+
+  .admin-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+</style>

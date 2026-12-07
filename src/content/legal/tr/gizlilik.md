@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 Bu metin, bu siteyi ziyaret ettiğinizde, bir hesap oluşturduğunuzda ve bize e-postayla yazdığınızda kişisel verilerinize ne olduğunu açıklar. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca veri sorumlusunun aydınlatma yükümlülüğü kapsamında hazırlanmıştır.
 
-Site şu anda tanıtım sayfalarından, Prompt Kütüphanesi ve Prompt Laboratuvarı önizlemelerinden ve isteğe bağlı bir hesap sisteminden (kayıt ve giriş) oluşur. Prompt, yapay zekâ (YZ) araçlarına ne istediğinizi anlatan yazılı talimattır; kütüphane bu talimatlardan örnekler sunar. Siteyi kullanmak için hesap açmanız gerekmez. Hesap oluşturmazsanız site sizden form verisi toplamaz.
+Site şu anda tanıtım sayfalarından, Prompt Kütüphanesi, Prompt Laboratuvarı ve Topluluk önizlemelerinden ve isteğe bağlı bir hesap sisteminden (kayıt ve giriş) oluşur. Prompt, yapay zekâ (YZ) araçlarına ne istediğinizi anlatan yazılı talimattır; kütüphane bu talimatlardan örnekler sunar. Siteyi kullanmak için hesap açmanız gerekmez. Hesap oluşturmazsanız site sizden form verisi toplamaz.
 
 ## Veri sorumlusu
 
@@ -23,9 +23,9 @@ Bu site:
 
 - çerez (cookie) kullanmaz;
 - ziyaretçi sayan ya da davranış izleyen analitik araçlar, reklam araçları, izleme pikselleri veya sosyal medya eklentileri içermez;
-- yazı tiplerini kendi sunucusundan yükler; oturum açmadığınız sürece sayfalar açılırken üçüncü taraf hizmetlere istek gönderilmez.
+- yazı tiplerini kendi sunucusundan yükler; oturum açmadığınız sürece sayfalar açılırken üçüncü taraf hizmetlere istek gönderilmez. Tek istisna Topluluk sayfasıdır (ve Topluluk'tan Laboratuvar'da açtığınız bir prompt): yayımlanmış paylaşımlar Supabase'den okunur, bu sırada IP adresiniz Supabase'e ulaşır.
 
-Tarayıcınızda bilgi yalnızca siz giriş yaptığınızda saklanır: oturumunuzun açık kalması için gereken oturum bilgisi (erişim anahtarı ve yenileme anahtarı) tarayıcınızın yerel depolama (localStorage) alanına yazılır. Bu bilgi yalnızca hesap hizmetini sunmak için kullanılır, sizi izlemek için kullanılmaz ve "Çıkış Yap" düğmesine bastığınızda silinir. Giriş yapmazsanız tarayıcınızda hiçbir bilgi saklanmaz.
+Tarayıcınızın yerel depolama (localStorage) alanına yalnızca iki bilgi yazılır: giriş yaptığınızda oturumunuzun açık kalması için gereken oturum bilgisi (erişim anahtarı ve yenileme anahtarı) ve başlıktaki düğmeyle açık ya da koyu temayı seçtiğinizde bu seçim ("light" ya da "dark"). Oturum bilgisi yalnızca hesap hizmetini sunmak için kullanılır ve "Çıkış Yap" düğmesine bastığınızda silinir; tema seçimi cihazınızdan çıkmaz ve işletim sisteminizin temasını yeniden seçtiğinizde silinir. İkisi de sizi izlemek için kullanılmaz. Giriş yapmaz ve tema seçmezseniz tarayıcınızda hiçbir bilgi saklanmaz.
 
 Bu nedenle sitede çerez izni istenmez.
 
@@ -97,24 +97,15 @@ Bize yazdığınızda sizin kullandığınız e-posta hizmeti de mesajınızı i
 
 ## Prompt Laboratuvarı
 
-Prompt Laboratuvarı'nda doldurduğunuz alanlar ve yapıştırdığınız prompt yalnızca tarayıcınızda işlenir: kalite kontrolü, promptun parçalara ayrılması, bir modele uygun biçime dönüştürülmesi, token sayımı ve maliyet hesabı cihazınızda yapılır. Prompt bu işlemler için hiçbir sunucuya ve hiçbir YZ modeline gönderilmez, tarayıcınızda da saklanmaz; sayfayı kapattığınızda silinir.
+Laboratuvar'da yazdıklarınız tarayıcınızda işlenir; hiçbir sunucuya ya da YZ modeline gönderilmez. Giriş yapıp "Kaydet"e basarsanız başlık, form alanları, değişken değerleri (hassas işaretlediğiniz değerler hariç) ve model seçiminiz, size yeniden gösterilmek amacıyla hesabınıza kaydedilir (KVKK m.5/2-(c), GDPR m.6/1-(b)). Kayıtlar Supabase'in İrlanda'daki sunucularında tutulur (KVKK m.9); yalnızca siz görürsünüz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz. "Sil" düğmesiyle ya da hesabınızı silerek kaldırabilirsiniz. Promptlarınıza kişisel veri, parola ya da API anahtarı yazmayın.
 
-### Promptlarınızı kaydettiğinizde
+### Toplulukta paylaştığınızda
 
-Giriş yaptıysanız ve "Kaydet" düğmesine basarsanız şu veriler hesabınıza bağlı olarak saklanır:
-
-- verdiğiniz başlık ve formdaki alanlar (rol, bağlam, görev adımları, örnekler, kısıtlar, çıktı formatı, çıkış yolu ve girdi),
-- "Modele uyarla" bölümünde doldurduğunuz değişken değerleri (hassas olarak işaretlediğiniz değerler kaydedilmez, tarayıcınızdan çıkmaz),
-- seçtiğiniz hedef model ve sıkıştırma ayarı,
-- oluşturulma ve son değişiklik zamanı.
-
-Bu verileri yalnızca kaydettiğiniz promptları size yeniden gösterebilmek için işleriz. Hukuki sebep, KVKK m.5/2-(c) bendindeki sözleşmenin kurulması ve ifası için zorunluluktur (GDPR madde 6/1-(b)). Kaydettiğiniz promptları yalnızca siz görebilirsiniz; başkalarıyla paylaşılmaz, yayımlanmaz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz. Kayıtlı bir promptu Laboratuvar'daki "Sil" düğmesiyle istediğiniz an silebilirsiniz; hesabınızı sildiğinizde kayıtlı promptlarınızın hepsi de silinir. Kayıtlar, hesap verileri gibi Supabase'in İrlanda'daki (Avrupa Birliği) sunucularında tutulur; aktarım KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır.
-
-Promptlarınıza kişisel veri, parola ya da API anahtarı yazmamanızı öneririz.
+Kayıtlı bir promptta "Toplulukta paylaş"a basarsanız kaydın o anki başlığı ve form alanları, kullanıcı adınız ve seçtiğiniz model bir yöneticinin incelemesine gönderilir; değişken değerleri paylaşılmaz. Yönetici onaylarsa bu bilgiler yayın tarihiyle birlikte Topluluk sayfasında herkese açık yayımlanır; reddederse paylaşım yayımlanmaz ve varsa yönetici notunu yalnızca siz görürsünüz. Paylaşmak sizin seçiminizdir (KVKK m.5/2-(c), GDPR m.6/1-(b)). Paylaşımı "Paylaşımı geri çek" düğmesiyle, kaydı silerek ya da hesabınızı silerek istediğiniz an kaldırabilirsiniz. Yayımlanan bir promptu başkaları kopyalayabileceği için kaldırdıktan sonra başka yerlerde kopyaları kalabilir.
 
 ## Gelecekteki özellikler
 
-Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ve Topluluk (prompt paylaşımı ve katkı) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
+Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ile Topluluk'un paylaşım dışındaki özellikleri (sürüm geçmişi, katkı önerileri, profiller) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
 
 Bugünden taahhüt ettiğimiz ilke şudur: yazdığınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz.
 

@@ -99,10 +99,11 @@ const sections: Record<FeatureKey, Feature> = {
   community: {
     anchor: 'community',
     name: 'Community',
-    status: 'soon',
+    status: 'preview',
     summary:
       "The section where you will share your prompts, improve others' prompts together and learn from each other. Shared content will go through moderation, that is, a check against the rules before it is published.",
     points: [
+      'The first step is live: you can send a prompt you saved in the Lab with “Share to Community”; once an administrator approves it, it is published on the Community page with your nickname.',
       'Every change to a prompt you share will be kept in its version history; you will be able to go back to an earlier version.',
       "You will be able to contribute to someone else's prompt with a PR (pull request). A PR means sending the change you want to make to a prompt as a suggestion that its owner can review and accept.",
       'Badges and scores will be awarded against transparent criteria; anyone will be able to see why a badge was earned.',
@@ -161,8 +162,8 @@ const features = {
   title: 'Features',
   lead: 'Prompt Meister will have six sections that help you learn how to get the result you want when working with artificial intelligence (AI). A prompt is the instruction text you write to get AI to do a task; each section will take on one step towards writing that text better.',
   notice: {
-    title: 'The Prompt Library, Learn and Prompt Lab previews are live',
-    body: 'Arena, Q&A and Community are in development, which is why they carry the “Coming soon” label. Below, we describe the live previews and how we plan the remaining sections to work.',
+    title: 'The Prompt Library, Learn, Prompt Lab and Community previews are live',
+    body: 'Arena and Q&A are in development, which is why they carry the “Coming soon” label. Below, we describe the live previews and how we plan the remaining sections to work.',
   },
   tocTitle: 'On this page',
   labels: {
@@ -172,6 +173,7 @@ const features = {
     libraryCta: 'Explore the library',
     learnCta: 'Explore Learn packages',
     labCta: 'Open Prompt Lab',
+    communityCta: 'Browse shared prompts',
   },
   sections,
   loop: {

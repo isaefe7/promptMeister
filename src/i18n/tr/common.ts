@@ -112,6 +112,11 @@ const common = {
     languageSwitcher: 'Dil seçimi',
     accountMenu: 'Hesap menüsü',
   },
+  theme: {
+    /** Erişilebilir ad: düğme her zaman geçilecek temayı söyler. */
+    toDark: 'Koyu temaya geç',
+    toLight: 'Açık temaya geç',
+  },
   language: {
     /** Visible label of the switcher button; the current language code follows it. */
     label: 'Dil',

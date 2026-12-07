@@ -1,0 +1,61 @@
+import type tr from '../tr/community';
+
+/** Community (shared prompts) and the administrators' review screen. The scripts fill {name} placeholders. */
+const community: typeof tr = {
+  meta: {
+    title: 'Community',
+    description: 'Prompts that Prompt Meister users built in the Prompt Lab and shared, approved by the administrators.',
+  },
+  title: 'Community',
+  lead: 'Prompts that our users built in the Prompt Lab and shared. An administrator reviews every share before it is published.',
+  notice: {
+    title: 'Preview: shared prompts only, for now',
+    body: 'Other Community features, such as version history, contribution suggestions and profiles, are in development. To share your own prompt, save it in the Lab and press “Share to Community”.',
+  },
+  labCta: 'Go to the Lab',
+  noJs: 'JavaScript is needed to see the shared prompts.',
+  list: {
+    loading: 'Loading shared prompts…',
+    empty: 'Nothing has been published yet. You can be the first: save a prompt in the Lab and press “Share to Community”.',
+    error: 'The shared prompts could not be loaded. Check your connection and reload the page.',
+    notConfigured: 'Community is not available at the moment.',
+    searchLabel: 'Search shared prompts',
+    searchPlaceholder: 'Title, author or text',
+    count: '{n} shared prompts',
+    noMatch: 'No shared prompt matches your search.',
+    by: 'Shared by {author}',
+    published: 'Published: {date}',
+    target: 'Written for: {target}',
+    show: 'Show the prompt',
+    copy: 'Copy',
+    copied: 'Copied',
+    openInLab: 'Open in the Lab',
+    report: 'Something wrong? Write to support@prompt-meister.com.',
+  },
+  admin: {
+    meta: { title: 'Community moderation', description: 'Review screen for shared prompts.' },
+    title: 'Community moderation',
+    lead: 'Review shared prompts. Approved ones are published in Community for everyone; rejected ones are shown only to their author, with your note.',
+    checking: 'Checking your access…',
+    signedOut: 'Log in to use this page.',
+    login: 'Log in',
+    notAdmin: 'This page is for administrators only.',
+    filter: 'Show',
+    filters: { pending: 'Awaiting approval', approved: 'Published', rejected: 'Rejected' },
+    empty: 'Nothing in this group.',
+    loading: 'Loading…',
+    submitted: 'Submitted: {date}',
+    reviewed: 'Last decision: {date}',
+    author: 'Author: {author}',
+    target: 'Model: {target}',
+    noteLabel: 'Note to the author (when rejecting, optional)',
+    approve: 'Approve and publish',
+    reject: 'Reject',
+    unpublish: 'Take down',
+    approved: '"{title}" was published.',
+    rejected: '"{title}" was rejected.',
+    error: 'That did not work. Reload the page and try again.',
+  },
+};
+
+export default community;
