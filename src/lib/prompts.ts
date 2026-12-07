@@ -3,6 +3,7 @@ import { LEVEL_ORDER } from '../data/taxonomy';
 import { intlLocale, locales, type Locale } from '../i18n/config';
 import { promptPath } from '../i18n/routes';
 import { assertVariablesConsistent, type PromptParts } from './prompt';
+import { partsFromCard } from './prompt-input';
 
 export type PromptEntry = CollectionEntry<'prompts'>;
 
@@ -29,17 +30,7 @@ export async function promptAlternates(entry: PromptEntry): Promise<Partial<Reco
 }
 
 export function toPromptParts(entry: PromptEntry): PromptParts {
-  const data = entry.data;
-  return {
-    role: data.role,
-    context: data.context,
-    instructions: data.instructions,
-    examples: data.examples,
-    constraints: data.constraints,
-    outputFormat: data.outputFormat,
-    exitPath: data.exitPath,
-    input: data.input,
-  };
+  return partsFromCard(entry.data);
 }
 
 /**
