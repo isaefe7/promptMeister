@@ -112,6 +112,11 @@ const common = {
     languageSwitcher: 'Language selection',
     accountMenu: 'Account menu',
   },
+  theme: {
+    /** Accessible name: the button always names the theme it switches to. */
+    toDark: 'Switch to dark theme',
+    toLight: 'Switch to light theme',
+  },
   language: {
     /** Visible label of the switcher button; the current language code follows it. */
     label: 'Language',

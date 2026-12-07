@@ -71,6 +71,18 @@ const hreflang = noindex ? {} : exact;
     />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Apply the stored theme before the first paint. Keep the key in sync with THEME_KEY in src/scripts/theme.ts.
+      try {
+        var theme = window.localStorage.getItem('pm-theme');
+        var root = document.documentElement;
+        if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        root.dataset.currentTheme =
+          theme === 'light' || theme === 'dark'
+            ? theme
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+      } catch {}
       // Hide the header's guest links until AuthNav knows the state, only when a session is stored.
       // Keep the key in sync with AUTH_STORAGE_KEY in src/lib/auth-config.ts.
       try {

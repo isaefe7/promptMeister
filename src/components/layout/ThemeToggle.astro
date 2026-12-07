@@ -1,0 +1,75 @@
+---
+/**
+ * Light/dark switch next to the language switcher. Without a stored choice the site follows the operating system
+ * (prefers-color-scheme). A click sets <html data-theme> and keeps the choice in localStorage under "pm-theme"
+ * (owner decision 07.12.2026; the only other stored item is the Supabase session). BaseLayout applies the stored
+ * choice before the page is painted, so there is no flash. Hidden without JavaScript, since it could not work.
+ */
+import { getDictionary, getLocale } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+
+const t = getDictionary(getLocale(Astro));
+---
+
+<button
+  type="button"
+  class="theme-toggle js-only"
+  data-theme-toggle
+  data-label-dark={t.common.theme.toDark}
+  data-label-light={t.common.theme.toLight}
+  aria-label={t.common.theme.toDark}
+>
+  <span class="theme-toggle__icon theme-toggle__icon--moon"><Icon name="moon" size={20} /></span>
+  <span class="theme-toggle__icon theme-toggle__icon--sun"><Icon name="sun" size={20} /></span>
+</button>
+
+<script>
+  import { initThemeToggle } from '../../scripts/theme';
+
+  initThemeToggle();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--touch-target);
+    block-size: var(--touch-target);
+    padding: 0;
+    color: var(--color-ink);
+    background: transparent;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover {
+    background-color: var(--color-accent-soft);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Narrow bars: a little smaller so the logo keeps its name. */
+  @media (max-width: 30rem) {
+    .theme-toggle {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+    }
+  }
+
+  /* The icon shows the theme you would switch to. */
+  .theme-toggle__icon--sun {
+    display: none;
+  }
+
+  :global(:root[data-current-theme='dark']) .theme-toggle__icon--sun {
+    display: inline-flex;
+  }
+
+  :global(:root[data-current-theme='dark']) .theme-toggle__icon--moon {
+    display: none;
+  }
+</style>
