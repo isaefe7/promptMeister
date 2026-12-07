@@ -45,7 +45,12 @@ techniques:
   - yapilandirilmis-cikti
 useCase: veri-analizi
 level: orta
+modelNotes:
+  - model: Örnek sırası yanlılığı (recency / order bias)
+    note: Özellikle küçük modeller, örnek listesinin en sonunda gördükleri etiketi belirsiz girdilerde daha sık seçme eğilimi gösterebilir. Örnek sayısını artırdığınızda etiketleri tek bir blok hâlinde değil, karışık sırada dizin.
+  - model: Sıcaklık ayarı (temperature)
+    note: Sınıflandırma görevlerinde sıcaklığı 0 yapmak, aynı yorum listesinin her çalıştırmada aynı etiketleri almasını sağlar.
 cautions:
   - Gerçek yorumlardaki ad, telefon ve adres gibi kişisel verileri prompta eklemeden önce silin.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

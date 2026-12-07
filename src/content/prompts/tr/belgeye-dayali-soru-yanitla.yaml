@@ -58,9 +58,14 @@ techniques:
   - kisitlar-ve-cikis-yolu
 useCase: arastirma
 level: orta
+modelNotes:
+  - model: Uzun bağlam penceresi (long context window)
+    note: Çok uzun belgelerde modeller metnin başındaki ve sonundaki bilgilere, ortadaki bölümlerden daha çok ağırlık verebilir; buna ortada kaybolma etkisi (lost in the middle) denir. Belge çok uzunsa yalnızca soruyla ilgili bölümleri vermek ya da soruyu belgeden sonra tekrarlamak doğruluğu artırır.
+  - model: Sıcaklık ayarı (temperature)
+    note: Parametre ayarlayabildiğiniz araçlarda sıcaklığı (yanıtın değişkenliğini belirleyen ayar) düşük tutmak (0–0,2), modelin alıntıları kendi cümleleriyle değiştirme eğilimini azaltır.
 cautions:
   - Alıntıları belgeyle karşılaştırın; model bir alıntıyı zaman zaman değiştirerek ya da iki cümleyi birleştirerek aktarabilir.
   - Hukuki, tıbbi ya da mali belgelerde bu yanıt bir uzman görüşünün yerini tutmaz.
   - Kişisel ya da gizli bilgi içeren belgeleri paylaşmadan önce bu bilgileri çıkarın.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

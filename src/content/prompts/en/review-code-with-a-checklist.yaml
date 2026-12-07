@@ -69,9 +69,14 @@ techniques:
   - yapilandirilmis-cikti
 useCase: kod
 level: orta
+modelNotes:
+  - model: Reasoning models
+    note: Reasoning models dig deeper into edge cases such as empty inputs, division by zero and race conditions. Because language models often miscount line numbers by a line or two, having the function name in the Location column makes findings easier to locate.
+  - model: Context size
+    note: Pasting many files at once can make a review shallow; sharing only the changed function and the types it directly calls produces sharper findings.
 cautions:
   - Read the suggested fixes and run them in a test environment before applying them; suggestions can introduce new bugs.
   - If the code contains passwords, API keys, access tokens or customer data, remove them before pasting it into the prompt.
   - The model's review is no substitute for code review within your team or for automated tests.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

@@ -11,6 +11,18 @@ instructions:
   - For each task, write the owner and the deadline given in the notes.
   - Separate the decisions taken from the tasks and collect them in their own list.
   - Merge repeated notes that describe the same task into a single row.
+examples:
+  - input: |-
+      - budget sheet needs updating, finance team
+      - decision: no printed brochure this quarter
+    output: |-
+      Actions
+      | Task | Owner | Deadline |
+      | --- | --- | --- |
+      | Update the budget sheet | finance team | not specified |
+
+      Decisions
+      - No printed brochure will be produced this quarter.
 constraints:
   - Take owner and date information only from the notes.
   - Write owners as they appear in the notes (team name or role).
@@ -55,8 +67,13 @@ techniques:
   - yapilandirilmis-cikti
 useCase: is-ve-operasyon
 level: baslangic
+modelNotes:
+  - model: Relative dates in smaller models
+    note: Smaller and local models sometimes shift relative phrases such as "next Wednesday" by a day; writing the day of the week alongside the meeting date ("Tuesday 3 March 2026") reduces calendar errors.
+  - model: Pasting into spreadsheets
+    note: If you plan to paste the result straight into a spreadsheet, you can ask for tab-separated lines (TSV) instead of a Markdown table in the output format.
 cautions:
   - If the notes contain people's names or contact details, replace them with roles or team names before pasting them into the prompt.
   - Check the dates the model calculates against a calendar.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

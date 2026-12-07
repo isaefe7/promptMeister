@@ -52,9 +52,14 @@ techniques:
   - prompt-injection-savunmasi
 useCase: kod
 level: ileri
+modelNotes:
+  - model: Sistem ve kullanıcı mesajı ayrımı (system / user roles)
+    note: Sohbet ekranında kurallar ve veri aynı mesajda gönderilir. Bir yazılım geliştirirken ise görev ve kısıtları sistem mesajına (system prompt), dışarıdan gelen metni yalnızca kullanıcı mesajına yerleştirmek talimat ile veri arasına daha güçlü bir sınır çeker.
+  - model: Küçük ve açık ağırlıklı modeller (small and open-weight models)
+    note: Parametre sayısı düşük modeller, sahte kapanış etiketlerine veya başka bir dilde gizlenmiş komutlara karşı genellikle daha kırılgandır; bu modellerde çıktıyı uygulama katmanında ayrıca doğrulamak daha da önemlidir.
 cautions:
   - Bu prompt yalnızca savunma ve eğitim içindir. Örnekteki saldırı cümlesi, böyle bir girişimin nasıl tanınacağını göstermek için yazıldı.
   - Prompt düzeyindeki önlemler tek başına yeterli değildir. Model çıktısını HTML'e dönüştürmeden önce temizleyin, modele yalnızca görevi için gereken araçları ve yetkileri verin, iade ya da ödeme gibi kritik işlemleri insan onayına bağlayın.
   - Gelen metinlerdeki ad, adres, telefon ve sipariş bilgileri gibi kişisel verileri bir YZ hizmetine göndermeden önce silin ya da maskeleyin.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: true

@@ -53,9 +53,14 @@ techniques:
   - prompt-injection-savunmasi
 useCase: kod
 level: ileri
+modelNotes:
+  - model: System and user role separation
+    note: In a chat window, the rules and the data travel in a single message. When building an application, placing the task and constraints in the system prompt and passing outside text only in the user message draws a firmer boundary between instructions and data.
+  - model: Small and open-weight models
+    note: Smaller models are often more vulnerable to fake closing tags or commands hidden in another language, making application-level checks on their output even more important.
 cautions:
   - This prompt is for defence and training only. The attack sentence in the example was written to show how such an attempt can be recognised.
   - Measures at prompt level are not enough on their own. Sanitise the model's output before turning it into HTML, give the model only the tools and permissions its task needs, and require human approval for critical actions such as refunds or payments.
   - Delete or mask personal data in incoming texts, such as names, addresses, phone numbers and order details, before sending them to an AI service.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: true

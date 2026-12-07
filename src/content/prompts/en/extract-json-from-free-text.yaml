@@ -12,6 +12,9 @@ instructions:
   - Convert dates and times to the format given in the schema. For dates with no year, use the year {{default_year}}.
   - Write the price as a number only; remove the currency symbol and any thousands separators.
   - Before returning the JSON, check that every field in the schema is present and has the correct type.
+examples:
+  - input: Free jazz concert at Clifton Community Hall this Sunday at 7.30pm. Doors open to all, no booking needed.
+    output: '{"event_name":"Jazz concert","date":null,"start_time":"19:30","city":null,"venue":"Clifton Community Hall","price_gbp":0,"registration_required":false}'
 constraints:
   - Use the field names exactly as they appear in the schema, without changing them.
   - Use 0 for price_gbp when an event is explicitly described as free, and null when the announcement does not mention a price at all.
@@ -61,8 +64,13 @@ techniques:
   - kisitlar-ve-cikis-yolu
 useCase: veri-analizi
 level: orta
+modelNotes:
+  - model: Structured output / JSON mode
+    note: When calling an API or developer tool that supports native JSON schema enforcement, passing the schema there as well stops extra prose around the object and prevents syntax errors.
+  - model: Temperature setting
+    note: Keeping temperature at or near 0 for extraction tasks helps field values and null decisions stay consistent across runs.
 cautions:
   - Before using the output, check with a JSON validator that it fits the schema; models sometimes produce invalid JSON.
   - If the text contains personal data such as names, phone numbers or addresses, delete it before adding the text to the prompt.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

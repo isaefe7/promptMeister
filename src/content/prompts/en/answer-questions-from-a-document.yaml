@@ -59,9 +59,14 @@ techniques:
   - kisitlar-ve-cikis-yolu
 useCase: arastirma
 level: orta
+modelNotes:
+  - model: Long context windows
+    note: In very long documents, models tend to give more weight to information near the start and the end than to passages in the middle, an effect known as "lost in the middle". When a document is long, passing only the relevant sections or repeating the question after the document improves accuracy.
+  - model: Temperature setting
+    note: Where you can adjust parameters, keeping the temperature (the setting that controls how much answers vary) low (0 to 0.2) makes the model less likely to paraphrase quotations instead of copying them verbatim.
 cautions:
   - Check the quotations against the document; the model may occasionally alter a quotation or merge two sentences into one.
   - For legal, medical or financial documents, this answer is no substitute for expert advice.
   - Remove any personal or confidential information from a document before you share it.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

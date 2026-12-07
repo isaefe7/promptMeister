@@ -40,7 +40,12 @@ techniques:
   - kisitlar-ve-cikis-yolu
 useCase: egitim
 level: baslangic
+modelNotes:
+  - model: Local context in examples
+    note: Models often fall back on textbook or US-centric everyday examples (such as baseball or Fahrenheit). Naming the student's curriculum or local setting in the context makes the examples feel familiar.
+  - model: Temperature setting
+    note: A moderate temperature (0.5 to 0.7) keeps analogies natural and varied, whereas very high values can make the one-sentence definition less precise.
 cautions:
   - Check scientific facts against a textbook or with a teacher; the model can produce incorrect information.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: true

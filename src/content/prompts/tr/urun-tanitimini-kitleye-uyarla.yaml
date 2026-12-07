@@ -52,7 +52,12 @@ techniques:
   - uslup-uyarlama
 useCase: pazarlama
 level: baslangic
+modelNotes:
+  - model: Sıcaklık ve üslup çeşitliliği (temperature)
+    note: Aynı ürün için farklı açılış cümleleri denemek istediğinizde sıcaklığı orta-yüksek bir değere (0,7 civarı) getirmek üslup çeşitliliğini artırır; ancak ölçü ve garanti gibi sayısal bilgileri her zaman kaynak metinle karşılaştırın.
+  - model: Kalıplaşmış reklam dili
+    note: Sohbet modelleri "eşsiz" ya da "devrim niteliğinde" gibi abartılı sıfatlara sık başvurur. Kısıtlardaki somut fayda kuralına ek olarak istemediğiniz klişe kelimeleri açıkça belirtmek metni doğal tutar.
 cautions:
   - Metindeki her özelliği ve rakamı ürün bilgisiyle karşılaştırın; tanıtım metnindeki yanlış bir bilgi tüketiciyi yanıltabilir.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

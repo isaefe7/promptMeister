@@ -15,6 +15,16 @@ instructions:
   - State clearly what the company can do now, according to the policy.
   - If the customer needs to take any steps, list them in order, in short sentences.
   - End the reply with a polite, forward-looking closing sentence.
+examples:
+  - input: I want to return my order for a refund, but I cannot find my order number. Can you sort this out straight away?
+    output: |-
+      Hello,
+      We would be glad to help you with your return. Under our policy, unused items can be returned within 14 days of delivery.
+      So that we can locate your order and start the return, could you share the full name or delivery postcode used when ordering? As soon as we find it, we will send over the return steps.
+      Kind regards.
+
+      Agent note
+      - The customer's order number is missing; check the matching order and confirm it is within the 14-day window.
 constraints:
   - Keep the reply to 120 words at most.
   - Address the customer as "you"; use calm, respectful and plain language.
@@ -59,8 +69,13 @@ techniques:
   - kisitlar-ve-cikis-yolu
 useCase: musteri-destegi
 level: baslangic
+modelNotes:
+  - model: Using a system prompt
+    note: If your team reuses this template throughout the day, keeping the role, policy and constraints in a fixed system prompt and sending only the customer message each time improves tone consistency and saves tokens.
+  - model: Over-apologising in chat models
+    note: Many chat models apologise repeatedly by default. If your house style calls for a more direct tone, add a constraint such as "apologise at most once".
 cautions:
   - Before pasting into the prompt, delete personal data such as the customer's name, phone number, address and order details, or replace them with general wording.
   - Read the draft and compare it with the policy before sending it; correct anything that contradicts the policy.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

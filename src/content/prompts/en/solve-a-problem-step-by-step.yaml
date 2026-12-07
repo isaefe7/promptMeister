@@ -48,8 +48,10 @@ level: orta
 modelNotes:
   - model: Reasoning models
     note: These models are designed to think step by step on their own before answering. Adding "think step by step" may make little difference; even so, having the solution written out in visible steps still helps you check the result.
+  - model: Arithmetic and code execution tools
+    note: Because language models predict text rather than computing numbers directly, they can set up the right method yet slip on multi-digit arithmetic; interfaces with a built-in code execution or calculator tool handle numerical steps more reliably.
 cautions:
   - Check the result yourself as well; a model can make calculation errors even when it shows the intermediate steps clearly.
   - Intermediate steps make the answer longer and use more tokens (the small pieces of text a model processes). For simple one-step questions, this structure may not be needed.
-updated: 2026-12-06
+updated: 2026-12-07
 featured: true

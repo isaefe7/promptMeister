@@ -62,8 +62,13 @@ techniques:
   - gorev-ayristirma
 useCase: is-ve-operasyon
 level: ileri
+modelNotes:
+  - model: Akıl yürütme modelleri (reasoning models)
+    note: Çok aşamalı planlarda hangi görevin hangisini beklediğini kurarken akıl yürütme modelleri, döngüsel ya da çelişkili bağımlılıkları standart sohbet modellerine göre daha tutarlı biçimde yakalar.
+  - model: Yanıt uzunluğu sınırı (max tokens)
+    note: Kalabalık tablolar uzun çıktı üretir ve yanıt yarıda kesilebilir. Böyle bir durumda tüm planı tek seferde yazdırmak yerine önce aşama başlıklarını onaylatıp sonra her aşamanın tablosunu ayrı mesajda isteyebilirsiniz.
 cautions:
   - Süre tahminleri modelin genel varsayımlarına dayanır. Planı ekibinizle gözden geçirin ve kendi deneyiminize göre düzeltin.
   - Müşteri listeleri ya da sözleşme ayrıntıları gibi kuruma özel bilgileri prompta eklemeden önce genelleştirin.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

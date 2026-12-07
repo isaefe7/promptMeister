@@ -53,7 +53,12 @@ techniques:
   - uslup-uyarlama
 useCase: pazarlama
 level: baslangic
+modelNotes:
+  - model: Temperature and style variety
+    note: Setting a slightly higher temperature (around 0.7) helps when you want several alternative openings for the same product, though you should always check measurements and warranty figures against the source facts.
+  - model: Stock advertising phrases
+    note: Chat models often reach for clichés such as "game-changing" or "unmatched". Naming any overused words you want avoided in the constraints keeps the copy sounding natural.
 cautions:
   - Compare every feature and figure in the copy with the product information; incorrect information in promotional copy can mislead consumers.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

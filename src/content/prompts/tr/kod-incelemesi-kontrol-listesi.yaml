@@ -68,9 +68,14 @@ techniques:
   - yapilandirilmis-cikti
 useCase: kod
 level: orta
+modelNotes:
+  - model: Akıl yürütme modelleri (reasoning models)
+    note: Sınır durumlarını (boş girdi, sıfıra bölme, yarış durumu) bulmada akıl yürütme modelleri daha derin inceleme yapar. Bununla birlikte dil modelleri satır sayarken birkaç satır kaydırabildiği için Konum sütununda işlev adını da görmek denetimi hızlandırır.
+  - model: Bağlam boyutu
+    note: Çok sayıda dosyayı tek seferde yapıştırmak incelemeyi yüzeyselleştirebilir; yalnızca değişen işlevi ve doğrudan kullandığı veri tiplerini vermek daha isabetli bulgular üretir.
 cautions:
   - Önerilen düzeltmeleri okuyun ve uygulamadan önce bir test ortamında çalıştırın; öneriler yeni hatalar içerebilir.
   - Kodda parola, API anahtarı, erişim belirteci ya da müşteri verisi varsa prompta yapıştırmadan önce çıkarın.
   - Modelin incelemesi, ekip içi kod incelemesinin ve otomatik testlerin yerini tutmaz.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

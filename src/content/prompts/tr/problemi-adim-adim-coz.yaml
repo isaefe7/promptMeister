@@ -47,8 +47,10 @@ level: orta
 modelNotes:
   - model: Akıl yürütme modelleri (reasoning models)
     note: Bu modeller yanıt vermeden önce kendiliğinden adım adım düşünecek biçimde tasarlanmıştır. Ayrıca "adım adım düşün" demek fark yaratmayabilir; yine de çözümü görünür adımlarla yazdırmak, sonucu denetlemeniz için işe yarar.
+  - model: Hesaplama ve kod çalıştırma aracı (code execution)
+    note: Dil modelleri metin tahmin ederek çalıştığı için çok basamaklı çarpma ya da bölme işlemlerinde yöntemi doğru kursa bile işlem hatası yapabilir; kod çalıştırma veya hesap makinesi aracı bulunan arayüzlerde sayısal adımlar daha güvenilirdir.
 cautions:
   - Sonucu kendiniz de kontrol edin; model ara adımları düzgün gösterse bile hesaplama hatası yapabilir.
   - Ara adımlar yanıtı uzatır ve daha fazla token (modelin metni işlerken kullandığı küçük metin parçaları) harcar. Tek adımlık basit sorularda bu yapıya gerek olmayabilir.
-updated: 2026-12-06
+updated: 2026-12-07
 featured: true

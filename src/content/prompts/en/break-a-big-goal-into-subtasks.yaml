@@ -63,8 +63,13 @@ techniques:
   - gorev-ayristirma
 useCase: is-ve-operasyon
 level: ileri
+modelNotes:
+  - model: Reasoning models
+    note: When working out which task depends on which across several phases, reasoning models catch circular or conflicting dependencies more reliably than standard chat models.
+  - model: Output length limit (max tokens)
+    note: Detailed tables produce long answers that can be cut short. If the output stops mid-table, ask the model to agree the phase headings first and then generate each phase's table in a separate turn.
 cautions:
   - Time estimates rest on the model's general assumptions. Review the plan with your team and adjust it based on your own experience.
   - Generalise organisation-specific details such as customer lists or contract terms before adding them to the prompt.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

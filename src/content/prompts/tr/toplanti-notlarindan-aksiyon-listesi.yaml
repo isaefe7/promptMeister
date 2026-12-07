@@ -10,6 +10,18 @@ instructions:
   - Her iş için notlarda geçen sorumluyu ve son tarihi yaz.
   - Alınan kararları işlerden ayır ve ayrı bir listede topla.
   - Aynı işi anlatan tekrar eden notları tek satırda birleştir.
+examples:
+  - input: |-
+      - bütçe tablosu güncellenecek, finans ekibi
+      - karar: basılı broşür bu çeyrekte yapılmayacak
+    output: |-
+      Aksiyonlar
+      | İş | Sorumlu | Son tarih |
+      | --- | --- | --- |
+      | Bütçe tablosunu güncelle | finans ekibi | belirtilmedi |
+
+      Kararlar
+      - Basılı broşür bu çeyrekte yapılmayacak.
 constraints:
   - Sorumlu ve tarih bilgisini yalnızca notlardan al.
   - Sorumluları notlarda geçtiği biçimde yaz (ekip adı ya da rol).
@@ -54,8 +66,13 @@ techniques:
   - yapilandirilmis-cikti
 useCase: is-ve-operasyon
 level: baslangic
+modelNotes:
+  - model: Küçük modellerde göreli tarih hesabı
+    note: Küçük ve yerel modeller "gelecek çarşamba" gibi ifadeleri takvim gününe çevirirken bir gün kaydırabilir; toplantı tarihini haftanın günüyle birlikte yazmak ("3 Mart 2026 Salı" gibi) hatayı azaltır.
+  - model: Tablo kopyalama biçimi
+    note: Çıktıyı doğrudan bir hesap tablosu programına yapıştıracaksanız çıktı formatında Markdown tablosu yerine noktalı virgül ya da sekme ayracıyla (TSV) ayrılmış satırlar isteyebilirsiniz.
 cautions:
   - Notlarda kişilerin adları ya da iletişim bilgileri varsa prompta yapıştırmadan önce bunları rol ya da ekip adlarıyla değiştirin.
   - Modelin hesapladığı tarihleri bir takvimden kontrol edin.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

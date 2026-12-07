@@ -78,6 +78,11 @@ describe.each(prompts)('$name', ({ file, data }) => {
     expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
     expect(text).not.toMatch(/\b(sk|pk|api|key)[-_][A-Za-z0-9]{12,}/i);
   });
+
+  it('includes at least one model note', () => {
+    const notes = data.modelNotes as { model?: string; note?: string }[] | undefined;
+    expect(notes?.length ?? 0).toBeGreaterThan(0);
+  });
 });
 
 describe.each(locales)('library as a whole (%s)', (locale) => {
@@ -115,12 +120,25 @@ describe('translations', () => {
     for (const [key, data] of byKey(locale)) {
       const original = originals.get(key);
       expect(original, key).toBeDefined();
-      expect([data.techniques, data.useCase, data.level, String(data.updated), data.featured ?? false], key).toEqual([
+      expect(
+        [
+          data.techniques,
+          data.useCase,
+          data.level,
+          String(data.updated),
+          data.featured ?? false,
+          (data.examples as unknown[] | undefined)?.length ?? 0,
+          (data.modelNotes as unknown[] | undefined)?.length ?? 0,
+        ],
+        key,
+      ).toEqual([
         original?.techniques,
         original?.useCase,
         original?.level,
         String(original?.updated),
         original?.featured ?? false,
+        (original?.examples as unknown[] | undefined)?.length ?? 0,
+        (original?.modelNotes as unknown[] | undefined)?.length ?? 0,
       ]);
     }
   });

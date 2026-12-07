@@ -68,8 +68,13 @@ techniques:
   - oz-degerlendirme
 useCase: yaratici-yazarlik
 level: ileri
+modelNotes:
+  - model: Öz övgü yanlılığı (self-preference bias)
+    note: Modeller kendi yeniden yazdıkları metni ikinci turda cömert puanlamaya yatkındır. Daha tarafsız bir karşılaştırma için "Yeni sürüm" metnini yeni bir sohbet oturumunda, ilk taslağı göstermeden aynı ölçütlerle puanlatabilirsiniz.
+  - model: Uzun taslaklarda iki adımlı çalıştırma
+    note: Uzun metinlerde tek yanıtta hem eleştiri hem yeniden yazım istemek çıktıyı kısaltabilir; önce yalnızca değerlendirmeyi alıp onayladıktan sonra ikinci mesajda yeniden yazım istemek yazarın kontrolünü artırır.
 cautions:
   - Model kendi yeniden yazdığı metni olduğundan daha yüksek puanlayabilir. Son kararı metni kendiniz okuyarak verin.
   - Yayımlamayı düşündüğünüz özgün metinleri paylaşmadan önce kullandığınız YZ aracının veri politikasını kontrol edin.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

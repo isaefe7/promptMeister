@@ -14,6 +14,16 @@ instructions:
   - Politikaya göre şirketin şimdi ne yapabileceğini açıkça yaz.
   - Müşterinin atması gereken adımlar varsa bunları sırayla ve kısa cümlelerle yaz.
   - Yanıtı nazik ve ileriye dönük bir kapanış cümlesiyle bitir.
+examples:
+  - input: Siparişimi iptal edip ücret iadesi almak istiyorum ama sipariş numaramı bulamıyorum. Hemen yardımcı olur musunuz?
+    output: |-
+      Merhaba,
+      İade talebiniz konusunda size memnuniyetle yardımcı olmak isteriz. Politika gereği kullanılmamış ürünleri teslimden sonraki 14 gün içinde iade edebilirsiniz.
+      İşlemi başlatabilmemiz için sipariş sırasında kullandığınız ad-soyad veya teslimat tarihi bilgisini paylaşabilir misiniz? Siparişinizi bulur bulmaz iade adımlarını ileteceğiz.
+      İyi günler dileriz.
+
+      Temsilci notu
+      - Müşterinin sipariş numarası eksik; sistemde eşleşen siparişi ve 14 günlük teslim süresini doğrulayın.
 constraints:
   - Yanıt metni en fazla 120 kelime olsun.
   - Müşteriye "siz" diye hitap et; sakin, saygılı ve sade bir dil kullan.
@@ -58,8 +68,13 @@ techniques:
   - kisitlar-ve-cikis-yolu
 useCase: musteri-destegi
 level: baslangic
+modelNotes:
+  - model: Sistem mesajı (system prompt) kullanımı
+    note: Bu şablonu ekip içinde sürekli kullanacaksanız rol, politika ve kısıtları sabit sistem mesajına yerleştirip her seferinde yalnızca müşteri mesajını göndermek hem üslup tutarlılığını artırır hem token (metin parçası) tüketimini azaltır.
+  - model: Aşırı özür eğilimi
+    note: Pek çok sohbet modeli varsayılan olarak birden çok kez özür dilemeye eğilimlidir. Kurum diliniz daha doğrudan bir üslup gerektiriyorsa kısıtlara "yalnızca bir kez özür dile" kuralını ekleyebilirsiniz.
 cautions:
   - Müşterinin adı, telefon numarası, adresi ve sipariş ayrıntıları gibi kişisel verileri prompta yapıştırmadan önce silin ya da genel ifadelerle değiştirin.
   - Taslağı göndermeden önce okuyun ve politikayla karşılaştırın; çelişen bir ifade varsa düzeltin.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false

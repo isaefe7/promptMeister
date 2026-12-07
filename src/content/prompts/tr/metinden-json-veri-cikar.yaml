@@ -11,6 +11,9 @@ instructions:
   - Tarih ve saatleri şemada belirtilen biçime çevir. Yılı yazılmayan tarihlerde {{varsayılan_yıl}} yılını kullan.
   - Ücreti yalnızca sayı olarak yaz; para birimi simgesini ve binlik ayırıcıyı çıkar.
   - JSON'u döndürmeden önce şemadaki her alanın bulunduğunu ve türünün doğru olduğunu kontrol et.
+examples:
+  - input: Kadıköy Barış Manço Kültür Merkezi'nde bu pazar saat 19.30'da ücretsiz caz dinletisi var. Kapılar herkese açık, kayıt gerekmiyor.
+    output: '{"etkinlik_adi":"Caz dinletisi","tarih":null,"baslangic_saati":"19:30","sehir":null,"mekan":"Kadıköy Barış Manço Kültür Merkezi","ucret_tl":0,"on_kayit_gerekli":false}'
 constraints:
   - Alan adlarını şemadaki gibi, değiştirmeden kullan.
   - Ücretsiz olduğu açıkça yazan etkinliklerde ucret_tl için 0, ücretten hiç söz etmeyen duyurularda null kullan.
@@ -60,8 +63,13 @@ techniques:
   - kisitlar-ve-cikis-yolu
 useCase: veri-analizi
 level: orta
+modelNotes:
+  - model: Yapılandırılmış çıktı modu (structured output / JSON mode)
+    note: API ya da gelişmiş geliştirici araçları kullanırken şemayı modelin yerleşik JSON şema ayarına da tanımlamak, çıktının önüne ya da sonuna açıklama eklenmesini ve sözdizimi hatalarını önler.
+  - model: Sıcaklık ayarı (temperature)
+    note: Veri çıkarma işlerinde sıcaklığı 0 ya da 0'a yakın tutmak, alan adlarının ve null kararlarının tekrarlanan çalıştırmalarda değişmemesine yardımcı olur.
 cautions:
   - Çıktıyı kullanmadan önce bir JSON doğrulayıcıyla şemaya uyduğunu kontrol edin; modeller zaman zaman geçersiz JSON üretebilir.
   - Metinde ad, telefon ya da adres gibi kişisel veriler varsa prompta eklemeden önce silin.
-updated: 2026-11-30
+updated: 2026-12-07
 featured: false
