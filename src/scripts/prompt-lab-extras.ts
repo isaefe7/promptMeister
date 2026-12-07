@@ -25,13 +25,14 @@ import {
 import { toDownloadFilename, type LabDraft } from '../lib/prompt-lab';
 import { fetchApprovedById } from '../lib/community-api';
 import type labTr from '../i18n/tr/lab';
+import { communityAddress, MAX_TAGS } from '../lib/community-tags';
 import {
   attachCharCounter,
   initCharCounters,
   PROMPT_MAX_CHARS,
   refreshCharCounters,
 } from './char-counter';
-import type { LabStore, SavedSummary } from './lab-store';
+import { shareState, type LabStore, type SavedSummary, type ShareInfo } from './lab-store';
 
 type X = (typeof labTr)['extras'];
 type Tokens = typeof import('../lib/syntaprompt/compiler/tokens');
@@ -438,29 +439,67 @@ function setup(lab: HTMLElement, box: HTMLElement) {
                 return b;
               };
               const share = shares.get(item.id);
+              const state = share ? shareState(share) : undefined;
               const date = new Date(item.updated_at).toLocaleString(numberLocale, { dateStyle: 'medium', timeStyle: 'short' });
+              const badge = (text: string, kind: string) => el('span', { class: `lab-x-saved__status lab-x-saved__status--${kind}`, text });
+              const badges: HTMLElement[] = [];
+              if (state) {
+                badges.push(badge(fill(x.saved.state[state.kind], { version: state.version }), state.kind === 'live' ? 'approved' : state.kind === 'pending' ? 'pending' : 'rejected'));
+                if (state.update === 'pending') badges.push(badge(x.saved.state.updatePending, 'pending'));
+                if (state.update === 'rejected') badges.push(badge(x.saved.state.updateRejected, 'rejected'));
+              }
               const row = el(
                 'li',
                 {},
                 el('span', { class: 'lab-x-saved__title', text: item.title }),
-                ...(share ? [el('span', { class: `lab-x-saved__status lab-x-saved__status--${share.status}`, text: x.saved.status[share.status] })] : []),
+                ...badges,
                 el('span', { class: 'lab-x-saved__date', text: fill(x.saved.updatedAt, { date }) }),
                 button(x.saved.open, 'btn--secondary', () => void openSaved(item)),
-                button(share ? x.saved.shareAgain : x.saved.share, 'btn--secondary', () => void shareSaved(item)),
+                button(share ? x.saved.shareAgain : x.saved.share, 'btn--secondary', () => void shareSaved(item, share)),
                 ...(share ? [button(x.saved.withdraw, 'btn--ghost', () => void withdrawShare(item))] : []),
                 button(x.saved.remove, 'btn--ghost', () => void removeSaved(item)),
               );
-              if (share?.status === 'rejected' && share.review_note) row.append(el('span', { class: 'lab-x-saved__note', text: fill(x.saved.reviewNote, { note: share.review_note }) }));
+              if (state?.kind === 'live') row.append(el('span', { class: 'lab-x-saved__address', text: fill(x.saved.address, { address: communityAddress(share!.author, share!.slug) }) }));
+              if (state?.note) row.append(el('span', { class: 'lab-x-saved__note', text: fill(x.saved.reviewNote, { note: state.note }) }));
               return row;
             })
           : [el('li', { text: x.saved.none })]),
       );
     }
 
-    async function shareSaved(item: SavedSummary) {
-      if (!store || !window.confirm(fill(x.saved.shareConfirm, { title: item.title }))) return;
+    /** Asks for tags in a dialog; resolves undefined when cancelled. */
+    function askTags(item: SavedSummary, share: ShareInfo | undefined): Promise<string[] | undefined> {
+      const dialog = q<HTMLDialogElement>('[data-lab-x-share-dialog]');
+      const boxes = [...dialog.querySelectorAll<HTMLInputElement>('input[name="tag"]')];
+      const live = share && share.status === 'approved' ? share.version : 0;
+      q('[data-lab-x-share-title]').textContent = fill(x.saved.shareDialog.title, { title: item.title });
+      q('[data-lab-x-share-lead]').textContent = live ? fill(x.saved.shareDialog.updateLead, { version: live }) : x.saved.shareDialog.lead;
+      const limit = () => {
+        const full = boxes.filter((b) => b.checked).length >= MAX_TAGS;
+        for (const b of boxes) b.disabled = full && !b.checked;
+      };
+      for (const b of boxes) {
+        b.checked = share?.tags.includes(b.value) ?? false;
+        b.onchange = limit;
+      }
+      limit();
+      dialog.returnValue = '';
+      dialog.showModal();
+      return new Promise((resolve) => {
+        dialog.addEventListener(
+          'close',
+          () => resolve(dialog.returnValue === 'send' ? boxes.filter((b) => b.checked).map((b) => b.value) : undefined),
+          { once: true },
+        );
+      });
+    }
+
+    async function shareSaved(item: SavedSummary, share?: ShareInfo) {
+      if (!store) return;
+      const tags = await askTags(item, share);
+      if (!tags) return;
       try {
-        await store.share(item.id);
+        await store.share(item.id, tags);
         say(x.saved.shared);
         await refresh();
       } catch (err) {
@@ -587,10 +626,12 @@ function setup(lab: HTMLElement, box: HTMLElement) {
     };
   }
 
-  // ?community=<id> (from the Community page): load that approved share into the form.
-  const communityId = new URLSearchParams(window.location.search).get('community');
+  // ?community=<id>[&version=<n>] (from the Community page): load that approved share, or one of its versions.
+  const params = new URLSearchParams(window.location.search);
+  const communityId = params.get('community');
+  const communityVersion = Number.parseInt(params.get('version') ?? '', 10);
   if (communityId && supabaseConfig) {
-    void fetchApprovedById(supabaseConfig, communityId)
+    void fetchApprovedById(supabaseConfig, communityId, Number.isInteger(communityVersion) ? communityVersion : undefined)
       .then((shared) => {
         if (!shared) return;
         if (profiles.some((pr) => pr.id === shared.target)) targetEl.value = shared.target;

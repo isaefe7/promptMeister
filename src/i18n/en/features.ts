@@ -104,7 +104,7 @@ const sections: Record<FeatureKey, Feature> = {
       "The section where you will share your prompts, improve others' prompts together and learn from each other. Shared content will go through moderation, that is, a check against the rules before it is published.",
     points: [
       'The first step is live: you can send a prompt you saved in the Lab with “Share to Community”; once an administrator approves it, it is published on the Community page with your nickname.',
-      'Every change to a prompt you share will be kept in its version history; you will be able to go back to an earlier version.',
+      'Version history is live: when you share a prompt again, its new state is reviewed as a separate version; approved versions are numbered and each can be opened in the Lab. Tags and search make prompts easy to find.',
       "You will be able to contribute to someone else's prompt with a PR (pull request). A PR means sending the change you want to make to a prompt as a suggestion that its owner can review and accept.",
       'Badges and scores will be awarded against transparent criteria; anyone will be able to see why a badge was earned.',
       'Your profile will become a portfolio of the prompts you have shared and contributed to.',

@@ -264,10 +264,29 @@ const lab: typeof labTr = {
       shareConfirm:
         'Send "{title}" to the administrators for Community? If approved, it is published for everyone with your nickname. Variable values are not shared.',
       withdrawConfirm: 'Withdraw the share of "{title}"? If it is published, it is removed from Community.',
+      shareDialog: {
+        title: 'Share to Community: {title}',
+        lead: 'The last saved state of the entry is sent to the administrators. If approved, it is published for everyone with your nickname; variable values are not shared.',
+        updateLead: 'The new version is sent to the administrators. Until it is approved, Community keeps showing the current version (v{version}).',
+        tags: 'Tags',
+        tagsHint: 'Choose up to 3 tags; people find the prompt in Community by them.',
+        send: 'Send for approval',
+        cancel: 'Cancel',
+      },
       shared: 'Sent for approval. It appears in Community once an administrator approves it.',
       withdrawn: 'The share was withdrawn.',
-      shareNote: 'What is shared is the last saved state of the entry. If you change it later, share it again; the new state is reviewed too.',
+      shareNote:
+        'What is shared is the last saved state of the entry. If you change it later, share it again: the new version is reviewed, and the published version stays visible meanwhile.',
       status: { pending: 'Awaiting approval', approved: 'Published in Community', rejected: 'Rejected' },
+      state: {
+        live: 'Published in Community · v{version}',
+        pending: 'Awaiting approval',
+        rejected: 'Rejected',
+        down: 'Taken down',
+        updatePending: 'New version awaiting approval',
+        updateRejected: 'New version rejected',
+      },
+      address: 'Address: {address}',
       reviewNote: 'Note from the administrator: {note}',
       errors: {
         titleMissing: 'Enter a title.',
@@ -279,6 +298,7 @@ const lab: typeof labTr = {
         generic: 'That did not work. Try again in a moment.',
         shareLimit: 'At most 5 of your shares can await approval at once. Wait until the current ones are reviewed.',
         nicknameRequired: 'Choose a nickname before sharing.',
+        invalidTags: 'The tags are not valid. Choose up to 3 tags.',
       },
     },
   },
