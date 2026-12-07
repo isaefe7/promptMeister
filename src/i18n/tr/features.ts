@@ -45,8 +45,10 @@ const sections: Record<FeatureKey, Feature> = {
     points: [
       'Promptunuzu rol, bağlam, görev, örnekler, kısıtlar, çıktı formatı ve çıkış yolu parçalarına göre düzenlersiniz; kalite kontrol listesi eksik kalan parçaları anında gösterir.',
       "Prompt Kütüphanesi'ndeki herhangi bir promptu tek tıkla başlangıç şablonu olarak açıp kendi işinize uyarlayabilirsiniz.",
-      'Yazdıklarınız yalnızca tarayıcı sekmenizde işlenir, hiçbir sunucuya gönderilmez; çalışmanızı kopyalayabilir ya da Markdown (.md) olarak indirebilirsiniz.',
+      'Yazdıklarınız yalnızca tarayıcı sekmenizde işlenir, hiçbir sunucuya gönderilmez (giriş yapıp “Kaydet”e basarsanız hesabınıza kaydedilir); çalışmanızı kopyalayabilir ya da Markdown (.md) olarak indirebilirsiniz.',
       "İleride rafine ettiğiniz promptu tek tıkla Arena'ya gönderip farklı modellerde deneyebileceksiniz (Arena bağlantısı yakında).",
+      'Hazır bir promptunuz varsa yapıştırabilirsiniz: Laboratuvar her cümlenin hangi parçaya gittiğini renkle gösterir ve tek tıkla form alanlarına aktarır.',
+      'Promptunuzu GPT, Claude, Gemini ya da açık modellerin en iyi okuduğu düzene uyarlayabilir, {{değişken}} değerlerini doldurabilir, token sayısını ve kendi sağlayıcı fiyatınızla maliyeti görebilirsiniz.',
     ],
     audience:
       'Hazır bir promptu kendi durumuna uyarlamak isteyenler ve deneme-yanılmaya daha az zaman ve kullanım kredisi harcamak isteyenler.',

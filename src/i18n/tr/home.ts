@@ -197,7 +197,7 @@ const home = {
         id: 'data',
         question: 'Verilerim toplanıyor mu?',
         answer: [
-          'Bu site çerez ve analitik kullanmaz. Siteyi kullanmak için hesap açmanız gerekmez; hesap açarsanız kayıtta verdiğiniz ad, e-posta ve parola ile güvenlik için giriş zamanları ve IP adresi gibi teknik kayıtlar işlenir; oturum bilgisi de yalnızca giriş yaptığınızda tarayıcınızda saklanır. Kütüphanedeki arama ve filtreler yalnızca tarayıcınızda çalışır. Sayfaları açtığınızda barındırma hizmeti IP adresi gibi teknik erişim kayıtları tutabilir; bu kayıtlar yalnızca sitenin güvenliği ve işletimi için kullanılır.',
+          'Bu site çerez ve analitik kullanmaz. Siteyi kullanmak için hesap açmanız gerekmez; hesap açarsanız kayıtta verdiğiniz ad, e-posta ve parola ile güvenlik için giriş zamanları ve IP adresi gibi teknik kayıtlar işlenir; oturum bilgisi de yalnızca giriş yaptığınızda tarayıcınızda saklanır. Kütüphanedeki arama ve filtreler yalnızca tarayıcınızda çalışır. Prompt Laboratuvarı’na yazdıklarınız yalnızca tarayıcınızda işlenir; giriş yapıp kaydetmeyi seçerseniz hesabınızda saklanır ve yalnızca size görünür. Sayfaları açtığınızda barındırma hizmeti IP adresi gibi teknik erişim kayıtları tutabilir; bu kayıtlar yalnızca sitenin güvenliği ve işletimi için kullanılır.',
         ],
         link: {
           before: 'Barındırma hizmetinin tuttuğu teknik kayıtlar dahil ayrıntılar için ',

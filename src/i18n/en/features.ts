@@ -44,7 +44,9 @@ const sections: Record<FeatureKey, Feature> = {
     points: [
       'You edit your prompt part by part — role, context, task, examples, constraints, output format and exit path — while the checklist highlights missing pieces straight away.',
       'You can open any template from the Prompt Library in one click as a starting point and adapt it to your own task.',
-      'Everything you type stays in your browser tab and is never sent to a server; copy your finished prompt or export it as Markdown (.md).',
+      'Everything you type stays in your browser tab and is never sent to a server (unless you log in and press “Save”, which saves it to your account); copy your finished prompt or export it as Markdown (.md).',
+      'If you already have a prompt, paste it: the Lab shows in colour which part each sentence went to and moves it into the form fields in one click.',
+      'You can adapt your prompt to the layout GPT, Claude, Gemini or open models read best, fill in its {{variable}} values, and see the token count and the cost with your own provider’s prices.',
       'In a future update, you will be able to send your refined prompt straight to the Arena to compare models (Arena link coming soon).',
     ],
     audience:

@@ -1,0 +1,150 @@
+// Copied from SyntaPrompt by scripts/sync-syntaprompt.mjs. Do not edit; change SyntaPrompt and sync.
+/**
+ * Built-in target profiles. Data only: add a model by adding an object here or calling registerProfile().
+ * Common ground across vendors' prompting guides:
+ * - clear sections (XML tags or Markdown headings), one task, explicit output format;
+ * - long documents before the question/task ("long context first");
+ * - reasoning models get no "think step by step" (they already reason).
+ */
+import type { TargetProfile } from './types.js';
+
+const SHORT = ['goal', 'context', 'constraints', 'examples', 'output'] as const;
+const LONG = ['context', 'examples', 'goal', 'constraints', 'output'] as const;
+
+const XML_TAGS = { role: 'role', goal: 'task', context: 'context', constraints: 'constraints', examples: 'examples', output: 'output_format' };
+const MD_HEADINGS = { role: 'Role', goal: 'Task', context: 'Context', constraints: 'Constraints', examples: 'Examples', output: 'Output format' };
+const STEP_BY_STEP = 'Think step by step before answering, then give the final answer.';
+
+export const BUILTIN_PROFILES: TargetProfile[] = [
+  {
+    id: 'claude',
+    family: 'claude',
+    name: 'Anthropic Claude',
+    rationale: 'Anthropic guidance: role in the system prompt, XML tags to separate parts, long documents at the top with the query at the end.',
+    style: 'xml',
+    system: ['role'],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 4000,
+    repeatGoalAfterLongContext: false,
+    labels: XML_TAGS,
+    reasoning: { mode: 'tag', text: 'Think the task through inside <thinking> tags first, then write only the final answer after them.' },
+  },
+  {
+    id: 'gpt',
+    family: 'gpt',
+    name: 'OpenAI GPT (chat models)',
+    rationale: 'OpenAI guidance: instructions in the system/developer message, Markdown sections, instructions repeated after long context.',
+    style: 'markdown',
+    system: ['role', 'constraints'],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 4000,
+    repeatGoalAfterLongContext: true,
+    labels: MD_HEADINGS,
+    reasoning: { mode: 'phrase', text: STEP_BY_STEP },
+  },
+  {
+    id: 'gpt-reasoning',
+    family: 'gpt',
+    name: 'OpenAI reasoning models (o-series)',
+    rationale: 'Reasoning models think internally: no chain-of-thought trigger; keep instructions short and direct in the developer message.',
+    style: 'markdown',
+    system: ['role', 'constraints'],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 4000,
+    repeatGoalAfterLongContext: false,
+    labels: MD_HEADINGS,
+    reasoning: { mode: 'native' },
+  },
+  {
+    id: 'gemini',
+    family: 'gemini',
+    name: 'Google Gemini',
+    rationale: 'Google guidance: system instructions for persona and rules, consistent XML-style or Markdown structure, data first and specific instructions at the end.',
+    style: 'xml',
+    system: ['role', 'constraints'],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 4000,
+    repeatGoalAfterLongContext: false,
+    labels: XML_TAGS,
+    reasoning: { mode: 'phrase', text: STEP_BY_STEP },
+  },
+  {
+    id: 'deepseek',
+    family: 'deepseek',
+    name: 'DeepSeek chat (V3)',
+    rationale: 'General chat model: system role, Markdown sections.',
+    style: 'markdown',
+    system: ['role'],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 4000,
+    repeatGoalAfterLongContext: false,
+    labels: MD_HEADINGS,
+    reasoning: { mode: 'phrase', text: STEP_BY_STEP },
+  },
+  {
+    id: 'deepseek-reasoner',
+    family: 'deepseek',
+    name: 'DeepSeek reasoner (R1)',
+    rationale: 'DeepSeek R1 guidance: no system prompt (everything in the user message), zero-shot preferred, no chain-of-thought trigger.',
+    style: 'markdown',
+    system: [],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 4000,
+    repeatGoalAfterLongContext: false,
+    labels: MD_HEADINGS,
+    reasoning: { mode: 'native' },
+    examplesWarning: 'Few-shot examples can lower reasoning-model quality; consider removing @examples for this target.',
+  },
+  {
+    id: 'llama',
+    family: 'llama',
+    name: 'Meta Llama (instruct)',
+    rationale: 'Open instruct model: system role, Markdown sections, explicit format.',
+    style: 'markdown',
+    system: ['role'],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 3000,
+    repeatGoalAfterLongContext: true,
+    labels: MD_HEADINGS,
+    reasoning: { mode: 'phrase', text: STEP_BY_STEP },
+  },
+  {
+    id: 'qwen',
+    family: 'qwen',
+    name: 'Alibaba Qwen (instruct)',
+    rationale: 'Open instruct model: system role, Markdown sections, explicit format.',
+    style: 'markdown',
+    system: ['role'],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 3000,
+    repeatGoalAfterLongContext: true,
+    labels: MD_HEADINGS,
+    reasoning: { mode: 'phrase', text: STEP_BY_STEP },
+  },
+  {
+    id: 'mistral',
+    family: 'mistral',
+    name: 'Mistral (instruct)',
+    rationale: 'Open instruct model: system role, Markdown sections, explicit format.',
+    style: 'markdown',
+    system: ['role'],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 3000,
+    repeatGoalAfterLongContext: true,
+    labels: MD_HEADINGS,
+    reasoning: { mode: 'phrase', text: STEP_BY_STEP },
+  },
+  {
+    id: 'generic',
+    family: 'generic',
+    name: 'Any model / chat UI',
+    rationale: 'Safest common form: one user message with Markdown sections, pastable into any chat window.',
+    style: 'markdown',
+    system: [],
+    order: { short: [...SHORT], long: [...LONG] },
+    longContextChars: 4000,
+    repeatGoalAfterLongContext: false,
+    labels: MD_HEADINGS,
+    reasoning: { mode: 'phrase', text: STEP_BY_STEP },
+  },
+];

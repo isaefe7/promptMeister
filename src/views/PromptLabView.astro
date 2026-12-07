@@ -6,6 +6,8 @@ import CopyButton from '../components/ui/CopyButton.astro';
 import Icon from '../components/ui/Icon.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
+import LabExtras from '../components/lab/LabExtras.astro';
+import LabPaste from '../components/lab/LabPaste.astro';
 import { getDictionary, getLocale, intlLocale, pathTo } from '../i18n';
 import { getPrompts, translationKey } from '../lib/prompts';
 import type { LabClientStrings, LabTemplateItem } from '../scripts/prompt-lab';
@@ -97,6 +99,8 @@ const clientStrings: LabClientStrings = {
           </button>
         </div>
       </div>
+
+      <LabPaste />
 
       <div class="lab-grid">
         <form class="lab-form" aria-labelledby="lab-parts-heading" data-lab-form novalidate>
@@ -262,6 +266,8 @@ const clientStrings: LabClientStrings = {
           </section>
         </div>
       </div>
+
+      <LabExtras />
     </div>
   </div>
 </Section>

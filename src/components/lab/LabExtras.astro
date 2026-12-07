@@ -1,0 +1,374 @@
+---
+/**
+ * SyntaPrompt add-ons under the Lab form: "Adapt to a model" (the form compiled into a model's layout, with variable
+ * values), "Tokens and cost", and "My saved prompts" (Supabase, signed-in visitors only).
+ * Behaviour: src/scripts/prompt-lab-extras.ts. Strings go to the script in data-x-strings.
+ */
+import { getDictionary, getLocale, intlLocale, pathTo } from '../../i18n';
+import { supabaseConfig } from '../../lib/auth-config';
+import { COMPRESSION_LEVELS } from '../../lib/lab-compiler';
+import { listProfiles } from '../../lib/syntaprompt/compiler/index';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const x = t.lab.extras;
+const profiles = listProfiles();
+---
+
+<div
+  class="lab-x"
+  data-lab-x
+  data-x-strings={JSON.stringify(x)}
+  data-x-locale={locale}
+  data-x-number-locale={intlLocale[locale]}
+  data-x-fallback-name={t.lab.title}
+  data-x-saving={supabaseConfig ? 'on' : 'off'}
+>
+  <section class="lab-x-card lab-x-adapt" aria-labelledby="lab-x-adapt-heading">
+    <h2 id="lab-x-adapt-heading">{x.adapt.heading}</h2>
+    <p class="field__hint">{x.adapt.lead}</p>
+    <div class="lab-x-controls">
+      <div class="field">
+        <label class="field__label" for="lab-x-target">{x.adapt.target}</label>
+        <select class="input" id="lab-x-target" data-lab-x-target>
+          {
+            profiles.map((p) => (
+              <option value={p.id} selected={p.id === 'generic'}>
+                {p.id === 'generic' ? x.adapt.genericTarget : p.name}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="lab-x-compression">{x.adapt.compression}</label>
+        <select class="input" id="lab-x-compression" aria-describedby="lab-x-compression-help" data-lab-x-compression>
+          {COMPRESSION_LEVELS.map((level) => <option value={level}>{x.adapt.levels[level]}</option>)}
+        </select>
+      </div>
+      <fieldset class="lab-x-view">
+        <legend class="field__label">{x.adapt.view}</legend>
+        <label><input type="radio" name="lab-x-view" value="text" checked data-lab-x-view /> {x.adapt.viewText}</label>
+        <label><input type="radio" name="lab-x-view" value="messages" data-lab-x-view /> {x.adapt.viewMessages}</label>
+      </fieldset>
+    </div>
+    <p class="field__hint" id="lab-x-compression-help">{x.adapt.compressionHelp}</p>
+
+    <div class="lab-x-values" data-lab-x-values-box hidden>
+      <h3>{x.adapt.valuesHeading}</h3>
+      <p class="field__hint">{x.adapt.valuesLead}</p>
+      <div class="lab-x-fields" data-lab-x-values></div>
+    </div>
+    <p class="field__hint" aria-live="polite" data-lab-x-notes></p>
+
+    <div class="lab-x-out">
+      <pre class="lab-x-out__pre" tabindex="0" aria-labelledby="lab-x-adapt-heading" data-lab-x-output data-empty>{x.adapt.empty}</pre>
+      <div class="lab-x-out__actions">
+        <button type="button" class="btn btn--on-dark btn--sm" data-lab-x-copy disabled>{x.adapt.copy}</button>
+        <button type="button" class="btn btn--on-dark btn--sm" data-lab-x-download disabled>{x.adapt.download}</button>
+        <button type="button" class="btn btn--on-dark btn--sm" data-lab-x-download-upm disabled>{x.adapt.downloadUpm}</button>
+        <span class="lab-x-out__status" role="status" data-lab-x-copy-status></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-x-card lab-x-budget" aria-labelledby="lab-x-budget-heading">
+    <h2 id="lab-x-budget-heading">{x.budget.heading}</h2>
+    <p class="field__hint">{x.budget.lead}</p>
+    <table class="lab-x-levels">
+      <thead><tr><th scope="col">{x.budget.level}</th><th scope="col">{x.budget.tokens}</th></tr></thead>
+      <tbody data-lab-x-levels></tbody>
+    </table>
+    <p class="field__hint" data-lab-x-token-note></p>
+    <div class="lab-x-fields lab-x-fields--budget">
+      <div class="field">
+        <label class="field__label" for="lab-x-ctx">{x.budget.contextWindow}</label>
+        <input class="input" id="lab-x-ctx" type="number" min="1" step="1000" inputmode="numeric" value="128000" aria-describedby="lab-x-ctx-help" data-lab-x-ctx />
+      </div>
+      <div class="field">
+        <label class="field__label" for="lab-x-outtok">{x.budget.outputTokens}</label>
+        <input class="input" id="lab-x-outtok" type="number" min="0" step="100" inputmode="numeric" value="800" data-lab-x-outtok />
+      </div>
+      <div class="field">
+        <label class="field__label" for="lab-x-rpd">{x.budget.requests}</label>
+        <input class="input" id="lab-x-rpd" type="number" min="0" step="10" inputmode="numeric" value="100" data-lab-x-rpd />
+      </div>
+      <div class="field">
+        <label class="field__label" for="lab-x-pin">{x.budget.priceIn}</label>
+        <input class="input" id="lab-x-pin" type="number" min="0" step="0.01" inputmode="decimal" placeholder={x.budget.pricePlaceholder} data-lab-x-pin />
+      </div>
+      <div class="field">
+        <label class="field__label" for="lab-x-pout">{x.budget.priceOut}</label>
+        <input class="input" id="lab-x-pout" type="number" min="0" step="0.01" inputmode="decimal" placeholder={x.budget.pricePlaceholder} data-lab-x-pout />
+      </div>
+    </div>
+    <p class="field__hint" id="lab-x-ctx-help">{x.budget.contextHelp}</p>
+    <div class="lab-x-meter" aria-hidden="true"><div class="lab-x-meter__fill" data-lab-x-meter></div></div>
+    <p aria-live="polite" data-lab-x-budget></p>
+  </section>
+
+  <section class="lab-x-card lab-x-saved" aria-labelledby="lab-x-saved-heading">
+    <h2 id="lab-x-saved-heading">{x.saved.heading}</h2>
+    <div data-lab-x-saved-off hidden>
+      <p>{supabaseConfig ? x.saved.signedOut : x.saved.notConfigured}</p>
+      {supabaseConfig && <p><a class="btn btn--primary btn--sm" href={pathTo('login', locale)}>{x.saved.login}</a></p>}
+    </div>
+    <div class="lab-x-saved__on" data-lab-x-saved-on hidden>
+      <p class="field__hint">{x.saved.privacy}</p>
+      <form class="lab-x-save" data-lab-x-save novalidate>
+        <div class="field">
+          <label class="field__label" for="lab-x-title">{x.saved.titleLabel}</label>
+          <p class="field__hint" id="lab-x-title-hint">{x.saved.titleHint}</p>
+          <input class="input" id="lab-x-title" maxlength="120" autocomplete="off" aria-describedby="lab-x-title-hint" data-lab-x-title />
+        </div>
+        <div class="lab-x-row">
+          <button type="submit" class="btn btn--primary btn--sm" data-lab-x-save-button>{x.saved.save}</button>
+          <button type="button" class="btn btn--secondary btn--sm" data-lab-x-save-new hidden>{x.saved.saveAsNew}</button>
+        </div>
+        <p class="field__hint" data-lab-x-editing></p>
+      </form>
+      <p class="lab-x-status" role="status" data-lab-x-save-status></p>
+      <h3>{x.saved.list}</h3>
+      <ul class="lab-x-saved__list" data-lab-x-saved-list></ul>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { initPromptLabExtras } from '../../scripts/prompt-lab-extras';
+
+  initPromptLabExtras();
+</script>
+
+<style is:global>
+  /* Global: rows, fields and table cells are built by the script. Every class starts with lab-x-. */
+  .lab-x {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  @media (min-width: 64rem) {
+    .lab-x {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .lab-x-adapt {
+      grid-row: span 2;
+    }
+  }
+
+  .lab-x-card {
+    display: grid;
+    gap: var(--space-xs);
+    padding: clamp(var(--space-m), 4vw, var(--space-l));
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    min-width: 0;
+  }
+
+  .lab-x-card h2 {
+    font-size: var(--step-2);
+  }
+
+  .lab-x-card h3 {
+    font-size: var(--step-0);
+    margin-block-start: var(--space-xs);
+  }
+
+  .lab-x-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    align-items: end;
+  }
+
+  .lab-x-controls > .field {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .lab-x-view {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    font-size: var(--step--1);
+  }
+
+  .lab-x-view legend {
+    float: left;
+    margin-inline-end: var(--space-2xs);
+  }
+
+  .lab-x-fields {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .lab-x-fields--budget {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  }
+
+  .lab-x-var-name {
+    font-family: var(--font-mono);
+  }
+
+  .lab-x-check {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: center;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .lab-x-out {
+    border-radius: var(--radius-panel);
+    background-color: var(--color-code-bg);
+    color: var(--color-code-text);
+  }
+
+  .lab-x-out :focus-visible {
+    outline-color: var(--color-code-focus);
+  }
+
+  .lab-x-out__pre {
+    margin: 0;
+    max-height: 30rem;
+    overflow: auto;
+    padding: var(--space-m);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .lab-x-out__pre[data-empty] {
+    font-family: var(--font-sans);
+    color: var(--color-code-muted);
+  }
+
+  .lab-x-out__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-xs) var(--space-m) var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-code-rule);
+  }
+
+  .lab-x-out__status {
+    font-size: var(--step--1);
+    color: var(--color-code-muted);
+  }
+
+  .lab-x-levels {
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lab-x-levels th,
+  .lab-x-levels td {
+    padding: var(--space-3xs) var(--space-l) var(--space-3xs) 0;
+    text-align: start;
+    font-weight: 400;
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .lab-x-levels thead th {
+    color: var(--color-ink-soft);
+  }
+
+  .lab-x-levels td {
+    text-align: end;
+  }
+
+  .lab-x-levels tr.is-current th,
+  .lab-x-levels tr.is-current td {
+    font-weight: 700;
+  }
+
+  .lab-x-meter {
+    block-size: 0.5rem;
+    background-color: var(--color-page);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+  }
+
+  .lab-x-meter__fill {
+    block-size: 100%;
+    inline-size: 0;
+    background-color: var(--color-success);
+    transition: inline-size var(--duration-base) var(--ease-out);
+  }
+
+  .lab-x-meter__fill.is-warm {
+    background-color: var(--color-warning);
+  }
+
+  .lab-x-meter__fill.is-over {
+    background-color: var(--color-error);
+  }
+
+  .lab-x-saved__on,
+  .lab-x-save {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .lab-x-status {
+    font-size: var(--step--1);
+    color: var(--color-success);
+  }
+
+  .lab-x-status:empty {
+    display: none;
+  }
+
+  .lab-x-status.is-error {
+    color: var(--color-error);
+  }
+
+  .lab-x-saved__list {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .lab-x-saved__list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+    padding-block: var(--space-2xs);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .lab-x-saved__title {
+    flex: 1 1 12rem;
+    font-weight: 600;
+  }
+
+  .lab-x-saved__date {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .lab-x .field__hint:empty {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab-x-meter__fill {
+      transition: none;
+    }
+  }
+</style>

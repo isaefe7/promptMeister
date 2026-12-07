@@ -197,7 +197,7 @@ const home = {
         id: 'data',
         question: 'Is my data collected?',
         answer: [
-          'This site does not use cookies or analytics. You do not need an account to use the site; if you create one, the name, email address and password you give at sign-up are processed, along with technical records such as log-in times and IP address for security, and session information is stored in your browser only when you log in. Search and filters in the library run only in your browser. When you open pages, the hosting service may keep technical access logs, such as your IP address; these logs are used only for the security and operation of the site.',
+          'This site does not use cookies or analytics. You do not need an account to use the site; if you create one, the name, email address and password you give at sign-up are processed, along with technical records such as log-in times and IP address for security, and session information is stored in your browser only when you log in. Search and filters in the library run only in your browser. What you write in the Prompt Lab is processed only in your browser; if you log in and choose to save it, it is stored in your account and visible only to you. When you open pages, the hosting service may keep technical access logs, such as your IP address; these logs are used only for the security and operation of the site.',
         ],
         link: {
           before: 'For details, including the technical logs kept by the hosting service, see our ',

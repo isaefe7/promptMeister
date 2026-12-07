@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 Bu metin, bu siteyi ziyaret ettiğinizde, bir hesap oluşturduğunuzda ve bize e-postayla yazdığınızda kişisel verilerinize ne olduğunu açıklar. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca veri sorumlusunun aydınlatma yükümlülüğü kapsamında hazırlanmıştır.
 
-Site şu anda tanıtım sayfalarından, Prompt Kütüphanesi önizlemesinden ve isteğe bağlı bir hesap sisteminden (kayıt ve giriş) oluşur. Prompt, yapay zekâ (YZ) araçlarına ne istediğinizi anlatan yazılı talimattır; kütüphane bu talimatlardan örnekler sunar. Siteyi kullanmak için hesap açmanız gerekmez. Hesap oluşturmazsanız site sizden form verisi toplamaz.
+Site şu anda tanıtım sayfalarından, Prompt Kütüphanesi ve Prompt Laboratuvarı önizlemelerinden ve isteğe bağlı bir hesap sisteminden (kayıt ve giriş) oluşur. Prompt, yapay zekâ (YZ) araçlarına ne istediğinizi anlatan yazılı talimattır; kütüphane bu talimatlardan örnekler sunar. Siteyi kullanmak için hesap açmanız gerekmez. Hesap oluşturmazsanız site sizden form verisi toplamaz.
 
 ## Veri sorumlusu
 
@@ -95,9 +95,26 @@ Yazışmaları talebiniz sonuçlanana kadar saklarız. Talep sonuçlandıktan so
 
 Bize yazdığınızda sizin kullandığınız e-posta hizmeti de mesajınızı işler. Bu işleme, o hizmetin kendi gizlilik koşullarına tabidir.
 
+## Prompt Laboratuvarı
+
+Prompt Laboratuvarı'nda doldurduğunuz alanlar ve yapıştırdığınız prompt yalnızca tarayıcınızda işlenir: kalite kontrolü, promptun parçalara ayrılması, bir modele uygun biçime dönüştürülmesi, token sayımı ve maliyet hesabı cihazınızda yapılır. Prompt bu işlemler için hiçbir sunucuya ve hiçbir YZ modeline gönderilmez, tarayıcınızda da saklanmaz; sayfayı kapattığınızda silinir.
+
+### Promptlarınızı kaydettiğinizde
+
+Giriş yaptıysanız ve "Kaydet" düğmesine basarsanız şu veriler hesabınıza bağlı olarak saklanır:
+
+- verdiğiniz başlık ve formdaki alanlar (rol, bağlam, görev adımları, örnekler, kısıtlar, çıktı formatı, çıkış yolu ve girdi),
+- "Modele uyarla" bölümünde doldurduğunuz değişken değerleri (hassas olarak işaretlediğiniz değerler kaydedilmez, tarayıcınızdan çıkmaz),
+- seçtiğiniz hedef model ve sıkıştırma ayarı,
+- oluşturulma ve son değişiklik zamanı.
+
+Bu verileri yalnızca kaydettiğiniz promptları size yeniden gösterebilmek için işleriz. Hukuki sebep, KVKK m.5/2-(c) bendindeki sözleşmenin kurulması ve ifası için zorunluluktur (GDPR madde 6/1-(b)). Kaydettiğiniz promptları yalnızca siz görebilirsiniz; başkalarıyla paylaşılmaz, yayımlanmaz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz. Kayıtlı bir promptu Laboratuvar'daki "Sil" düğmesiyle istediğiniz an silebilirsiniz; hesabınızı sildiğinizde kayıtlı promptlarınızın hepsi de silinir. Kayıtlar, hesap verileri gibi Supabase'in İrlanda'daki (Avrupa Birliği) sunucularında tutulur; aktarım KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır.
+
+Promptlarınıza kişisel veri, parola ya da API anahtarı yazmamanızı öneririz.
+
 ## Gelecekteki özellikler
 
-Prompt Laboratuvarı (promptlarınızı tarayıcıda geliştirebileceğiniz alan), Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ve Topluluk (prompt paylaşımı ve katkı) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
+Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ve Topluluk (prompt paylaşımı ve katkı) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
 
 Bugünden taahhüt ettiğimiz ilke şudur: yazdığınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz.
 

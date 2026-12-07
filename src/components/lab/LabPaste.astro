@@ -1,0 +1,177 @@
+---
+/**
+ * "Paste an existing prompt": SyntaPrompt splits a plain prompt (or a .upm file) into parts, shows them in colour
+ * and moves them into the Lab form. Behaviour: src/scripts/prompt-lab-extras.ts. Collapsed by default so the form
+ * stays the main way to work.
+ */
+import { getDictionary, getLocale } from '../../i18n';
+import { MAX_SOURCE_LENGTH } from '../../lib/lab-compiler';
+
+const t = getDictionary(getLocale(Astro));
+const p = t.lab.extras.paste;
+const legend = ['role', 'goal', 'context', 'constraints', 'examples', 'output', 'dropped'] as const;
+---
+
+<details class="lab-x-paste" data-lab-x-paste>
+  <summary>{p.summary}</summary>
+  <div class="lab-x-paste__body">
+    <p class="field__hint">{p.lead}</p>
+    <div class="field">
+      <div class="lab-x-row">
+        <label class="field__label" for="lab-x-source">{p.label}</label>
+        <button type="button" class="btn btn--ghost btn--sm" data-lab-x-open>{p.open}</button>
+      </div>
+      <input type="file" accept=".upm,.md,.txt,text/plain" hidden data-lab-x-file />
+      <textarea
+        class="input lab-x-source"
+        id="lab-x-source"
+        rows="8"
+        maxlength={MAX_SOURCE_LENGTH}
+        spellcheck="false"
+        placeholder={p.placeholder}
+        data-lab-x-source></textarea>
+      <p class="field__hint" aria-live="polite" data-lab-x-mode></p>
+    </div>
+    <div class="lab-x-map" data-lab-x-map hidden></div>
+    <div class="lab-x-legend" data-lab-x-legend hidden>
+      <p class="lab-x-legend__title">{p.legend}</p>
+      <ul>
+        {
+          legend.map((part) => (
+            <li class={`lab-x-part--${part}`}>
+              <span class="lab-x-swatch" aria-hidden="true" />
+              {p.parts[part]}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="lab-x-diagnostics" data-lab-x-diagnostics></div>
+    <div class="lab-x-row">
+      <button type="button" class="btn btn--primary btn--sm" data-lab-x-apply disabled>{p.apply}</button>
+      <p class="field__hint">{p.levelNote}</p>
+    </div>
+  </div>
+</details>
+
+<style is:global>
+  /* Global: most of this panel is built by the script. Every class starts with lab-x-. */
+  .lab-x-paste {
+    padding: var(--space-s) var(--space-m);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .lab-x-paste > summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .lab-x-paste__body {
+    display: grid;
+    gap: var(--space-s);
+    margin-block-start: var(--space-s);
+  }
+
+  .lab-x-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .lab-x-source.input {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    min-height: 10rem;
+  }
+
+  .lab-x-source.is-dragging {
+    border-style: dashed;
+    border-color: var(--color-focus);
+  }
+
+  .lab-x-part--role { --part: var(--color-part-role); }
+  .lab-x-part--goal { --part: var(--color-part-goal); }
+  .lab-x-part--context { --part: var(--color-part-context); }
+  .lab-x-part--constraints { --part: var(--color-part-constraints); }
+  .lab-x-part--examples { --part: var(--color-part-examples); }
+  .lab-x-part--output { --part: var(--color-part-output); }
+  .lab-x-part--dropped { --part: var(--color-part-dropped); }
+
+  .lab-x-map {
+    padding: var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background-color: var(--color-page);
+    border-radius: var(--radius-control);
+  }
+
+  .lab-x-map mark {
+    color: inherit;
+    background-color: color-mix(in srgb, var(--part) 12%, transparent);
+    border-block-end: 3px solid var(--part);
+    padding-block: 0.1em;
+  }
+
+  .lab-x-map mark.is-unsure {
+    border-block-end-style: dotted;
+  }
+
+  .lab-x-map mark.lab-x-part--dropped {
+    text-decoration: line-through;
+  }
+
+  .lab-x-legend__title {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .lab-x-legend ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-s);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+
+  .lab-x-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+
+  .lab-x-swatch {
+    inline-size: 1rem;
+    block-size: 0.35rem;
+    background-color: var(--part);
+    border-radius: var(--radius-tag);
+  }
+
+  .lab-x-diagnostics ul {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-s);
+    margin: 0;
+    list-style: none;
+    background-color: var(--color-field);
+    border-radius: var(--radius-control);
+    font-size: var(--step--1);
+    color: var(--color-ink);
+  }
+
+  .lab-x-diagnostics .is-error strong {
+    color: var(--color-error);
+  }
+
+  .lab-x-confidence-low {
+    color: var(--color-warning);
+  }
+</style>

@@ -17,10 +17,12 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
+    "@cfworker/json-schema": "^4.1.8",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@supabase/supabase-js": "^2.120.0",
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "gpt-tokenizer": "^4.1.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
