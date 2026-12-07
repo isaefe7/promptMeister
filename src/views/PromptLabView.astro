@@ -1,0 +1,548 @@
+---
+import Badge from '../components/ui/Badge.astro';
+import Button from '../components/ui/Button.astro';
+import Callout from '../components/ui/Callout.astro';
+import CopyButton from '../components/ui/CopyButton.astro';
+import Icon from '../components/ui/Icon.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale, intlLocale, pathTo } from '../i18n';
+import { getPrompts, translationKey } from '../lib/prompts';
+import type { LabClientStrings, LabTemplateItem } from '../scripts/prompt-lab';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const l = t.lab;
+const prompts = await getPrompts(locale);
+
+const templates: LabTemplateItem[] = prompts.map((entry) => ({
+  key: translationKey(entry),
+  title: entry.data.title,
+  draft: {
+    title: entry.data.title,
+    role: entry.data.role.trim(),
+    context: entry.data.context.trim(),
+    instructions: entry.data.instructions.join('\n'),
+    examples: entry.data.examples,
+    constraints: entry.data.constraints.join('\n'),
+    outputFormat: entry.data.outputFormat.trim(),
+    exitPath: (entry.data.exitPath ?? '').trim(),
+    input: (entry.data.input ?? '').trim(),
+  },
+}));
+
+const clientStrings: LabClientStrings = {
+  locale,
+  intlLocale: intlLocale[locale],
+  labels: t.common.prompt.labels,
+  emptyOutput: l.output.empty,
+  statsTemplate: l.output.stats,
+  noVariables: l.output.noVariables,
+  defaultInputTag: l.fields.input.defaultTag,
+  exampleInputLabel: l.fields.examples.inputLabel('{index}'),
+  exampleOutputLabel: l.fields.examples.outputLabel('{index}'),
+  removeExample: l.fields.examples.remove,
+  loadedTemplate: l.starter.loadedAnnouncement('{name}'),
+  clearedAnnouncement: l.starter.clearedAnnouncement,
+  statusLabels: l.checklist.statusLabels,
+  checks: l.checklist.checks,
+};
+---
+
+<PageHeader title={l.title} lead={l.lead}>
+  <p><Badge status="preview" /></p>
+</PageHeader>
+
+<Section>
+  <div
+    class="lab"
+    data-prompt-lab
+    data-strings={JSON.stringify(clientStrings)}
+    data-templates={JSON.stringify(templates)}
+  >
+    <Callout title={l.notice.title}>
+      <p>{l.notice.body}</p>
+    </Callout>
+
+    <div class="lab-nojs nojs-only">
+      <p>{l.noJs.body}</p>
+      <div class="cluster">
+        <Button href={pathTo('library', locale)} variant="primary">{l.noJs.libraryCta}</Button>
+        <Button href={pathTo('learn', locale)} variant="secondary">{l.noJs.learnCta}</Button>
+      </div>
+    </div>
+
+    <p class="visually-hidden" role="status" aria-live="polite" data-lab-live></p>
+
+    <div class="lab-workspace" data-lab-workspace hidden>
+      <div class="lab-starter">
+        <div class="field lab-starter__select">
+          <label class="field__label" for="lab-starter-select">{l.starter.label}</label>
+          <select class="input" id="lab-starter-select" data-lab-starter>
+            <option value="">{l.starter.blankOption}</option>
+            {
+              templates.map((item) => (
+                <option value={item.key}>{item.title}</option>
+              ))
+            }
+          </select>
+        </div>
+        <div class="cluster lab-starter__actions">
+          <button type="button" class="btn btn--secondary btn--sm" data-lab-load>
+            {l.starter.loadButton}
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-lab-clear>
+            <Icon name="reset" size={16} />
+            {l.starter.clearButton}
+          </button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <form class="lab-form" aria-labelledby="lab-parts-heading" data-lab-form novalidate>
+          <h2 id="lab-parts-heading">{l.fields.heading}</h2>
+
+          <div class="field">
+            <label class="field__label" for="lab-title">{l.fields.title.label}</label>
+            <p class="field__hint" id="lab-title-hint">{l.fields.title.hint}</p>
+            <input
+              class="input"
+              type="text"
+              id="lab-title"
+              autocomplete="off"
+              placeholder={l.fields.title.placeholder}
+              aria-describedby="lab-title-hint"
+              data-lab-field="title"
+            />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="lab-role">{l.fields.role.label}</label>
+            <p class="field__hint" id="lab-role-hint">{l.fields.role.hint}</p>
+            <textarea
+              class="input"
+              id="lab-role"
+              rows="2"
+              placeholder={l.fields.role.placeholder}
+              aria-describedby="lab-role-hint"
+              data-lab-field="role"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="lab-context">{l.fields.context.label}</label>
+            <p class="field__hint" id="lab-context-hint">{l.fields.context.hint}</p>
+            <textarea
+              class="input"
+              id="lab-context"
+              rows="3"
+              placeholder={l.fields.context.placeholder}
+              aria-describedby="lab-context-hint"
+              data-lab-field="context"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="lab-instructions">{l.fields.instructions.label}</label>
+            <p class="field__hint" id="lab-instructions-hint">{l.fields.instructions.hint}</p>
+            <textarea
+              class="input"
+              id="lab-instructions"
+              rows="4"
+              placeholder={l.fields.instructions.placeholder}
+              aria-describedby="lab-instructions-hint"
+              data-lab-field="instructions"
+            ></textarea>
+          </div>
+
+          <fieldset class="lab-examples-group">
+            <legend class="field__label">{l.fields.examples.heading}</legend>
+            <p class="field__hint">{l.fields.examples.hint}</p>
+            <div class="lab-examples" data-lab-examples></div>
+            <div>
+              <button type="button" class="btn btn--secondary btn--sm" data-lab-add-example>
+                {l.fields.examples.add}
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label class="field__label" for="lab-constraints">{l.fields.constraints.label}</label>
+            <p class="field__hint" id="lab-constraints-hint">{l.fields.constraints.hint}</p>
+            <textarea
+              class="input"
+              id="lab-constraints"
+              rows="3"
+              placeholder={l.fields.constraints.placeholder}
+              aria-describedby="lab-constraints-hint"
+              data-lab-field="constraints"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="lab-output-format">{l.fields.outputFormat.label}</label>
+            <p class="field__hint" id="lab-output-format-hint">{l.fields.outputFormat.hint}</p>
+            <textarea
+              class="input"
+              id="lab-output-format"
+              rows="3"
+              placeholder={l.fields.outputFormat.placeholder}
+              aria-describedby="lab-output-format-hint"
+              data-lab-field="outputFormat"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="lab-exit-path">{l.fields.exitPath.label}</label>
+            <p class="field__hint" id="lab-exit-path-hint">{l.fields.exitPath.hint}</p>
+            <textarea
+              class="input"
+              id="lab-exit-path"
+              rows="2"
+              placeholder={l.fields.exitPath.placeholder}
+              aria-describedby="lab-exit-path-hint"
+              data-lab-field="exitPath"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <div class="lab-input-head">
+              <label class="field__label" for="lab-input">{l.fields.input.label}</label>
+              <button type="button" class="btn btn--secondary btn--sm" data-lab-wrap-input>
+                {l.fields.input.wrapButton}
+              </button>
+            </div>
+            <p class="field__hint" id="lab-input-hint">{l.fields.input.hint}</p>
+            <textarea
+              class="input lab-mono-input"
+              id="lab-input"
+              rows="3"
+              placeholder={l.fields.input.placeholder}
+              aria-describedby="lab-input-hint"
+              data-lab-field="input"
+            ></textarea>
+          </div>
+        </form>
+
+        <div class="lab-sidebar">
+          <section class="lab-output-card bevel" aria-labelledby="lab-output-heading">
+            <div class="lab-output-card__bar">
+              <h2 id="lab-output-heading">{l.output.heading}</h2>
+              <span class="lab-output-card__stats" data-lab-stats></span>
+            </div>
+
+            <pre class="lab-output-card__pre" id="lab-assembled-prompt" data-lab-output>{l.output.empty}</pre>
+
+            <div class="lab-output-card__actions">
+              <CopyButton
+                text=""
+                label={l.output.copy}
+                copiedLabel={l.output.copied}
+                failedLabel={l.output.copyFailed}
+                variant="on-dark"
+                size="sm"
+              />
+              <button type="button" class="btn btn--on-dark btn--sm" data-lab-download disabled>
+                {l.output.download}
+              </button>
+            </div>
+          </section>
+          <p class="lab-token-note">{l.output.tokenNote}</p>
+
+          <section class="lab-side-box" aria-labelledby="lab-vars-heading">
+            <h3 id="lab-vars-heading">{l.output.variablesHeading}</h3>
+            <p class="muted" data-lab-no-variables>{l.output.noVariables}</p>
+            <ul class="lab-vars" data-lab-variables hidden></ul>
+          </section>
+
+          <section class="lab-side-box" aria-labelledby="lab-checklist-heading">
+            <h3 id="lab-checklist-heading">{l.checklist.heading}</h3>
+            <p class="muted">{l.checklist.intro}</p>
+            <ul class="lab-checklist" data-lab-checklist></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .lab {
+    --lab-input-bg: var(--color-page);
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .lab {
+      --lab-input-bg: var(--color-code-bg);
+    }
+  }
+
+  .lab > * {
+    min-width: 0;
+  }
+
+  /* High-contrast input background in both themes (>= 5.7:1 placeholder, >= 12:1 text). */
+  .lab :global(.input) {
+    background-color: var(--lab-input-bg);
+  }
+
+  .lab-nojs {
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    max-width: var(--measure);
+  }
+
+  .lab-workspace {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .lab-starter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-s) var(--space-m);
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .lab-starter__select {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .lab-starter__actions {
+    --cluster-gap: var(--space-2xs);
+  }
+
+  .lab-grid {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .lab-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+  }
+
+  .lab-grid > * {
+    min-width: 0;
+  }
+
+  .lab-form {
+    display: grid;
+    gap: var(--space-m);
+    padding: clamp(var(--space-m), 4vw, var(--space-l));
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .lab-form h2 {
+    font-size: var(--step-2);
+  }
+
+  .lab-form textarea.input {
+    min-height: 5.5rem;
+  }
+
+  .lab-mono-input {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .lab-examples-group {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    min-width: 0;
+  }
+
+  .lab-examples {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .lab-examples:empty {
+    display: none;
+  }
+
+  .lab-examples :global(.lab-example) {
+    display: grid;
+    gap: var(--space-xs);
+    padding-block-end: var(--space-s);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .lab-examples :global(.lab-example__actions) {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .lab-input-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .lab-sidebar {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  @media (min-width: 64rem) {
+    .lab-sidebar {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + var(--space-m));
+    }
+  }
+
+  .lab-output-card {
+    border-radius: var(--radius-panel);
+    background-color: var(--color-code-bg);
+    color: var(--color-code-text);
+  }
+
+  .lab-output-card :focus-visible {
+    outline-color: var(--color-code-focus);
+  }
+
+  .lab-output-card__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    padding: var(--space-xs) calc(var(--bevel) + var(--space-s)) var(--space-xs) var(--space-m);
+    border-block-end: var(--border-width) solid var(--color-code-rule);
+  }
+
+  .lab-output-card__bar h2 {
+    font-size: var(--step-0);
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--color-code-text);
+  }
+
+  .lab-output-card__stats {
+    font-size: var(--step--1);
+    color: var(--color-code-muted);
+  }
+
+  .lab-output-card__pre {
+    max-height: 26rem;
+    overflow-y: auto;
+    padding: var(--space-m);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+
+  .lab-output-card__pre[data-empty] {
+    font-family: var(--font-sans);
+    color: var(--color-code-muted);
+  }
+
+  .lab-output-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-xs) var(--space-m) var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-code-rule);
+  }
+
+  .lab-token-note {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .lab-side-box {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .lab-side-box h3 {
+    font-size: var(--step-1);
+  }
+
+  .lab-vars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .lab-vars :global(.lab-var) {
+    padding: 0.125rem 0.5rem;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-tag);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .lab-checklist {
+    display: grid;
+    gap: var(--space-xs);
+    list-style: none;
+    padding: 0;
+    margin-block-start: var(--space-2xs);
+  }
+
+  .lab-checklist :global(.lab-check) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding-block-start: var(--space-xs);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    font-size: var(--step--1);
+  }
+
+  .lab-checklist :global(.lab-check__badge) {
+    flex: none;
+    padding: 0.0625rem 0.45rem;
+    border: var(--border-width) solid currentColor;
+    border-radius: var(--radius-tag);
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .lab-checklist :global(.lab-check__badge--pass) {
+    color: var(--color-success);
+  }
+
+  .lab-checklist :global(.lab-check__badge--tip) {
+    color: var(--color-ink-soft);
+  }
+
+  .lab-checklist :global(.lab-check__badge--warn) {
+    color: var(--color-error);
+  }
+</style>
+
+<script>
+  import { initPromptLab } from '../scripts/prompt-lab';
+
+  initPromptLab();
+</script>

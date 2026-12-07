@@ -38,14 +38,14 @@ const sections: Record<FeatureKey, Feature> = {
   lab: {
     anchor: 'prompt-lab',
     name: 'Prompt Lab',
-    status: 'soon',
+    status: 'preview',
     summary:
-      'A workspace where you will refine, that is improve, your own prompt step by step. You will not need to write code or download a program; everything will run in your browser.',
+      'An in-browser workspace where you build and refine your own prompt step by step. No code or download is needed; in the preview you can compose a prompt part by part, run it through a structural checklist, copy it or download it.',
     points: [
-      'You will be able to edit your prompt part by part, such as role, context, instruction, constraints and output format. This will make it easier to spot a missing part.',
-      'You will be able to open a prompt from the Prompt Library as a starting point and adapt it to your own task.',
-      'You will be able to send your refined prompt to the Arena in one click and try it on different models.',
-      'Your prompts will not be analysed or used to train models without your explicit consent.',
+      'You edit your prompt part by part — role, context, task, examples, constraints, output format and exit path — while the checklist highlights missing pieces straight away.',
+      'You can open any template from the Prompt Library in one click as a starting point and adapt it to your own task.',
+      'Everything you type stays in your browser tab and is never sent to a server; copy your finished prompt or export it as Markdown (.md).',
+      'In a future update, you will be able to send your refined prompt straight to the Arena to compare models (Arena link coming soon).',
     ],
     audience:
       'People who want to adapt a ready-made prompt to their own situation and spend less time and fewer credits on trial and error.',
@@ -159,8 +159,8 @@ const features = {
   title: 'Features',
   lead: 'Prompt Meister will have six sections that help you learn how to get the result you want when working with artificial intelligence (AI). A prompt is the instruction text you write to get AI to do a task; each section will take on one step towards writing that text better.',
   notice: {
-    title: 'The Prompt Library and Learn previews are live',
-    body: 'The Prompt Lab, Arena, Q&A and Community are in development, which is why they carry the “Coming soon” label. Below, we describe the live previews and how we plan the remaining sections to work.',
+    title: 'The Prompt Library, Learn and Prompt Lab previews are live',
+    body: 'Arena, Q&A and Community are in development, which is why they carry the “Coming soon” label. Below, we describe the live previews and how we plan the remaining sections to work.',
   },
   tocTitle: 'On this page',
   labels: {
@@ -169,6 +169,7 @@ const features = {
     audience: 'Who is it for?',
     libraryCta: 'Explore the library',
     learnCta: 'Explore Learn packages',
+    labCta: 'Open Prompt Lab',
   },
   sections,
   loop: {

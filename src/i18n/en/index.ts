@@ -6,11 +6,12 @@ import common from './common';
 import contact from './contact';
 import features from './features';
 import home from './home';
+import lab from './lab';
 import learn from './learn';
 import library from './library';
 import notFound from './notFound';
 import privacy from './privacy';
 
-const en: Dictionary = { common, auth, account, home, features, library, learn, about, contact, privacy, notFound };
+const en: Dictionary = { common, auth, account, home, features, library, learn, lab, about, contact, privacy, notFound };
 
 export default en;

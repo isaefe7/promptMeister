@@ -6,6 +6,7 @@ export type RouteKey =
   | 'features'
   | 'library'
   | 'learn'
+  | 'lab'
   | 'about'
   | 'contact'
   | 'privacy'
@@ -22,6 +23,7 @@ export const routes: Record<RouteKey, Record<Locale, string>> = {
   features: { tr: 'ozellikler', en: 'features' },
   library: { tr: 'prompt-kutuphanesi', en: 'prompt-library' },
   learn: { tr: 'ogren', en: 'learn' },
+  lab: { tr: 'prompt-laboratuvari', en: 'prompt-lab' },
   about: { tr: 'hakkinda', en: 'about' },
   contact: { tr: 'iletisim', en: 'contact' },
   privacy: { tr: 'gizlilik', en: 'privacy' },

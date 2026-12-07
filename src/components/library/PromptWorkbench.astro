@@ -1,9 +1,10 @@
 ---
-import { getDictionary, getLocale, intlLocale } from '../../i18n';
+import { getDictionary, getLocale, intlLocale, pathTo } from '../../i18n';
 import { formatNumber } from '../../lib/format';
 import { formatCount } from '../../lib/library-state';
 import { assemblePrompt } from '../../lib/prompt';
-import { promptSlug, toPromptParts, type PromptEntry } from '../../lib/prompts';
+import { promptSlug, toPromptParts, translationKey, type PromptEntry } from '../../lib/prompts';
+import Button from '../ui/Button.astro';
 import CopyButton from '../ui/CopyButton.astro';
 import PromptText from './PromptText.astro';
 
@@ -20,6 +21,7 @@ const variables = entry.data.variables;
 const promptText = assemblePrompt(toPromptParts(entry), t.common.prompt.labels);
 const textId = `prompt-text-${slug}`;
 const charCount = formatCount(w.characters, { count: formatNumber(Array.from(promptText).length, locale) });
+const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translationKey(entry))}`;
 ---
 
 <div
@@ -110,6 +112,11 @@ const charCount = formatCount(w.characters, { count: formatNumber(Array.from(pro
       />
     </div>
     {variables.length > 0 && <p class="workbench__note">{w.placeholderNote}</p>}
+    <p class="workbench__lab js-only">
+      <Button href={labUrl} variant="secondary" size="sm">
+        {w.openInLab}
+      </Button>
+    </p>
   </div>
 </div>
 

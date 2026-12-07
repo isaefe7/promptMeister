@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDictionary } from '../../i18n';
+import PromptLabView from '../../views/PromptLabView.astro';
+
+const t = getDictionary('en');
+---
+
+<BaseLayout title={t.lab.meta.title} description={t.lab.meta.description}>
+  <PromptLabView />
+</BaseLayout>

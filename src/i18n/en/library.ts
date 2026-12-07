@@ -63,6 +63,7 @@ const library = {
       copyFailed: 'Could not copy. Select the text and copy it by hand.',
       placeholderNote:
         'Before you copy, check whether any variables are still in curly brackets.',
+      openInLab: 'Open and edit in Prompt Lab',
     },
     why: {
       heading: 'Why does it work?',

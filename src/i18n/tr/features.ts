@@ -39,14 +39,14 @@ const sections: Record<FeatureKey, Feature> = {
   lab: {
     anchor: 'prompt-laboratuvari',
     name: 'Prompt Laboratuvarı',
-    status: 'soon',
+    status: 'preview',
     summary:
-      'Kendi promptunuzu adım adım rafine edeceğiniz, yani iyileştireceğiniz çalışma alanı. Kod yazmanız ya da bir program indirmeniz gerekmeyecek; her şey tarayıcıda çalışacak.',
+      'Kendi promptunuzu adım adım kurup rafine ettiğiniz tarayıcı içi çalışma alanı. Kod yazmanız ya da bir program indirmeniz gerekmez; önizlemede promptunuzu parça parça kurabilir, kalite kontrol listesinden geçirip kopyalayabilir veya indirebilirsiniz.',
     points: [
-      'Promptunuzu rol, bağlam, talimat, kısıtlar ve çıktı formatı gibi parçalara göre düzenleyebileceksiniz. Böylece eksik kalan parçayı görmeniz kolaylaşacak.',
-      "Prompt Kütüphanesi'ndeki bir promptu başlangıç noktası olarak açıp kendi işinize uyarlayabileceksiniz.",
-      "Rafine ettiğiniz promptu tek tıkla Arena'ya gönderip farklı modellerde deneyebileceksiniz.",
-      'Promptlarınız, açık rızanız olmadan analiz edilmeyecek ve model eğitiminde kullanılmayacak.',
+      'Promptunuzu rol, bağlam, görev, örnekler, kısıtlar, çıktı formatı ve çıkış yolu parçalarına göre düzenlersiniz; kalite kontrol listesi eksik kalan parçaları anında gösterir.',
+      "Prompt Kütüphanesi'ndeki herhangi bir promptu tek tıkla başlangıç şablonu olarak açıp kendi işinize uyarlayabilirsiniz.",
+      'Yazdıklarınız yalnızca tarayıcı sekmenizde işlenir, hiçbir sunucuya gönderilmez; çalışmanızı kopyalayabilir ya da Markdown (.md) olarak indirebilirsiniz.',
+      "İleride rafine ettiğiniz promptu tek tıkla Arena'ya gönderip farklı modellerde deneyebileceksiniz (Arena bağlantısı yakında).",
     ],
     audience:
       'Hazır bir promptu kendi durumuna uyarlamak isteyenler ve deneme-yanılmaya daha az zaman ve kullanım kredisi harcamak isteyenler.',
@@ -160,8 +160,8 @@ const features = {
   title: 'Özellikler',
   lead: "Prompt Meister, yapay zekâ (YZ) ile çalışırken istediğiniz sonucu almayı öğretmek için altı bölümden oluşacak. Prompt, YZ'ye bir iş yaptırmak için yazdığınız talimat metnidir; her bölüm bu metni daha iyi yazmanın bir adımını üstlenecek.",
   notice: {
-    title: 'Şu an Prompt Kütüphanesi ve Öğren önizlemeleri yayında',
-    body: 'Prompt Laboratuvarı, Arena, Soru-Cevap ve Topluluk geliştirme aşamasında; bu yüzden "Yakında" etiketi taşıyor. Aşağıda çalışan önizlemeleri ve diğer bölümlerin nasıl çalışmasını planladığımızı anlatıyoruz.',
+    title: 'Prompt Kütüphanesi, Öğren ve Prompt Laboratuvarı önizlemeleri yayında',
+    body: 'Arena, Soru-Cevap ve Topluluk geliştirme aşamasında; bu yüzden "Yakında" etiketi taşıyor. Aşağıda çalışan önizlemeleri ve diğer bölümlerin nasıl çalışmasını planladığımızı anlatıyoruz.',
   },
   tocTitle: 'Bu sayfada',
   labels: {
@@ -170,6 +170,7 @@ const features = {
     audience: 'Kimin için?',
     libraryCta: 'Kütüphaneyi incele',
     learnCta: 'Öğren paketlerini incele',
+    labCta: 'Laboratuvarı aç',
   },
   sections,
   loop: {

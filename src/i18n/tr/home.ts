@@ -96,7 +96,7 @@ const home = {
   },
   approach: {
     title: 'Ezber değil, mantık',
-    lead: 'Hazır prompt dağıtmak yerine, iyi bir promptun neden işe yaradığını öğretmeyi amaçlıyoruz. Bunu altı bölümle yapmayı planlıyoruz; şu an Prompt Kütüphanesi ve Öğren önizleme olarak yayında.',
+    lead: 'Hazır prompt dağıtmak yerine, iyi bir promptun neden işe yaradığını öğretmeyi amaçlıyoruz. Bunu altı bölümle yapmayı planlıyoruz; şu an Prompt Kütüphanesi, Öğren ve Prompt Laboratuvarı önizleme olarak yayında.',
     items: [
       {
         id: 'library',
@@ -183,9 +183,9 @@ const home = {
       },
       {
         id: 'schedule',
-        question: 'Prompt Laboratuvarı ve Arena ne zaman açılacak?',
+        question: 'Arena, Soru-Cevap ve Topluluk ne zaman açılacak?',
         answer: [
-          'Henüz bir tarih yok. İkisi de “Yakında” olarak işaretli ve hazır olana kadar çalışıyormuş gibi gösterilmeyecek.',
+          'Henüz bir tarih yok. Prompt Kütüphanesi, Öğren ve Prompt Laboratuvarı önizlemeleri yayında; diğer üç bölüm “Yakında” olarak işaretli ve hazır olana kadar çalışıyormuş gibi gösterilmeyecek.',
         ],
         link: {
           before: 'Nasıl çalışacaklarını ',

@@ -64,6 +64,7 @@ const library = {
       copyFailed: 'Kopyalanamadı. Metni seçip elle kopyalayın.',
       placeholderNote:
         'Kopyalamadan önce süslü parantez içinde kalan değişken olup olmadığını kontrol edin.',
+      openInLab: 'Prompt Laboratuvarı’nda aç ve düzenle',
     },
     why: {
       heading: 'Neden işe yarar?',
