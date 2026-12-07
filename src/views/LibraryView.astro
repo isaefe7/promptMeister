@@ -7,7 +7,7 @@ import Callout from '../components/ui/Callout.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
 import { getDictionary, getLocale } from '../i18n';
-import { getPrompts } from '../lib/prompts';
+import { anyTested, getPrompts } from '../lib/prompts';
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
@@ -21,7 +21,7 @@ const prompts = await getPrompts(locale);
 <Section>
   <div class="library-page">
     <Callout title={t.library.notice.title}>
-      <p>{t.library.notice.body}</p>
+      <p>{(await anyTested(locale)) ? t.library.notice.bodyTested : t.library.notice.body}</p>
     </Callout>
     <RecommendedStart entries={prompts} />
     <TechniqueGlossary techniques={prompts.flatMap((entry) => entry.data.techniques)} />

@@ -10,6 +10,7 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.prompt-test.example
 
 # OS files
 .DS_Store

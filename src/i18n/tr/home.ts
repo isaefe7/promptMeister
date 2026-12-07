@@ -152,6 +152,8 @@ const home = {
   library: {
     title: "Prompt Kütüphanesi'nden seçmeler",
     lead: 'Her prompt, ne işe yaradığını ve neden işe yaradığını anlatan açıklamalarla gelir. Önizlemedeki promptlar henüz test edilmedi.',
+    leadTested:
+      'Her prompt, ne işe yaradığını ve neden işe yaradığını anlatan açıklamalarla gelir. Test edilenler, tüm çıktılarıyla birlikte kayıtlı kanıt taşır.',
     empty: 'Şu an öne çıkarılmış bir prompt yok. Tüm promptları kütüphanede bulabilirsiniz.',
     link: 'Tüm promptları gör',
   },

@@ -1,6 +1,6 @@
 ---
 import { getDictionary, getLocale, pathTo } from '../../i18n';
-import { getPrompts } from '../../lib/prompts';
+import { anyTested, getPrompts } from '../../lib/prompts';
 import PromptSummaryCard from '../prompt/PromptSummaryCard.astro';
 import TechniqueGlossary from '../prompt/TechniqueGlossary.astro';
 import Button from '../ui/Button.astro';
@@ -14,7 +14,7 @@ const featured = (await getPrompts(locale)).filter((entry) => entry.data.feature
 ---
 
 <Section tone="page" labelledBy="home-library-title">
-  <SectionIntro id="home-library-title" title={library.title} lead={library.lead} />
+  <SectionIntro id="home-library-title" title={library.title} lead={(await anyTested(locale)) ? library.leadTested : library.lead} />
   {
     featured.length > 0 ? (
       <ul class="featured" role="list">

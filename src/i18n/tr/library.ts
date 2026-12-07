@@ -11,6 +11,8 @@ const library = {
     title: 'Bu bir önizleme',
     body:
       'Kütüphanedeki promptlar henüz test edilmedi. "Test edildi" rozeti yalnızca kayıtlı kanıtla gösterilecek: model ve sürümü, parametreler (yanıtı etkileyen ayarlar), tarih, birden çok çalıştırma ve sonuç.',
+    bodyTested:
+      '"Test edildi" rozetini taşıyan promptlar kayıtlı kanıtla test edildi; diğerleri henüz test edilmedi. Her testin modeli ve sürümü, parametreleri, tarihi, gönderilen prompt, tüm çıktıları ve sonucu prompt sayfasında görünür.',
   },
   filters: {
     formLabel: 'Promptları arayın ve süzün',

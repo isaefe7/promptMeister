@@ -152,6 +152,8 @@ const home = {
   library: {
     title: 'Picks from the Prompt Library',
     lead: 'Every prompt comes with notes on what it does and why it works. The prompts in the preview have not been tested yet.',
+    leadTested:
+      'Every prompt comes with notes on what it does and why it works. Tested ones carry recorded evidence, with every output.',
     empty: 'There are no featured prompts right now. You can find every prompt in the library.',
     link: 'See all prompts',
   },

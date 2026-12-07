@@ -11,6 +11,8 @@ const library = {
     title: 'This is a preview',
     body:
       'The prompts in the library have not been tested yet. The "Tested" badge will only be shown with recorded evidence: the model and its version, the parameters (settings that affect the answer), the date, several runs and the result.',
+    bodyTested:
+      'Prompts with the "Tested" badge were tested with recorded evidence; the others have not been tested yet. Each test shows its model and version, parameters, date, the prompt sent, every output and the result on the prompt page.',
   },
   filters: {
     formLabel: 'Search and filter prompts',

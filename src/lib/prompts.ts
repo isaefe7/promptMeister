@@ -103,6 +103,11 @@ export async function isTested(entry: PromptEntry): Promise<boolean> {
   return (await getTestRecords(entry)).some(countsAsTested);
 }
 
+/** Whether any prompt of this locale has a counting test record (drives "not tested yet" copy). */
+export async function anyTested(locale: Locale): Promise<boolean> {
+  return (await Promise.all((await getPrompts(locale)).map(isTested))).some(Boolean);
+}
+
 export async function lastTestDate(entry: PromptEntry): Promise<Date | undefined> {
   return lastTestDateOf(await getTestRecords(entry));
 }
