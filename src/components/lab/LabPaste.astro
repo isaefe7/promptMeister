@@ -1,8 +1,7 @@
 ---
 /**
  * "Paste an existing prompt": SyntaPrompt splits a plain prompt (or a .upm file) into parts, shows them in colour
- * and moves them into the Lab form. Behaviour: src/scripts/prompt-lab-extras.ts. Collapsed by default so the form
- * stays the main way to work.
+ * and moves them into the Lab form. Behaviour: src/scripts/prompt-lab-extras.ts. One of the Lab sections (LabNav).
  */
 import { getDictionary, getLocale } from '../../i18n';
 import { MAX_SOURCE_LENGTH } from '../../lib/lab-compiler';
@@ -12,8 +11,9 @@ const p = t.lab.extras.paste;
 const legend = ['role', 'goal', 'context', 'constraints', 'examples', 'output', 'dropped'] as const;
 ---
 
-<details class="lab-x-paste" data-lab-x-paste>
-  <summary>{p.summary}</summary>
+<section class="lab-panel lab-x-paste" id="paste" data-lab-panel="paste" aria-labelledby="lab-x-paste-heading" data-lab-x-paste>
+  <h2 id="lab-x-paste-heading">{t.lab.nav.items.paste.name}</h2>
+  <p class="lab-x-paste__summary">{p.summary}</p>
   <div class="lab-x-paste__body">
     <p class="field__hint">{p.lead}</p>
     <div class="field">
@@ -52,7 +52,7 @@ const legend = ['role', 'goal', 'context', 'constraints', 'examples', 'output', 
       <p class="field__hint">{p.levelNote}</p>
     </div>
   </div>
-</details>
+</section>
 
 <style is:global>
   /* Global: most of this panel is built by the script. Every class starts with lab-x-. */
@@ -63,8 +63,15 @@ const legend = ['role', 'goal', 'context', 'constraints', 'examples', 'output', 
     background-color: var(--color-surface);
   }
 
-  .lab-x-paste > summary {
-    cursor: pointer;
+  .lab-x-paste {
+    padding: clamp(var(--space-m), 4vw, var(--space-l));
+  }
+
+  .lab-x-paste h2 {
+    font-size: var(--step-2);
+  }
+
+  .lab-x-paste__summary {
     font-weight: 700;
   }
 

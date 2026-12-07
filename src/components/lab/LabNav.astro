@@ -1,0 +1,209 @@
+---
+/**
+ * Left panel of the Prompt Laboratuvarı: one entry per section; src/scripts/lab-nav.ts shows the chosen section
+ * and hides the others (#build, #paste, #adapt, #cost, #saved in the address, so a section can be linked).
+ * Wide screens: a sticky column that can be collapsed to icons. Narrow screens: a disclosure button above the section.
+ */
+import { getDictionary, getLocale } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+
+const t = getDictionary(getLocale(Astro));
+const n = t.lab.nav;
+const LAB_SECTIONS = ['build', 'paste', 'adapt', 'cost', 'saved'] as const;
+const markers: Record<(typeof LAB_SECTIONS)[number], string> = { build: '1', paste: '2', adapt: '3', cost: '4', saved: '5' };
+---
+
+<nav class="lab-nav" aria-label={n.label} data-lab-nav data-collapse-label={n.collapse} data-expand-label={n.expand} data-mobile-template={n.mobileToggle}>
+  <button type="button" class="lab-nav__mobile" aria-expanded="false" aria-controls="lab-nav-list" data-lab-nav-mobile>
+    <span data-lab-nav-mobile-label>{n.mobileToggle.replace('{name}', n.items.build.name)}</span>
+    <Icon name="chevron-down" size={16} />
+  </button>
+  <div class="lab-nav__head">
+    <span class="lab-nav__title">{n.label}</span>
+    <button type="button" class="lab-nav__collapse" aria-label={n.collapse} aria-expanded="true" aria-controls="lab-nav-list" data-lab-nav-collapse>
+      <Icon name="panel" size={18} />
+    </button>
+  </div>
+  <ol class="lab-nav__list" id="lab-nav-list" data-lab-nav-list>
+    {
+      LAB_SECTIONS.map((id) => (
+        <li>
+          <a class="lab-nav__link" href={`#${id}`} data-lab-nav-link={id} title={n.items[id].name}>
+            <span class="lab-nav__marker" aria-hidden="true">{markers[id]}</span>
+            <span class="lab-nav__text">
+              <span class="lab-nav__name">{n.items[id].name}</span>
+              <span class="lab-nav__hint">{n.items[id].hint}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  import { initLabNav } from '../../scripts/lab-nav';
+
+  initLabNav();
+</script>
+
+<style is:global>
+  /* Global: the collapsed state is set on .lab-workspace by the script. Classes start with lab-nav. */
+  .lab-nav {
+    display: grid;
+    gap: var(--space-2xs);
+    min-width: 0;
+  }
+
+  .lab-nav__mobile {
+    display: none;
+  }
+
+  .lab-nav__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .lab-nav__title {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-ink-soft);
+  }
+
+  .lab-nav__collapse {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+    color: var(--color-ink);
+    background: transparent;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+
+  .lab-nav__list {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .lab-nav__link {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: flex-start;
+    padding: var(--space-xs) var(--space-s);
+    color: var(--color-ink);
+    text-decoration: none;
+    border-inline-start: 3px solid transparent;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  }
+
+  .lab-nav__link:hover {
+    background-color: var(--color-surface);
+  }
+
+  .lab-nav__link[aria-current='true'] {
+    background-color: var(--color-surface);
+    border-inline-start-color: var(--color-accent-line);
+  }
+
+  .lab-nav__link:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .lab-nav__marker {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+  }
+
+  .lab-nav__link[aria-current='true'] .lab-nav__marker {
+    background-color: var(--color-cta);
+    color: var(--color-on-cta);
+    border-color: var(--color-cta);
+  }
+
+  .lab-nav__text {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .lab-nav__name {
+    font-weight: 700;
+  }
+
+  .lab-nav__hint {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  @media (min-width: 64rem) {
+    .lab-nav {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + var(--space-m));
+    }
+
+    .lab-workspace[data-nav-collapsed] .lab-nav__title,
+    .lab-workspace[data-nav-collapsed] .lab-nav__text {
+      display: none;
+    }
+
+    .lab-workspace[data-nav-collapsed] .lab-nav__link {
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .lab-workspace[data-nav-collapsed] .lab-nav__head {
+      justify-content: center;
+    }
+  }
+
+  /* Narrow screens: a button above the section opens the list. */
+  @media (max-width: 63.99rem) {
+    .lab-nav__head {
+      display: none;
+    }
+
+    .lab-nav__mobile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      inline-size: 100%;
+      min-block-size: var(--touch-target);
+      padding: var(--space-2xs) var(--space-s);
+      font: inherit;
+      font-weight: 700;
+      color: var(--color-ink);
+      background-color: var(--color-surface);
+      border: var(--border-width) solid var(--color-ink-soft);
+      border-radius: var(--radius-control);
+      cursor: pointer;
+    }
+
+    .lab-nav__list {
+      padding: var(--space-2xs);
+      background-color: var(--color-surface);
+      border: var(--border-width) solid var(--color-rule);
+      border-radius: var(--radius-panel);
+    }
+
+    .lab-nav[data-mobile-closed] .lab-nav__list {
+      display: none;
+    }
+  }
+</style>

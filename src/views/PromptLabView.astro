@@ -7,6 +7,7 @@ import Icon from '../components/ui/Icon.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
 import LabExtras from '../components/lab/LabExtras.astro';
+import LabNav from '../components/lab/LabNav.astro';
 import LabPaste from '../components/lab/LabPaste.astro';
 import { getDictionary, getLocale, intlLocale, pathTo } from '../i18n';
 import { getPrompts, translationKey } from '../lib/prompts';
@@ -77,6 +78,10 @@ const clientStrings: LabClientStrings = {
     <p class="visually-hidden" role="status" aria-live="polite" data-lab-live></p>
 
     <div class="lab-workspace" data-lab-workspace hidden>
+      <LabNav />
+
+      <div class="lab-panels" data-lab-panels>
+      <section class="lab-panel" id="build" data-lab-panel="build" aria-labelledby="lab-parts-heading">
       <div class="lab-starter">
         <div class="field lab-starter__select">
           <label class="field__label" for="lab-starter-select">{l.starter.label}</label>
@@ -99,8 +104,6 @@ const clientStrings: LabClientStrings = {
           </button>
         </div>
       </div>
-
-      <LabPaste />
 
       <div class="lab-grid">
         <form class="lab-form" aria-labelledby="lab-parts-heading" data-lab-form novalidate>
@@ -267,22 +270,20 @@ const clientStrings: LabClientStrings = {
         </div>
       </div>
 
+      </section>
+
+      <LabPaste />
       <LabExtras />
+      </div>
     </div>
   </div>
 </Section>
 
 <style>
   .lab {
-    --lab-input-bg: var(--color-page);
+    --lab-input-bg: light-dark(var(--color-page), var(--color-code-bg));
     display: grid;
     gap: var(--space-l);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .lab {
-      --lab-input-bg: var(--color-code-bg);
-    }
   }
 
   .lab > * {
@@ -304,9 +305,32 @@ const clientStrings: LabClientStrings = {
     max-width: var(--measure);
   }
 
+  /* Left: the section list (LabNav); right: one section at a time (src/scripts/lab-nav.ts). */
   .lab-workspace {
     display: grid;
     gap: var(--space-l);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .lab-workspace {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    :global(.lab-workspace[data-nav-collapsed]) {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+  }
+
+  .lab-panels,
+  .lab-panel {
+    display: grid;
+    gap: var(--space-l);
+    min-width: 0;
+  }
+
+  .lab-panel[hidden] {
+    display: none;
   }
 
   .lab-starter {
