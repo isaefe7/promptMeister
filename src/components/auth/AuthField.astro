@@ -93,7 +93,13 @@ const toggleControls = [id, ...alsoControls].join(' ');
   }
 
   .auth-field__toggle:hover {
-    text-decoration: underline;
+    background-color: transparent;
+    color: var(--color-link);
+    text-decoration: none;
+  }
+
+  .auth-field__toggle:hover .auth-field__box {
+    border-color: var(--color-focus);
   }
 
   /* A small white box that turns orange with a tick while the password is visible (state is also in aria-pressed). */

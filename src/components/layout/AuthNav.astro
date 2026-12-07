@@ -57,8 +57,9 @@ const nicknameExempt = locales.flatMap((code) => [
       aria-controls={panelId}
       data-authnav-toggle
     >
-      <Icon name="user" size={18} />
-      <span class="auth__email-short" data-authnav-email></span>
+      <img class="auth__avatar" alt="" width="22" height="22" data-authnav-avatar hidden />
+      <span class="auth__user-icon" data-authnav-user-icon><Icon name="user" size={18} /></span>
+      <span class="auth__email-short" data-authnav-label></span>
       <span class="visually-hidden">{t.common.a11y.accountMenu}</span>
       <Icon name="chevron-down" size={16} class="auth__chevron" />
     </button>
@@ -141,6 +142,19 @@ const nicknameExempt = locales.flatMap((code) => [
 
   .auth__toggle :global(svg) {
     flex: none;
+  }
+
+  .auth__user-icon {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .auth__avatar {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    object-fit: cover;
   }
 
   .auth__email-short {
@@ -248,7 +262,7 @@ const nicknameExempt = locales.flatMap((code) => [
 
 <script>
   import type { SupabaseClient, User } from '@supabase/supabase-js';
-  import { AUTH_STORAGE_KEY, hasStoredSession, supabaseConfig } from '../../lib/auth-config';
+  import { AUTH_STORAGE_KEY, clearStoredSession, hasStoredSession, supabaseConfig } from '../../lib/auth-config';
 
   // Open/close coordination with the other header disclosures (menu, language).
   const DISCLOSURE_EVENT = 'pm:disclosure-open';
@@ -266,6 +280,9 @@ const nicknameExempt = locales.flatMap((code) => [
     const logout = root.querySelector<HTMLButtonElement>('[data-authnav-logout]');
     const login = root.querySelector<HTMLAnchorElement>('[data-authnav-login]');
     const emails = root.querySelectorAll<HTMLElement>('[data-authnav-email]');
+    const shortLabel = root.querySelector<HTMLElement>('[data-authnav-label]');
+    const avatarImg = root.querySelector<HTMLImageElement>('[data-authnav-avatar]');
+    const userIcon = root.querySelector<HTMLElement>('[data-authnav-user-icon]');
     if (!user || !toggle || !logout) return;
 
     const messages = {
@@ -335,13 +352,46 @@ const nicknameExempt = locales.flatMap((code) => [
       header?.setAttribute('data-auth-state', state);
     };
 
+    const setHeaderBadge = (label: string, avatarUrl: string) => {
+      if (shortLabel) shortLabel.textContent = label;
+      if (avatarImg && userIcon) {
+        if (avatarUrl) {
+          avatarImg.src = avatarUrl;
+          avatarImg.hidden = false;
+          userIcon.hidden = true;
+        } else {
+          avatarImg.removeAttribute('src');
+          avatarImg.hidden = true;
+          userIcon.hidden = false;
+        }
+      }
+    };
+
+    avatarImg?.addEventListener('error', () => {
+      avatarImg.hidden = true;
+      if (userIcon) userIcon.hidden = false;
+    });
+
+    document.addEventListener('pm:profile-updated', (event) => {
+      if (!(event instanceof CustomEvent)) return;
+      const detail = event.detail as { avatarUrl?: string; nickname?: string; displayName?: string } | undefined;
+      if (!detail) return;
+      const label = detail.nickname ? `@${detail.nickname}` : (detail.displayName || shortLabel?.textContent || '');
+      setHeaderBadge(label, detail.avatarUrl ?? '');
+    });
+
     const render = (current: User | null | undefined) => {
       // textContent only: the e-mail is user-controlled data.
       const email = current?.email ?? '';
       emails.forEach((element) => {
         element.textContent = email;
       });
-      if (!current) setOpen(false);
+      if (!current) {
+        setHeaderBadge('', '');
+        setOpen(false);
+      } else if (!shortLabel?.textContent) {
+        setHeaderBadge(email, '');
+      }
       setState(current ? 'user' : 'guest');
     };
 
@@ -367,11 +417,12 @@ const nicknameExempt = locales.flatMap((code) => [
       return client;
     };
 
-    /** The page was opened from an e-mail confirmation or recovery link; the SDK reads the session from it. */
-    const urlHasAuth = () =>
-      /(?:^|[#&?])(access_token|refresh_token|code|error_description)=/.test(
-        window.location.hash + window.location.search,
-      );
+    /** The page was opened from an OAuth or recovery link; sign-up callbacks never auto-log in. */
+    const urlHasAuth = () => {
+      const combined = window.location.hash + window.location.search;
+      if (/(?:^|[#&?])type=signup(?:&|$)/.test(combined)) return false;
+      return /(?:^|[#&?])(access_token|refresh_token|code|error_description)=/.test(combined);
+    };
 
     /**
      * Owner decision 07.12.2026: a signed-in account must have a nickname before using the site.
@@ -386,11 +437,19 @@ const nicknameExempt = locales.flatMap((code) => [
       nicknameExempt = [];
     }
     const ensureNickname = async (supabase: SupabaseClient, current: User | null | undefined) => {
-      if (!current || !chooseNicknamePath) return;
+      if (!current) return;
+      const [nickRes, profileRes] = await Promise.all([
+        supabase.from('nicknames').select('user_id, nickname').eq('user_id', current.id).maybeSingle(),
+        supabase.from('profiles').select('avatar_url').eq('user_id', current.id).maybeSingle(),
+      ]);
+      const nick = typeof nickRes.data?.nickname === 'string' ? nickRes.data.nickname : '';
+      const avatarUrl = typeof profileRes.data?.avatar_url === 'string' ? profileRes.data.avatar_url : '';
+      setHeaderBadge(nick ? `@${nick}` : (current.email ?? ''), avatarUrl);
+
+      if (!chooseNicknamePath) return;
       const here = window.location.pathname.endsWith('/') ? window.location.pathname : `${window.location.pathname}/`;
       if (nicknameExempt.includes(here)) return;
-      const { data, error } = await supabase.from('nicknames').select('user_id').eq('user_id', current.id).maybeSingle();
-      if (error || data) return;
+      if (nickRes.error || nickRes.data) return;
       const next = `${window.location.pathname}${window.location.search}`;
       window.location.replace(`${chooseNicknamePath}?next=${encodeURIComponent(next)}`);
     };
@@ -433,6 +492,7 @@ const nicknameExempt = locales.flatMap((code) => [
           // this device never depends on Supabase being reachable. Other devices stay signed in.
           await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
         }
+        clearStoredSession();
         const stillSignedIn = supabase ? (await supabase.auth.getSession()).data.session !== null : false;
         if (stillSignedIn) {
           announce(messages.logoutFailed);

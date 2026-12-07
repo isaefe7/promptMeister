@@ -27,7 +27,7 @@ export type PartKey = 'role' | 'goal' | 'context' | 'constraints' | 'examples' |
 export const PART_KEYS: readonly PartKey[] = ['role', 'goal', 'context', 'constraints', 'examples', 'output'];
 export const COMPRESSION_LEVELS: readonly CompressionLevel[] = ['none', 'light', 'balanced', 'aggressive'];
 /** Longest pasted prompt (characters). */
-export const MAX_SOURCE_LENGTH = 50_000;
+export const MAX_SOURCE_LENGTH = 3000;
 
 // ---------- pasted prompts ----------
 

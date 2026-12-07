@@ -8,10 +8,16 @@ import {
   EMAIL_MAX_LENGTH,
   NICKNAME_MAX_LENGTH,
   NICKNAME_MIN_LENGTH,
+  OTP_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
 } from '../../lib/auth-validation';
-import { EMAIL_PLACEHOLDER, type AuthFormStrings, type AuthMode } from '../../scripts/auth-types';
+import {
+  EMAIL_PLACEHOLDER,
+  SECONDS_PLACEHOLDER,
+  type AuthFormStrings,
+  type AuthMode,
+} from '../../scripts/auth-types';
 
 interface Props {
   mode: AuthMode;
@@ -53,6 +59,19 @@ const strings: AuthFormStrings = {
   success: successText[mode],
   doneTemplate: doneText[mode],
   signedInTemplate: mode === 'login' ? a.login.alreadySignedIn(EMAIL_PLACEHOLDER) : '',
+  registeredNotice: mode === 'login' ? a.login.registeredNotice : undefined,
+  otp:
+    mode === 'signup' || mode === 'login'
+      ? {
+          sentTemplate: a.signup.successConfirm(EMAIL_PLACEHOLDER),
+          verifying: a.signup.otp.verifying,
+          verifiedRedirect: a.signup.otp.verifiedRedirect,
+          resend: a.signup.otp.resend,
+          resendCooldownTemplate: a.signup.otp.resendCooldown(SECONDS_PLACEHOLDER),
+          resending: a.signup.otp.resending,
+          resent: a.signup.otp.resent,
+        }
+      : undefined,
   errors: {
     nickname: {
       missing: e.nicknameMissing,
@@ -70,6 +89,7 @@ const strings: AuthFormStrings = {
       containsNickname: e.passwordContainsNickname,
     },
     passwordConfirm: { missing: e.passwordConfirmMissing, mismatch: e.passwordMismatch },
+    otpCode: { missing: e.otpMissing, invalid: e.otpInvalid },
   },
   server: a.server,
 };
@@ -93,6 +113,7 @@ const confirmId = `${prefix}-password-confirm`;
   data-auth
   data-mode={mode}
   data-home={pathTo('home', locale)}
+  data-login={pathTo('login', locale)}
   data-redirect={redirect}
   data-strings={JSON.stringify(strings)}
 >
@@ -182,9 +203,18 @@ const confirmId = `${prefix}-password-confirm`;
 
     {
       mode === 'login' && (
-        <p class="auth-form__aside">
+        <div class="auth-form__login-options">
+          <label class="auth-remember" for={`${prefix}-remember`}>
+            <input
+              class="auth-remember__input"
+              id={`${prefix}-remember`}
+              type="checkbox"
+              data-remember-me
+            />
+            <span>{a.login.rememberMe}</span>
+          </label>
           <a href={pathTo('forgotPassword', locale)}>{a.login.forgotLink}</a>
-        </p>
+        </div>
       )
     }
 
@@ -203,7 +233,59 @@ const confirmId = `${prefix}-password-confirm`;
     </div>
   </form>
 
-  {/* E-mail sent (sign-up confirmation, password reset link). Focused when shown. */}
+  {/* 6-digit e-mail verification code form (shown after sign-up or for unconfirmed accounts). */}
+  {
+    (mode === 'signup' || mode === 'login') && (
+      <form class="auth-form__form auth-otp" method="post" novalidate data-otp-form hidden>
+        <div class="auth-panel" tabindex="-1" data-otp-banner>
+          <p class="auth-panel__title">{a.signup.successTitle}</p>
+          <p data-otp-sent-text></p>
+        </div>
+
+        <div class="field auth-field">
+          <label class="field__label" for={`${prefix}-otp`}>{a.signup.otp.label}</label>
+          <p class="field__hint" id={`${prefix}-otp-hint`}>{a.signup.otp.hint}</p>
+          <input
+            class="input auth-field__input auth-otp__input"
+            id={`${prefix}-otp`}
+            name="otpCode"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]*"
+            maxlength={OTP_LENGTH}
+            placeholder={a.signup.otp.placeholder}
+            required
+            spellcheck="false"
+            autocapitalize="off"
+            aria-describedby={`${prefix}-otp-hint`}
+            data-otp-input
+          />
+          <p class="field__error auth-field__error" id={`${prefix}-otp-error`} data-otp-error hidden>
+            <Icon name="alert" size={16} />
+            <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-otp-error-text></span></span>
+          </p>
+        </div>
+
+        <div class="auth-form__actions">
+          <Button type="submit" variant="accent" class="auth-form__submit" data-otp-submit>
+            <span data-otp-submit-label>{a.signup.otp.verify}</span>
+          </Button>
+        </div>
+
+        <div class="auth-otp__actions">
+          <button type="button" class="btn btn--secondary btn--sm" data-otp-resend>
+            {a.signup.otp.resend}
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-otp-back>
+            {a.signup.otp.changeEmail}
+          </button>
+        </div>
+      </form>
+    )
+  }
+
+  {/* E-mail sent (password reset link). Focused when shown. */}
   <div class="auth-panel" tabindex="-1" data-auth-done hidden>
     {mode === 'signup' && <p class="auth-panel__title">{a.signup.successTitle}</p>}
     <p data-panel-text></p>
@@ -269,11 +351,33 @@ const confirmId = `${prefix}-password-confirm`;
     color: var(--color-link);
   }
 
-  .auth-form__aside {
-    margin-block-start: calc(-1 * var(--space-2xs));
+  .auth-form__login-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    margin-block-start: calc(-1 * var(--space-3xs));
   }
 
-  .auth-form__aside a,
+  .auth-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--touch-target);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .auth-remember__input {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--color-signup);
+    cursor: pointer;
+  }
+
+  .auth-form__login-options a,
   .auth-panel__link {
     display: inline-flex;
     align-items: center;
@@ -283,12 +387,41 @@ const confirmId = `${prefix}-password-confirm`;
 
   /*
    * Panels sit on tinted fills (apricot soft, or the field colour) where the link colour drops
-   * to 3.0-4.1:1. Main text colour keeps ≥ 7.9:1 in both themes; the underline marks it as a link.
+   * to 3.0-4.1:1. Main text colour keeps ≥ 7.9:1 in both themes.
    */
   .auth-panel__link {
     color: var(--color-ink);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .auth-panel__link:hover {
+    color: var(--color-link);
+  }
+
+  .auth-otp__input {
+    color-scheme: light;
+    background-color: var(--color-input-bg);
+    color: var(--color-input-text);
+    caret-color: var(--color-input-text);
+    font-family: var(--font-mono);
+    font-size: var(--step-2);
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    text-align: center;
+  }
+
+  .auth-otp__input::placeholder {
+    color: #9ca3af;
+    font-weight: 500;
+  }
+
+  .auth-otp__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
   }
 
   .auth-form__actions {
@@ -367,9 +500,12 @@ const confirmId = `${prefix}-password-confirm`;
     align-items: center;
     min-height: var(--touch-target);
     color: var(--color-ink);
-    font-weight: 650;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .error-summary__list :global(a:hover) {
+    color: var(--color-link);
   }
 
   .auth-panel {

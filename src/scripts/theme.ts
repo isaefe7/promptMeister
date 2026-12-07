@@ -29,6 +29,19 @@ export function applyTheme(theme: Theme | undefined): Theme {
   return current;
 }
 
+export function setThemePreference(choice: 'system' | Theme): Theme {
+  const explicit: Theme | undefined = choice === 'system' ? undefined : choice;
+  try {
+    if (explicit) window.localStorage.setItem(THEME_KEY, explicit);
+    else window.localStorage.removeItem(THEME_KEY);
+  } catch {}
+  const current = applyTheme(explicit);
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
+    b.setAttribute('aria-label', (current === 'dark' ? b.dataset.labelLight : b.dataset.labelDark) ?? '');
+  });
+  return current;
+}
+
 export function initThemeToggle() {
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
   const label = (current: Theme) =>

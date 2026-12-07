@@ -6,11 +6,13 @@ export const PASSWORD_MIN_LENGTH = 8;
 /** bcrypt, used by Supabase Auth, ignores bytes after 72. */
 export const PASSWORD_MAX_LENGTH = 72;
 export const EMAIL_MAX_LENGTH = 254;
+export const OTP_LENGTH = 6;
 
 export type NicknameError = 'missing' | 'tooShort' | 'tooLong' | 'invalid';
 export type EmailError = 'missing' | 'invalid';
 export type PasswordError = 'missing' | 'tooShort' | 'tooLong' | 'weak' | 'containsNickname';
 export type PasswordConfirmError = 'missing' | 'mismatch';
+export type OtpCodeError = 'missing' | 'invalid';
 
 /** Characters as people count them (code points). */
 function length(value: string): number {
@@ -106,4 +108,16 @@ export function validateDeleteConfirm(value: string, email: string): DeleteConfi
   if (typed === '') return 'missing';
   // Locale-independent on purpose: under tr-TR "I" lowercases to "ı", so "Isa@…" would not match "isa@…".
   return typed.toLowerCase() === email.trim().toLowerCase() ? null : 'mismatch';
+}
+
+/** Strips spaces and hyphens from a typed or pasted 6-digit verification code. */
+export function normalizeOtpCode(value: string): string {
+  return value.replace(/[\s-]+/g, '');
+}
+
+/** Checks a 6-digit numeric e-mail verification code. */
+export function validateOtpCode(value: string): OtpCodeError | null {
+  const normalized = normalizeOtpCode(value);
+  if (normalized === '') return 'missing';
+  return /^[0-9]{6}$/.test(normalized) ? null : 'invalid';
 }

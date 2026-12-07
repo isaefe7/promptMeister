@@ -87,13 +87,12 @@ const linkRoutes: Record<string, RouteKey> = {
   }
 
   .faq__summary:hover .faq__question {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+    color: var(--color-link);
   }
 
   .faq__question {
     min-width: 0;
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
   /* Plus sign that turns into a minus when open. */

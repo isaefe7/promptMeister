@@ -22,6 +22,8 @@
   --color-ink: light-dark(#2f2a28, #eceef1); /* ana metin; #F7EBDD üzerinde 12,1:1; koyu: #26344F üzerinde 10,6:1 */
   --color-ink-soft: light-dark(#635a56, #c9cdd8); /* ikincil metin, form ve ikincil düğme sınırı; 5,7:1 (kartta 6,3:1, kod bloğunda 5,2:1); koyu: 7,8:1; kartta 6,7:1 */
   --color-page: light-dark(#eceef1, #303030); /* sayfa zemini */
+  --color-header: light-dark(#d8e4ea, #1e2b45); /* üst panel (SiteHeader) zemini: sayfa ve kart zemininden belirgin biçimde ayrılır; #2F2A28 ile 10,8:1, koyuda #ECEEF1 ile 12,5:1 */
+  --color-header-border: light-dark(#b4c6d0, #3d4f73); /* üst panel alt ayırıcı çizgisi */
   --color-surface: light-dark(#ffffff, #2f3e5b); /* kart, bölüm, panel ve Footer zemini */
   --color-field: light-dark(#85ced1, #1c2740); /* form alanı ve yükseltilmiş küçük yüzeyler */
   --color-accent-soft: light-dark(#f4dcca, #45404f); /* yumuşak dolgu: kayısı %20 krem üzerinde; üstünde ana metin 10,8:1, bağlantı 4,9:1; koyu: terakota %20 lacivert üzerinde; üstünde ana metin 8,5:1 */

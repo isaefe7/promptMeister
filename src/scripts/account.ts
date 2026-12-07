@@ -1,21 +1,77 @@
 /**
  * Browser logic of the My account page (src/views/AccountView.astro).
  * - Without configuration or a stored session the SDK is never loaded; the page asks the visitor to log in.
- * - Changing the password re-checks the current one with signInWithPassword before updateUser.
- * - Deleting the account re-checks the password (e-mail accounts), then calls the database function
- *   public.delete_own_account, which deletes only the caller's own user (supabase/migrations/).
- * User data is written with textContent only, never as HTML.
+ * - Profile photos are validated, centre-cropped to 256×256 and re-encoded on a <canvas> (stripping EXIF data)
+ *   before uploading to the `avatars` Supabase Storage bucket under `<user.id>/`.
+ * - Profile details and preferences live in `public.profiles` (owner-only RLS).
+ * - Changing the password re-checks the current one with signInWithPassword for e-mail accounts, and also lets
+ *   OAuth-only accounts set a password if they wish.
+ * - Deleting the account removes the avatar file from Storage, re-authenticates, and calls `public.delete_own_account`.
+ * User data is written with textContent/attributes only, never as HTML.
  */
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { hasStoredSession, supabaseConfig } from '../lib/auth-config';
+import { clearStoredSession, hasStoredSession, supabaseConfig } from '../lib/auth-config';
 import { mapAuthError, type AuthErrorKey } from '../lib/auth-errors';
 import { validateDeleteConfirm, validateNewPassword, validatePasswordConfirm } from '../lib/auth-validation';
+import {
+  AVATAR_DIMENSION_PX,
+  AVATAR_MAX_INPUT_BYTES,
+  BIO_MAX_LENGTH,
+  DISPLAY_NAME_MAX_LENGTH,
+  EMPTY_USER_PROFILE,
+  LOCATION_MAX_LENGTH,
+  normalizeGithubHandle,
+  PREFERRED_MODELS_MAX_LENGTH,
+  PROFILE_EXPERTISE_LEVELS,
+  PROFILE_INTEREST_KEYS,
+  PROFILE_LOCALES,
+  profileInitials,
+  ROLE_TITLE_MAX_LENGTH,
+  sanitizeProfileRow,
+  type ProfileExpertiseLevel,
+  type ProfileInterestKey,
+  type ProfileLocalePref,
+  type UserProfile,
+  validateGithubHandle,
+  validateHttpUrl,
+  validateMaxLength,
+} from '../lib/profile';
 import type { AccountFieldKey } from './auth-types';
+import { initCharCounters, refreshCharCounters } from './char-counter';
+import { setThemePreference, storedTheme, type Theme } from './theme';
+
+export const PROFILE_UPDATED_EVENT = 'pm:profile-updated';
+
+export interface ProfileUpdatedDetail {
+  avatarUrl: string;
+  nickname: string;
+  displayName: string;
+}
 
 /** Strings passed from the page as JSON (data-strings). */
 export interface AccountStrings {
   notSet: string;
   providerNames: Record<string, string>;
+  avatar: {
+    upload: string;
+    change: string;
+    uploading: string;
+    remove: string;
+    removing: string;
+    saved: string;
+    removed: string;
+    invalidType: string;
+    tooLarge: string;
+    failed: string;
+  };
+  profileSubmitting: string;
+  profileSuccess: string;
+  preferencesSubmitting: string;
+  preferencesSuccess: string;
+  passwordIntro: string;
+  passwordOauthIntro: string;
+  passwordSubmit: string;
+  passwordOauthSubmit: string;
   passwordSubmitting: string;
   passwordSuccess: string;
   deleteSubmitting: string;
@@ -25,10 +81,18 @@ export interface AccountStrings {
 }
 
 const REDIRECT_DELAY_MS = 1500;
+const ALLOWED_AVATAR_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const AVATAR_PATHS = (userId: string) => [
+  `${userId}/avatar.webp`,
+  `${userId}/avatar.jpg`,
+  `${userId}/avatar.png`,
+];
+
+type FormControl = HTMLInputElement | HTMLTextAreaElement;
 
 interface Field {
   key: AccountFieldKey;
-  control: HTMLInputElement;
+  control: FormControl;
   error: HTMLElement;
   errorText: HTMLElement;
   /** Error code, or null when valid. */
@@ -67,6 +131,53 @@ function focusField(field: Field) {
   field.control.focus({ preventScroll: true });
 }
 
+/** Reads a File into a data: URL (allowed by CSP `img-src 'self' data:`), then crops & encodes to 256×256. */
+async function cropAndEncodeAvatar(file: File): Promise<{ blob: Blob; ext: 'webp' | 'jpg' }> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => (typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('read_failed')));
+    reader.onerror = () => reject(new Error('read_failed'));
+    reader.readAsDataURL(file);
+  });
+
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('decode_failed'));
+    img.src = dataUrl;
+  });
+
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  if (width < 1 || height < 1) throw new Error('empty_image');
+
+  const side = Math.min(width, height);
+  const sx = Math.floor((width - side) / 2);
+  const sy = Math.floor((height - side) / 2);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = AVATAR_DIMENSION_PX;
+  canvas.height = AVATAR_DIMENSION_PX;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas_unavailable');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, sx, sy, side, side, 0, 0, AVATAR_DIMENSION_PX, AVATAR_DIMENSION_PX);
+
+  const encode = (mime: string, quality: number) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality));
+
+  const webp = await encode('image/webp', 0.86);
+  if (webp && webp.type === 'image/webp' && webp.size <= 1_900_000) {
+    return { blob: webp, ext: 'webp' };
+  }
+  const jpeg = await encode('image/jpeg', 0.88);
+  if (jpeg && jpeg.size <= 1_900_000) {
+    return { blob: jpeg, ext: 'jpg' };
+  }
+  throw new Error('encode_failed');
+}
+
 function setup(root: HTMLElement) {
   const strings = parseStrings(root.dataset.strings);
   const home = root.dataset.home ?? '/';
@@ -77,13 +188,40 @@ function setup(root: HTMLElement) {
   const content = root.querySelector<HTMLElement>('[data-account-content]');
   const alertBox = root.querySelector<HTMLElement>('[data-account-error]');
   const status = root.querySelector<HTMLElement>('[data-account-status]');
+  const profileForm = root.querySelector<HTMLFormElement>('[data-profile-form]');
+  const preferencesForm = root.querySelector<HTMLFormElement>('[data-preferences-form]');
   const passwordForm = root.querySelector<HTMLFormElement>('[data-password-form]');
-  const passwordOauth = root.querySelector<HTMLElement>('[data-password-oauth]');
+  const passwordIntro = root.querySelector<HTMLElement>('[data-password-intro]');
+  const currentPasswordWrap = root.querySelector<HTMLElement>('[data-current-password-wrap]');
   const deleteForm = root.querySelector<HTMLFormElement>('[data-delete-form]');
   const deletePasswordWrap = root.querySelector<HTMLElement>('[data-delete-password-field]');
-  if (!strings || !signedOut || !content || !alertBox || !status || !passwordForm || !deleteForm) return;
+
+  const avatarImg = root.querySelector<HTMLImageElement>('[data-avatar-img]');
+  const avatarInitials = root.querySelector<HTMLElement>('[data-avatar-initials]');
+  const avatarFile = root.querySelector<HTMLInputElement>('[data-avatar-file]');
+  const avatarUploadBtn = root.querySelector<HTMLButtonElement>('[data-avatar-upload]');
+  const avatarUploadLabel = root.querySelector<HTMLElement>('[data-avatar-upload-label]');
+  const avatarRemoveBtn = root.querySelector<HTMLButtonElement>('[data-avatar-remove]');
+  const avatarRemoveLabel = root.querySelector<HTMLElement>('[data-avatar-remove-label]');
+  const avatarError = root.querySelector<HTMLElement>('[data-avatar-error]');
+  const avatarErrorText = root.querySelector<HTMLElement>('[data-avatar-error-text]');
+
+  if (
+    !strings ||
+    !signedOut ||
+    !content ||
+    !alertBox ||
+    !status ||
+    !profileForm ||
+    !preferencesForm ||
+    !passwordForm ||
+    !deleteForm
+  ) {
+    return;
+  }
 
   if (noJs) noJs.hidden = true;
+  initCharCounters(root);
 
   const showSignedOut = () => {
     if (checking) checking.hidden = true;
@@ -93,7 +231,6 @@ function setup(root: HTMLElement) {
 
   const showError = (key: AuthErrorKey) => {
     const target = alertBox.querySelector<HTMLElement>('[data-panel-text]') ?? alertBox;
-    // Clear first so a repeated message is announced again.
     target.textContent = '';
     alertBox.hidden = false;
     window.setTimeout(() => {
@@ -111,6 +248,7 @@ function setup(root: HTMLElement) {
     status.textContent = '';
     window.setTimeout(() => {
       status.textContent = text;
+      status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 50);
   };
 
@@ -123,14 +261,16 @@ function setup(root: HTMLElement) {
 
   let client: SupabaseClient | undefined;
   let user: User | undefined;
+  let profile: UserProfile = { ...EMPTY_USER_PROFILE, interests: [] };
 
   const providers = (current: User): string[] => {
     const fromIdentities = (current.identities ?? []).map((identity) => identity.provider);
     const fromMeta = Array.isArray(current.app_metadata.providers) ? (current.app_metadata.providers as string[]) : [];
-    return Array.from(new Set([...fromIdentities, ...fromMeta]));
+    const fromSingle = typeof current.app_metadata.provider === 'string' ? [current.app_metadata.provider] : [];
+    return Array.from(new Set([...fromIdentities, ...fromMeta, ...fromSingle]));
   };
   const hasPassword = (current: User) => providers(current).includes('email');
-  /** The reserved nickname (public.nicknames); the user metadata is only a fallback. */
+
   let reservedNickname = '';
   const nicknameOf = (current: User): string => {
     if (reservedNickname) return reservedNickname;
@@ -138,12 +278,55 @@ function setup(root: HTMLElement) {
     return typeof value === 'string' ? value : '';
   };
 
-  const renderProfile = (current: User) => {
+  const emitProfileUpdated = () => {
+    if (!user) return;
+    document.dispatchEvent(
+      new CustomEvent<ProfileUpdatedDetail>(PROFILE_UPDATED_EVENT, {
+        detail: {
+          avatarUrl: profile.avatar_url,
+          nickname: nicknameOf(user),
+          displayName: profile.display_name,
+        },
+      }),
+    );
+  };
+
+  const renderAvatar = (current: User) => {
+    const url = profile.avatar_url;
+    const initials = profileInitials(profile.display_name, nicknameOf(current), current.email ?? '');
+    if (avatarInitials) avatarInitials.textContent = initials;
+
+    if (avatarImg) {
+      if (url) {
+        avatarImg.src = url;
+        avatarImg.hidden = false;
+        if (avatarInitials) avatarInitials.hidden = true;
+      } else {
+        avatarImg.removeAttribute('src');
+        avatarImg.hidden = true;
+        if (avatarInitials) avatarInitials.hidden = false;
+      }
+    }
+    if (avatarUploadLabel) {
+      avatarUploadLabel.textContent = url ? strings.avatar.change : strings.avatar.upload;
+    }
+    if (avatarRemoveBtn) {
+      avatarRemoveBtn.hidden = !url;
+    }
+  };
+
+  avatarImg?.addEventListener('error', () => {
+    avatarImg.hidden = true;
+    if (avatarInitials) avatarInitials.hidden = false;
+  });
+
+  const renderOverview = (current: User, savedCount = 0, shareCount = 0) => {
     const set = (name: string, text: string) => {
       const element = root.querySelector<HTMLElement>(`[data-profile="${name}"]`);
       if (element) element.textContent = text;
     };
-    set('nickname', nicknameOf(current) || strings.notSet);
+    const nick = nicknameOf(current);
+    set('nickname', nick ? `@${nick}` : strings.notSet);
     set('email', current.email ?? strings.notSet);
     set(
       'providers',
@@ -158,21 +341,64 @@ function setup(root: HTMLElement) {
         ? new Intl.DateTimeFormat(dateLocale, { dateStyle: 'long' }).format(created)
         : strings.notSet,
     );
+    const numberFmt = new Intl.NumberFormat(dateLocale);
+    set('savedCount', numberFmt.format(savedCount));
+    set('shareCount', numberFmt.format(shareCount));
+
     const password = hasPassword(current);
-    passwordForm.hidden = !password;
-    if (passwordOauth) passwordOauth.hidden = password;
+    if (currentPasswordWrap) currentPasswordWrap.hidden = !password;
+    if (passwordIntro) passwordIntro.textContent = password ? strings.passwordIntro : strings.passwordOauthIntro;
+    const pwdSubmitLabel = passwordForm.querySelector<HTMLElement>('[data-submit-label]');
+    if (pwdSubmitLabel) pwdSubmitLabel.textContent = password ? strings.passwordSubmit : strings.passwordOauthSubmit;
     if (deletePasswordWrap) deletePasswordWrap.hidden = !password;
+  };
+
+  const populateProfileForms = () => {
+    const setVal = (key: AccountFieldKey, val: string) => {
+      const el = profileForm.querySelector<FormControl>(`[data-control="${key}"]`);
+      if (el) el.value = val;
+    };
+    setVal('displayName', profile.display_name);
+    setVal('roleTitle', profile.role_title);
+    setVal('bio', profile.bio);
+    setVal('location', profile.location);
+    setVal('preferredModels', profile.preferred_models);
+    setVal('websiteUrl', profile.website_url);
+    setVal('githubHandle', profile.github_handle);
+    setVal('socialUrl', profile.social_url);
+
+    const expSelect = profileForm.querySelector<HTMLSelectElement>('[data-profile-expertise]');
+    if (expSelect) expSelect.value = profile.expertise_level;
+
+    const interestBoxes = profileForm.querySelectorAll<HTMLInputElement>('[data-profile-interest]');
+    const selectedSet = new Set<string>(profile.interests);
+    interestBoxes.forEach((box) => {
+      box.checked = selectedSet.has(box.value);
+    });
+
+    const prefLocale = preferencesForm.querySelector<HTMLSelectElement>('[data-pref-locale]');
+    if (prefLocale) prefLocale.value = profile.preferred_locale;
+
+    const prefPublic = preferencesForm.querySelector<HTMLInputElement>('[data-pref-public]');
+    if (prefPublic) prefPublic.checked = profile.public_profile;
+
+    const currentStoredTheme = storedTheme() ?? 'system';
+    preferencesForm.querySelectorAll<HTMLInputElement>('[data-pref-theme]').forEach((radio) => {
+      radio.checked = radio.value === currentStoredTheme;
+    });
+
+    refreshCharCounters(profileForm);
   };
 
   // ---------- Form helpers ----------
 
   const message = (key: AccountFieldKey, code: string | null): string =>
-    code === null ? '' : (strings.errors[key][code] ?? strings.server.unknown);
+    code === null ? '' : (strings.errors[key]?.[code] ?? strings.server.unknown);
 
   const collect = (form: HTMLFormElement, checks: Partial<Record<AccountFieldKey, () => string | null>>): Field[] => {
     const fields: Field[] = [];
     for (const [key, check] of Object.entries(checks) as [AccountFieldKey, () => string | null][]) {
-      const control = form.querySelector<HTMLInputElement>(`[data-control="${key}"]`);
+      const control = form.querySelector<FormControl>(`[data-control="${key}"]`);
       const error = form.querySelector<HTMLElement>(`[data-error="${key}"]`);
       const errorText = error?.querySelector<HTMLElement>('[data-error-text]');
       if (control && error && errorText) fields.push({ key, control, error, errorText, check });
@@ -181,13 +407,13 @@ function setup(root: HTMLElement) {
   };
 
   const value = (form: HTMLFormElement, key: AccountFieldKey) =>
-    form.querySelector<HTMLInputElement>(`[data-control="${key}"]`)?.value ?? '';
+    form.querySelector<FormControl>(`[data-control="${key}"]`)?.value ?? '';
 
   /** Validates the visible fields; shows the summary and field errors. Returns true when all are valid. */
   const validate = (form: HTMLFormElement, fields: Field[]): boolean => {
     const summary = form.querySelector<HTMLElement>('[data-error-summary]');
     const list = form.querySelector<HTMLElement>('[data-error-list]');
-    const visible = fields.filter((field) => field.control.offsetParent !== null || field.control.type === 'hidden');
+    const visible = fields.filter((field) => field.control.closest('[hidden]') === null);
     const errors: { field: Field; text: string }[] = [];
     for (const field of visible) {
       const text = message(field.key, field.check());
@@ -216,7 +442,6 @@ function setup(root: HTMLElement) {
     return errors.length === 0;
   };
 
-  /** Field-level error set after a server answer (wrong current password). */
   const failField = (form: HTMLFormElement, field: Field | undefined, code: string) => {
     if (!field) return;
     const text = message(field.key, code);
@@ -235,6 +460,10 @@ function setup(root: HTMLElement) {
         const link = document.createElement('a');
         link.setAttribute('href', `#${field.control.id}`);
         link.textContent = text;
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          focusField(field);
+        });
         item.append(link);
         return item;
       }),
@@ -278,6 +507,252 @@ function setup(root: HTMLElement) {
     });
   });
 
+  // ---------- Avatar upload & removal ----------
+
+  const setAvatarError = (text: string) => {
+    if (!avatarError || !avatarErrorText) return;
+    avatarErrorText.textContent = text;
+    avatarError.hidden = text === '';
+  };
+
+  let avatarBusy = false;
+  avatarUploadBtn?.addEventListener('click', () => {
+    if (avatarBusy) return;
+    avatarFile?.click();
+  });
+
+  avatarFile?.addEventListener('change', () => {
+    const file = avatarFile.files?.[0];
+    avatarFile.value = '';
+    if (!file || avatarBusy || !client || !user) return;
+    setAvatarError('');
+    clearError();
+
+    if (!ALLOWED_AVATAR_MIMES.has(file.type)) {
+      setAvatarError(strings.avatar.invalidType);
+      return;
+    }
+    if (file.size > AVATAR_MAX_INPUT_BYTES) {
+      setAvatarError(strings.avatar.tooLarge);
+      return;
+    }
+
+    const supabase = client;
+    const currentUser = user;
+    avatarBusy = true;
+    if (avatarUploadBtn) avatarUploadBtn.disabled = true;
+    if (avatarRemoveBtn) avatarRemoveBtn.disabled = true;
+    if (avatarUploadLabel) avatarUploadLabel.textContent = strings.avatar.uploading;
+
+    void (async () => {
+      try {
+        const { blob, ext } = await cropAndEncodeAvatar(file);
+        const targetPath = `${currentUser.id}/avatar.${ext}`;
+        // Clean up any older extension before/after uploading.
+        const stalePaths = AVATAR_PATHS(currentUser.id).filter((p) => p !== targetPath);
+        const { error: uploadError } = await supabase.storage
+          .from('avatars')
+          .upload(targetPath, blob, { upsert: true, contentType: blob.type });
+        if (uploadError) throw uploadError;
+        if (stalePaths.length > 0) {
+          await supabase.storage.from('avatars').remove(stalePaths).catch(() => undefined);
+        }
+
+        const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(targetPath);
+        const versionedUrl = `${urlData.publicUrl}?v=${Date.now()}`;
+
+        const { error: dbError } = await supabase
+          .from('profiles')
+          .upsert({ user_id: currentUser.id, avatar_url: versionedUrl }, { onConflict: 'user_id' });
+        if (dbError) throw dbError;
+
+        profile.avatar_url = versionedUrl;
+        renderAvatar(currentUser);
+        emitProfileUpdated();
+        announce(strings.avatar.saved);
+      } catch {
+        setAvatarError(strings.avatar.failed);
+      } finally {
+        avatarBusy = false;
+        if (avatarUploadBtn) avatarUploadBtn.disabled = false;
+        if (avatarRemoveBtn) avatarRemoveBtn.disabled = false;
+        renderAvatar(currentUser);
+      }
+    })();
+  });
+
+  avatarRemoveBtn?.addEventListener('click', () => {
+    if (avatarBusy || !client || !user || !profile.avatar_url) return;
+    setAvatarError('');
+    clearError();
+    const supabase = client;
+    const currentUser = user;
+    avatarBusy = true;
+    if (avatarUploadBtn) avatarUploadBtn.disabled = true;
+    avatarRemoveBtn.disabled = true;
+    if (avatarRemoveLabel) avatarRemoveLabel.textContent = strings.avatar.removing;
+
+    void (async () => {
+      try {
+        await supabase.storage.from('avatars').remove(AVATAR_PATHS(currentUser.id)).catch(() => undefined);
+        const { error: dbError } = await supabase
+          .from('profiles')
+          .upsert({ user_id: currentUser.id, avatar_url: '' }, { onConflict: 'user_id' });
+        if (dbError) throw dbError;
+        profile.avatar_url = '';
+        renderAvatar(currentUser);
+        emitProfileUpdated();
+        announce(strings.avatar.removed);
+      } catch (err) {
+        showError(mapAuthError(err));
+      } finally {
+        avatarBusy = false;
+        if (avatarUploadBtn) avatarUploadBtn.disabled = false;
+        avatarRemoveBtn.disabled = false;
+        if (avatarRemoveLabel) avatarRemoveLabel.textContent = strings.avatar.remove;
+        renderAvatar(currentUser);
+      }
+    })();
+  });
+
+  // ---------- Save detailed profile ----------
+
+  const profileFields = collect(profileForm, {
+    displayName: () => validateMaxLength(value(profileForm, 'displayName'), DISPLAY_NAME_MAX_LENGTH),
+    roleTitle: () => validateMaxLength(value(profileForm, 'roleTitle'), ROLE_TITLE_MAX_LENGTH),
+    bio: () => validateMaxLength(value(profileForm, 'bio'), BIO_MAX_LENGTH),
+    location: () => validateMaxLength(value(profileForm, 'location'), LOCATION_MAX_LENGTH),
+    preferredModels: () => validateMaxLength(value(profileForm, 'preferredModels'), PREFERRED_MODELS_MAX_LENGTH),
+    websiteUrl: () => validateHttpUrl(value(profileForm, 'websiteUrl')),
+    githubHandle: () => validateGithubHandle(value(profileForm, 'githubHandle')),
+    socialUrl: () => validateHttpUrl(value(profileForm, 'socialUrl')),
+  });
+
+  let profileBusy = false;
+  profileForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (profileBusy || !client || !user) return;
+    clearError();
+    if (!validate(profileForm, profileFields)) return;
+
+    const supabase = client;
+    const currentUser = user;
+    const expRaw = profileForm.querySelector<HTMLSelectElement>('[data-profile-expertise]')?.value ?? '';
+    const expertise_level: '' | ProfileExpertiseLevel = (
+      PROFILE_EXPERTISE_LEVELS as readonly string[]
+    ).includes(expRaw)
+      ? (expRaw as ProfileExpertiseLevel)
+      : '';
+
+    const allowedInterests = new Set<string>(PROFILE_INTEREST_KEYS);
+    const interests = Array.from(profileForm.querySelectorAll<HTMLInputElement>('[data-profile-interest]'))
+      .filter((box) => box.checked && allowedInterests.has(box.value))
+      .map((box) => box.value as ProfileInterestKey);
+
+    const normalizedGithub = normalizeGithubHandle(value(profileForm, 'githubHandle'));
+    const githubInput = profileForm.querySelector<HTMLInputElement>('[data-control="githubHandle"]');
+    if (githubInput) githubInput.value = normalizedGithub;
+
+    const payload = {
+      user_id: currentUser.id,
+      display_name: value(profileForm, 'displayName').trim(),
+      role_title: value(profileForm, 'roleTitle').trim(),
+      bio: value(profileForm, 'bio').trim(),
+      location: value(profileForm, 'location').trim(),
+      expertise_level,
+      interests,
+      preferred_models: value(profileForm, 'preferredModels').trim(),
+      website_url: value(profileForm, 'websiteUrl').trim(),
+      github_handle: normalizedGithub,
+      social_url: value(profileForm, 'socialUrl').trim(),
+    };
+
+    profileBusy = true;
+    busyButton(profileForm, true, strings.profileSubmitting);
+    void (async () => {
+      try {
+        const { error } = await supabase.from('profiles').upsert(payload, { onConflict: 'user_id' });
+        if (error) throw error;
+        profile = {
+          ...profile,
+          display_name: payload.display_name,
+          role_title: payload.role_title,
+          bio: payload.bio,
+          location: payload.location,
+          expertise_level: payload.expertise_level,
+          interests: payload.interests,
+          preferred_models: payload.preferred_models,
+          website_url: payload.website_url,
+          github_handle: payload.github_handle,
+          social_url: payload.social_url,
+        };
+        renderAvatar(currentUser);
+        emitProfileUpdated();
+        announce(strings.profileSuccess);
+      } catch (err) {
+        showError(mapAuthError(err));
+      } finally {
+        profileBusy = false;
+        busyButton(profileForm, false, strings.profileSubmitting);
+      }
+    })();
+  });
+
+  // ---------- Save preferences & privacy ----------
+
+  preferencesForm.querySelectorAll<HTMLInputElement>('[data-pref-theme]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (!radio.checked) return;
+      const choice: 'system' | Theme =
+        radio.value === 'light' || radio.value === 'dark' ? radio.value : 'system';
+      setThemePreference(choice);
+    });
+  });
+
+  let preferencesBusy = false;
+  preferencesForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (preferencesBusy || !client || !user) return;
+    clearError();
+
+    const supabase = client;
+    const currentUser = user;
+    const themeVal =
+      preferencesForm.querySelector<HTMLInputElement>('[data-pref-theme]:checked')?.value ?? 'system';
+    setThemePreference(themeVal === 'light' || themeVal === 'dark' ? themeVal : 'system');
+
+    const locRaw = preferencesForm.querySelector<HTMLSelectElement>('[data-pref-locale]')?.value ?? '';
+    const preferred_locale: '' | ProfileLocalePref = (PROFILE_LOCALES as readonly string[]).includes(locRaw)
+      ? (locRaw as ProfileLocalePref)
+      : '';
+    const public_profile =
+      preferencesForm.querySelector<HTMLInputElement>('[data-pref-public]')?.checked === true;
+
+    preferencesBusy = true;
+    busyButton(preferencesForm, true, strings.preferencesSubmitting);
+    void (async () => {
+      try {
+        const { error } = await supabase
+          .from('profiles')
+          .upsert(
+            { user_id: currentUser.id, preferred_locale, public_profile },
+            { onConflict: 'user_id' },
+          );
+        if (error) throw error;
+        profile.preferred_locale = preferred_locale;
+        profile.public_profile = public_profile;
+        announce(strings.preferencesSuccess);
+      } catch (err) {
+        showError(mapAuthError(err));
+      } finally {
+        preferencesBusy = false;
+        busyButton(preferencesForm, false, strings.preferencesSubmitting);
+      }
+    })();
+  });
+
+  // ---------- Change or set password ----------
+
   /** True when the password is right for this account. Re-signs in, which also refreshes the session. */
   const passwordIsRight = async (supabase: SupabaseClient, password: string): Promise<boolean> => {
     const email = user?.email;
@@ -288,10 +763,9 @@ function setup(root: HTMLElement) {
     throw error;
   };
 
-  // ---------- Change password ----------
-
   const passwordFields = collect(passwordForm, {
-    currentPassword: () => (value(passwordForm, 'currentPassword') === '' ? 'missing' : null),
+    currentPassword: () =>
+      user && hasPassword(user) && value(passwordForm, 'currentPassword') === '' ? 'missing' : null,
     newPassword: () => validateNewPassword(value(passwordForm, 'newPassword'), user ? nicknameOf(user) : ''),
     newPasswordConfirm: () =>
       validatePasswordConfirm(value(passwordForm, 'newPasswordConfirm'), value(passwordForm, 'newPassword')),
@@ -300,10 +774,12 @@ function setup(root: HTMLElement) {
   let passwordBusy = false;
   passwordForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (passwordBusy || !client) return;
+    if (passwordBusy || !client || !user) return;
     clearError();
     if (!validate(passwordForm, passwordFields)) return;
     const supabase = client;
+    const currentUser = user;
+    const needsCurrent = hasPassword(currentUser);
     const current = value(passwordForm, 'currentPassword');
     const next = value(passwordForm, 'newPassword');
     hidePasswords(passwordForm);
@@ -311,19 +787,29 @@ function setup(root: HTMLElement) {
     busyButton(passwordForm, true, strings.passwordSubmitting);
     void (async () => {
       try {
-        if (!(await passwordIsRight(supabase, current))) {
-          failField(passwordForm, passwordFields.find((field) => field.key === 'currentPassword'), 'wrong');
+        if (needsCurrent && !(await passwordIsRight(supabase, current))) {
+          failField(
+            passwordForm,
+            passwordFields.find((field) => field.key === 'currentPassword'),
+            'wrong',
+          );
           return;
         }
-        const { error } = await supabase.auth.updateUser({ password: next });
+        const { data: updated, error } = await supabase.auth.updateUser({ password: next });
         if (error) throw error;
+        if (updated.user) user = updated.user;
         passwordForm.reset();
+        renderOverview(user);
         announce(strings.passwordSuccess);
       } catch (error) {
         showError(mapAuthError(error));
       } finally {
         passwordBusy = false;
         busyButton(passwordForm, false, strings.passwordSubmitting);
+        const pwdSubmitLabel = passwordForm.querySelector<HTMLElement>('[data-submit-label]');
+        if (pwdSubmitLabel && user) {
+          pwdSubmitLabel.textContent = hasPassword(user) ? strings.passwordSubmit : strings.passwordOauthSubmit;
+        }
       }
     })();
   });
@@ -343,7 +829,8 @@ function setup(root: HTMLElement) {
     clearError();
     if (!validate(deleteForm, deleteFields)) return;
     const supabase = client;
-    const needsPassword = hasPassword(user);
+    const currentUser = user;
+    const needsPassword = hasPassword(currentUser);
     const password = value(deleteForm, 'deletePassword');
     hidePasswords(deleteForm);
     deleteBusy = true;
@@ -354,28 +841,32 @@ function setup(root: HTMLElement) {
         // the password sign-in does that for e-mail accounts, a session refresh for Google/GitHub accounts.
         if (needsPassword) {
           if (!(await passwordIsRight(supabase, password))) {
-            failField(deleteForm, deleteFields.find((field) => field.key === 'deletePassword'), 'wrong');
+            failField(
+              deleteForm,
+              deleteFields.find((field) => field.key === 'deletePassword'),
+              'wrong',
+            );
             return;
           }
         } else {
           const { error: refreshError } = await supabase.auth.refreshSession();
           if (refreshError) throw refreshError;
         }
+        // Remove any uploaded profile photo before deleting the user record.
+        await supabase.storage.from('avatars').remove(AVATAR_PATHS(currentUser.id)).catch(() => undefined);
         const { error } = await supabase.rpc('delete_own_account');
         if (error) throw error;
-        // The user no longer exists; drop this browser's session without asking the server.
         await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        clearStoredSession();
         deleted = true;
         content.hidden = true;
         announce(strings.deleteSuccess);
-        // The focused button has just been hidden; move focus to the message so it is not lost.
         status.setAttribute('tabindex', '-1');
         status.focus();
         window.setTimeout(() => window.location.assign(home), REDIRECT_DELAY_MS);
       } catch (error) {
         showError(mapAuthError(error));
       } finally {
-        // After a successful deletion the form stays locked until the redirect.
         if (!deleted) {
           deleteBusy = false;
           busyButton(deleteForm, false, strings.deleteSubmitting);
@@ -384,7 +875,7 @@ function setup(root: HTMLElement) {
     })();
   });
 
-  // ---------- Load the session ----------
+  // ---------- Load the session & profile ----------
 
   void (async () => {
     try {
@@ -394,16 +885,23 @@ function setup(root: HTMLElement) {
         showSignedOut();
         return;
       }
-      // getUser asks the server, so a deleted or expired account does not show as signed in.
       const { data, error } = await client.auth.getUser();
       if (error || !data.user) {
         showSignedOut();
         return;
       }
       user = data.user;
-      const { data: row } = await client.from('nicknames').select('nickname').eq('user_id', user.id).maybeSingle();
-      reservedNickname = typeof row?.nickname === 'string' ? row.nickname : '';
-      renderProfile(user);
+      const [nicknameRes, profileRes, savedRes, sharesRes] = await Promise.all([
+        client.from('nicknames').select('nickname').eq('user_id', user.id).maybeSingle(),
+        client.from('profiles').select('*').eq('user_id', user.id).maybeSingle(),
+        client.from('lab_prompts').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+        client.from('community_prompts').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+      ]);
+      reservedNickname = typeof nicknameRes.data?.nickname === 'string' ? nicknameRes.data.nickname : '';
+      profile = sanitizeProfileRow(profileRes.data);
+      renderOverview(user, savedRes.count ?? 0, sharesRes.count ?? 0);
+      renderAvatar(user);
+      populateProfileForms();
       if (checking) checking.hidden = true;
       content.hidden = false;
     } catch {

@@ -165,7 +165,12 @@ const lessons = await getLessons(locale);
 
   .package-card__title a {
     color: var(--color-ink);
-    text-decoration-color: var(--color-accent-line);
+    text-decoration: none;
+  }
+
+  .package-card__title a:hover {
+    color: var(--color-link);
+    text-decoration: none;
   }
 
   .package-card__summary {

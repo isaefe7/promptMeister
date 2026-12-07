@@ -26,7 +26,7 @@ const supabaseOrigin = (() => {
 const cspDirectives = [
   "default-src 'self'",
   `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
-  "img-src 'self' data:",
+  `img-src 'self' data:${supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
   // Vite inlines the smallest Fontsource subsets (under 4 KB) into the CSS as data: URIs.
   "font-src 'self' data:",
   "object-src 'none'",

@@ -3,12 +3,14 @@ import { parseSupabaseConfig } from './auth-config';
 import { mapAuthError } from './auth-errors';
 import {
   nicknameKey,
+  normalizeOtpCode,
   passwordContainsNickname,
   validateDeleteConfirm,
   validateEmail,
   validateLoginPassword,
   validateNewPassword,
   validateNickname,
+  validateOtpCode,
   validatePasswordConfirm,
 } from './auth-validation';
 
@@ -144,7 +146,22 @@ describe('mapAuthError', () => {
     expect(mapAuthError({ name: 'AuthRetryableFetchError' })).toBe('network');
     expect(mapAuthError(new TypeError('Failed to fetch'))).toBe('network');
     expect(mapAuthError({ message: 'Invalid login credentials' })).toBe('invalidCredentials');
+    expect(mapAuthError({ code: 'otp_expired' })).toBe('otpInvalid');
+    expect(mapAuthError({ message: 'Token has expired or is invalid' })).toBe('otpInvalid');
     expect(mapAuthError('boom')).toBe('unknown');
     expect(mapAuthError({ code: 'something_new' })).toBe('unknown');
+  });
+});
+
+describe('validateOtpCode', () => {
+  it('accepts 6 digits (ignoring spaces and hyphens) and rejects other inputs', () => {
+    expect(normalizeOtpCode(' 123-456 ')).toBe('123456');
+    expect(validateOtpCode('')).toBe('missing');
+    expect(validateOtpCode('   ')).toBe('missing');
+    expect(validateOtpCode('12345')).toBe('invalid');
+    expect(validateOtpCode('1234567')).toBe('invalid');
+    expect(validateOtpCode('12ab56')).toBe('invalid');
+    expect(validateOtpCode('123456')).toBeNull();
+    expect(validateOtpCode('123 456')).toBeNull();
   });
 });
