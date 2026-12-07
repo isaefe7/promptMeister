@@ -97,24 +97,11 @@ Bize yazdığınızda sizin kullandığınız e-posta hizmeti de mesajınızı i
 
 ## Prompt Laboratuvarı
 
-Prompt Laboratuvarı'nda doldurduğunuz alanlar ve yapıştırdığınız prompt yalnızca tarayıcınızda işlenir: kalite kontrolü, promptun parçalara ayrılması, bir modele uygun biçime dönüştürülmesi, token sayımı ve maliyet hesabı cihazınızda yapılır. Prompt bu işlemler için hiçbir sunucuya ve hiçbir YZ modeline gönderilmez, tarayıcınızda da saklanmaz; sayfayı kapattığınızda silinir.
-
-### Promptlarınızı kaydettiğinizde
-
-Giriş yaptıysanız ve "Kaydet" düğmesine basarsanız şu veriler hesabınıza bağlı olarak saklanır:
-
-- verdiğiniz başlık ve formdaki alanlar (rol, bağlam, görev adımları, örnekler, kısıtlar, çıktı formatı, çıkış yolu ve girdi),
-- "Modele uyarla" bölümünde doldurduğunuz değişken değerleri (hassas olarak işaretlediğiniz değerler kaydedilmez, tarayıcınızdan çıkmaz),
-- seçtiğiniz hedef model ve sıkıştırma ayarı,
-- oluşturulma ve son değişiklik zamanı.
-
-Bu verileri yalnızca kaydettiğiniz promptları size yeniden gösterebilmek için işleriz. Hukuki sebep, KVKK m.5/2-(c) bendindeki sözleşmenin kurulması ve ifası için zorunluluktur (GDPR madde 6/1-(b)). Kaydettiğiniz promptları yalnızca siz görebilirsiniz; başkalarıyla paylaşılmaz, yayımlanmaz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz. Kayıtlı bir promptu Laboratuvar'daki "Sil" düğmesiyle istediğiniz an silebilirsiniz; hesabınızı sildiğinizde kayıtlı promptlarınızın hepsi de silinir. Kayıtlar, hesap verileri gibi Supabase'in İrlanda'daki (Avrupa Birliği) sunucularında tutulur; aktarım KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır.
-
-Promptlarınıza kişisel veri, parola ya da API anahtarı yazmamanızı öneririz.
+Laboratuvar'da yazdıklarınız tarayıcınızda işlenir; hiçbir sunucuya ya da YZ modeline gönderilmez. Giriş yapıp "Kaydet"e basarsanız başlık, form alanları, değişken değerleri (hassas işaretlediğiniz değerler hariç) ve model seçiminiz, size yeniden gösterilmek amacıyla hesabınıza kaydedilir (KVKK m.5/2-(c), GDPR m.6/1-(b)). Kayıtlar Supabase'in İrlanda'daki sunucularında tutulur (KVKK m.9); yalnızca siz görürsünüz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz. "Sil" düğmesiyle ya da hesabınızı silerek kaldırabilirsiniz. Promptlarınıza kişisel veri, parola ya da API anahtarı yazmayın.
 
 ## Gelecekteki özellikler
 
-Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ve Topluluk (prompt paylaşımı ve katkı) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
+Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ve Topluluk (prompt paylaşımı ve katkı) henüz yayında değildir. Topluluk ile birlikte, Laboratuvar'da kaydettiğiniz bir promptu siz "Paylaş" derseniz, yönetici onayından sonra herkese açık olarak yayımlayabileceksiniz. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
 
 Bugünden taahhüt ettiğimiz ilke şudur: yazdığınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz.
 

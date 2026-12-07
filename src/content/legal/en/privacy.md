@@ -97,24 +97,11 @@ When you write to us, the email service you use also processes your message. Tha
 
 ## Prompt Lab
 
-The fields you fill in and any prompt you paste in the Prompt Lab are processed in your browser only: the quality checks, splitting a prompt into parts, converting it into a model's layout, counting tokens and working out the cost all happen on your device. For these, the prompt is not sent to any server or to any AI model, and it is not stored in your browser; it is gone when you close the page.
-
-### When you save your prompts
-
-If you are logged in and press "Save", the following are stored with your account:
-
-- the title you give and the form fields (role, context, task steps, examples, constraints, output format, exit path and input),
-- the variable values you filled in under "Adapt to a model" (values you mark as sensitive are not saved and never leave your browser),
-- the target model and compression setting you chose,
-- when the entry was created and last changed.
-
-We process these data only to show your saved prompts back to you. The legal basis is the necessity for entering into and performing a contract under Article 5(2)(c) KVKK (Article 6(1)(b) GDPR). Only you can see your saved prompts; they are not shared or published, and they are not analysed, used for model training or licensed without your explicit consent. You can delete a saved prompt at any time with the "Delete" button in the Lab; deleting your account deletes all your saved prompts. Like account data, they are kept on Supabase servers in Ireland (European Union); the transfer is made in line with Article 9 KVKK.
-
-We recommend that you do not put personal data, passwords or API keys in your prompts.
+What you write in the Lab is processed in your browser; it is not sent to any server or AI model. If you log in and press "Save", the title, form fields, variable values (except those you mark sensitive) and your model choice are saved to your account so that they can be shown to you again (Article 5(2)(c) KVKK, Article 6(1)(b) GDPR). Saved prompts are kept on Supabase servers in Ireland (Article 9 KVKK); only you can see them, and they are not analysed or used for model training without your explicit consent. You can remove them with "Delete" or by deleting your account. Do not put personal data, passwords or API keys in your prompts.
 
 ## Future features
 
-The Arena (comparing the outputs of the same prompt from different AI models side by side) and Community (sharing prompts and contributing) are not yet available. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
+The Arena (comparing the outputs of the same prompt from different AI models side by side) and Community (sharing prompts and contributing) are not yet available. With Community, you will be able to publish a prompt you saved in the Lab, if you choose "Share", after an administrator approves it. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
 
 The principle we commit to today is this: the prompts you write and your interaction data will not be analysed, used for model training or licensed without your explicit consent.
 
