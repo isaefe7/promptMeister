@@ -60,8 +60,10 @@ export function splitSentences(paragraph: string): string[] {
 /** Removes politeness words that carry no instruction ("lütfen", "please"). */
 export function stripPoliteness(s: string): string {
   return s
-    .replace(/(^|[\s,(])(?:lütfen|lutfen|please|pls|plz)(?=[\s,.!?)]|$),?/giu, '$1')
+    .replace(/(^|[\s,(])(?:lütfen|lutfen|please|pls|plz)(?=[\s,.!?)]|$)/giu, '$1')
     .replace(/\s{2,}/g, ' ')
+    .replace(/,(\s*,)+/g, ',')
+    .replace(/\s+([.,;:!?…])(?=\s|$)/g, '$1')
     .replace(/^\s*[,]\s*/, '')
     .trim()
     .replace(/^\p{Ll}/u, (c, _i: number, all: string) => capitalize(all).slice(0, c.length));
