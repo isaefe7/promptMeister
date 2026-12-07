@@ -1,18 +1,22 @@
 ---
 import { getDictionary, getLocale } from '../../i18n';
-import { formatDate, isoDate } from '../../lib/format';
-import { getTestRecords, lastTestDate, type PromptEntry } from '../../lib/prompts';
+import { formatDate, formatNumber, isoDate } from '../../lib/format';
+import { lastTestDateOf, type ShownRecord } from '../../lib/prompt-evidence';
 
 interface Props {
-  entry: PromptEntry;
+  records: ShownRecord[];
 }
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const copy = t.library.detail.tests;
-const { entry } = Astro.props;
-const records = await getTestRecords(entry);
-const latest = await lastTestDate(entry);
+const { records } = Astro.props;
+const latest = lastTestDateOf(records);
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, name: string) => (name in values ? String(values[name]) : match));
+const num = (value: number) => formatNumber(value, locale);
+const modelName = (item: ShownRecord) => `${copy.providers[item.record.provider]} · ${item.record.model}`;
+const TRUNCATED = new Set(['length', 'max_tokens', 'MAX_TOKENS']);
 ---
 
 {
@@ -49,30 +53,66 @@ const latest = await lastTestDate(entry);
             </tr>
           </thead>
           <tbody>
-            {records.map(({ record }) => (
+            {records.map((item) => (
               <tr>
-                <th scope="row">{record.provider} · {record.model}</th>
-                <td>{record.version}</td>
+                <th scope="row">{modelName(item)}</th>
+                <td>{item.record.version}</td>
                 <td>
-                  <time datetime={isoDate(record.date)}>{formatDate(record.date, locale)}</time>
+                  <time datetime={isoDate(item.record.date)}>{formatDate(item.record.date, locale)}</time>
                 </td>
                 <td>
                   <ul class="tests__params">
-                    {Object.entries(record.parameters).map(([key, value]) => (
+                    {Object.entries(item.record.parameters).map(([key, value]) => (
                       <li>
                         <code>{key}</code>: {String(value)}
                       </li>
                     ))}
                   </ul>
                 </td>
-                <td>{record.runs.length}</td>
-                <td>{copy.results[record.verdict as keyof typeof copy.results]}</td>
-                <td>{record.notes}</td>
+                <td>{item.record.runs.length}</td>
+                <td>{copy.results[item.record.verdict as keyof typeof copy.results]}</td>
+                <td>
+                  {item.stale && <p class="tests__stale">{copy.stale}</p>}
+                  {item.record.notes}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p class="muted">{copy.notSent} {copy.tokenHint}</p>
+      {records.map((item) => (
+        <details class="tests__evidence">
+          <summary>{fill(copy.showRun, { model: modelName(item), count: item.record.runs.length })}</summary>
+          {item.stale && <p class="tests__stale">{copy.stale}</p>}
+          <h3 class="tests__evidence-heading">{copy.sentPrompt}</h3>
+          <pre class="tests__output" tabindex="0" role="region" aria-label={`${modelName(item)}: ${copy.sentPrompt}`}>{item.record.input}</pre>
+          {item.record.runs.map((run, index) => (
+            <>
+              <h4 class="tests__evidence-heading">
+                {fill(copy.runHeading, { n: index + 1 })}
+                <span class="muted">
+                  {' · '}
+                  {fill(copy.tokens, { input: num(run.inputTokens), output: num(run.outputTokens) })}
+                  {' · '}
+                  {fill(copy.finish, { reason: run.finishReason })}
+                </span>
+              </h4>
+              {TRUNCATED.has(run.finishReason) && <p class="tests__stale">{copy.truncated}</p>}
+              {run.output === '' ? (
+                <p class="tests__output tests__output--empty">{copy.emptyOutput}</p>
+              ) : (
+                <pre
+                  class="tests__output"
+                  tabindex="0"
+                  role="region"
+                  aria-label={fill(copy.outputLabel, { model: modelName(item), n: index + 1 })}
+                >{run.output}</pre>
+              )}
+            </>
+          ))}
+        </details>
+      ))}
     </div>
   )
 }
@@ -123,5 +163,51 @@ const latest = await lastTestDate(entry);
   .tests__params {
     list-style: none;
     padding: 0;
+  }
+
+  .tests__stale {
+    color: var(--color-warning);
+    font-weight: 700;
+  }
+
+  .tests__evidence {
+    border-block-start: var(--border-width) solid var(--color-rule);
+    padding-block-start: var(--space-xs);
+  }
+
+  .tests__evidence summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .tests__evidence > * + * {
+    margin-block-start: var(--space-xs);
+  }
+
+  .tests__evidence-heading {
+    font-size: var(--step-0);
+  }
+
+  .tests__output {
+    margin: 0;
+    padding: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--color-code-bg);
+    color: var(--color-code-text);
+    border-radius: var(--radius-control);
+    max-block-size: 32rem;
+    overflow: auto;
+  }
+
+  .tests__output:focus-visible {
+    outline: 2px solid var(--color-code-focus);
+    outline-offset: 2px;
+  }
+
+  .tests__output--empty {
+    font-style: italic;
   }
 </style>
