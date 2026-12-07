@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: Which personal data this site processes, why it processes them, and your rights under KVKK.
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 ## Scope of this notice
@@ -101,11 +101,11 @@ What you write in the Lab is processed in your browser; it is not sent to any se
 
 ### When you share to Community
 
-If you press "Share to Community" on a saved prompt, its title and form fields as they are at that moment, your nickname and the model you chose are sent to an administrator for review; variable values are not shared. If the administrator approves, this information is published for everyone on the Community page together with the publication date; if they reject it, it is not published and only you see the administrator's note, if any. Sharing is your choice (Article 5(2)(c) KVKK, Article 6(1)(b) GDPR). You can remove a share at any time with "Withdraw share", by deleting the saved prompt or by deleting your account. Because others can copy a published prompt, copies may remain elsewhere after you remove it.
+If you press "Share to Community" on a saved prompt, its title and form fields as they are at that moment, your nickname, the model you chose and the tags are sent to an administrator for review; variable values are not shared. If the administrator approves, this information is published for everyone on the Community page together with the publication date. A published prompt is shown with an address that contains your nickname (e.g. @nickname/prompt-name); besides the site, the SyntaPrompt command-line tool, MCP server and browser extension can read the published prompt at that address. If you share the same prompt again, the new state is reviewed as a separate version; approved versions are numbered, and earlier approved versions stay public in the version history; if they reject it, it is not published and only you see the administrator's note, if any. Sharing is your choice (Article 5(2)(c) KVKK, Article 6(1)(b) GDPR). You can remove a share, with all its versions, at any time with "Withdraw share", by deleting the saved prompt or by deleting your account. Because others can copy a published prompt, copies may remain elsewhere after you remove it.
 
 ## Future features
 
-The Arena (comparing the outputs of the same prompt from different AI models side by side) and the Community features other than sharing (version history, contribution suggestions, profiles) are not yet available. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
+The Arena (comparing the outputs of the same prompt from different AI models side by side) and the Community features other than sharing and version history (contribution suggestions, profiles) are not yet available. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
 
 The principle we commit to today is this: the prompts you write and your interaction data will not be analysed, used for model training or licensed without your explicit consent.
 

@@ -6,6 +6,7 @@
  */
 import { getDictionary, getLocale, intlLocale, pathTo } from '../../i18n';
 import { supabaseConfig } from '../../lib/auth-config';
+import { COMMUNITY_TAGS, MAX_TAGS } from '../../lib/community-tags';
 import { COMPRESSION_LEVELS } from '../../lib/lab-compiler';
 import { listProfiles } from '../../lib/syntaprompt/compiler/index';
 
@@ -132,6 +133,30 @@ const profiles = listProfiles();
       <p class="field__hint">{x.saved.shareNote}</p>
       <ul class="lab-x-saved__list" data-lab-x-saved-list></ul>
     </div>
+    <dialog class="lab-x-share" aria-labelledby="lab-x-share-title" data-lab-x-share-dialog>
+      <form method="dialog" class="lab-x-share__form" data-lab-x-share-form>
+        <h3 id="lab-x-share-title" data-lab-x-share-title></h3>
+        <p class="field__hint" data-lab-x-share-lead></p>
+        <fieldset class="lab-x-share__tags" aria-describedby="lab-x-share-tags-hint">
+          <legend class="field__label">{x.saved.shareDialog.tags}</legend>
+          <p class="field__hint" id="lab-x-share-tags-hint">{x.saved.shareDialog.tagsHint}</p>
+          <div class="lab-x-share__chips" data-max={MAX_TAGS}>
+            {
+              COMMUNITY_TAGS.map((tag) => (
+                <label class="lab-x-share__chip">
+                  <input type="checkbox" name="tag" value={tag.slug} />
+                  <span>{tag[locale]}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <div class="lab-x-row">
+          <button type="submit" class="btn btn--primary btn--sm" value="send">{x.saved.shareDialog.send}</button>
+          <button type="submit" class="btn btn--ghost btn--sm" value="cancel" formnovalidate>{x.saved.shareDialog.cancel}</button>
+        </div>
+      </form>
+    </dialog>
   </section>
 </div>
 
@@ -369,6 +394,68 @@ const profiles = listProfiles();
     flex-basis: 100%;
     font-size: var(--step--1);
     color: var(--color-ink-soft);
+  }
+
+  .lab-x-saved__address {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+    overflow-wrap: anywhere;
+  }
+
+  .lab-x-share {
+    margin: auto;
+    max-inline-size: min(36rem, calc(100vw - 2 * var(--space-m)));
+    padding: clamp(var(--space-m), 4vw, var(--space-l));
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+  }
+
+  .lab-x-share::backdrop {
+    background-color: rgb(0 0 0 / 45%);
+  }
+
+  .lab-x-share__form {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .lab-x-share__tags {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .lab-x-share__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .lab-x-share__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: 0.2rem 0.65rem;
+    font-size: var(--step--1);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-tag);
+    cursor: pointer;
+  }
+
+  .lab-x-share__chip:has(input:checked) {
+    color: var(--color-on-highlight);
+    background-color: var(--color-highlight);
+    border-color: var(--color-highlight);
+  }
+
+  .lab-x-share__chip:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   .lab-x-saved__date {

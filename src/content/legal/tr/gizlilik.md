@@ -1,7 +1,7 @@
 ---
 title: Gizlilik Politikası
 description: Bu sitede hangi kişisel verilerin işlendiği, neden işlendiği ve KVKK kapsamındaki haklarınız.
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 ## Bu metnin kapsamı
@@ -101,11 +101,11 @@ Laboratuvar'da yazdıklarınız tarayıcınızda işlenir; hiçbir sunucuya ya d
 
 ### Toplulukta paylaştığınızda
 
-Kayıtlı bir promptta "Toplulukta paylaş"a basarsanız kaydın o anki başlığı ve form alanları, kullanıcı adınız ve seçtiğiniz model bir yöneticinin incelemesine gönderilir; değişken değerleri paylaşılmaz. Yönetici onaylarsa bu bilgiler yayın tarihiyle birlikte Topluluk sayfasında herkese açık yayımlanır; reddederse paylaşım yayımlanmaz ve varsa yönetici notunu yalnızca siz görürsünüz. Paylaşmak sizin seçiminizdir (KVKK m.5/2-(c), GDPR m.6/1-(b)). Paylaşımı "Paylaşımı geri çek" düğmesiyle, kaydı silerek ya da hesabınızı silerek istediğiniz an kaldırabilirsiniz. Yayımlanan bir promptu başkaları kopyalayabileceği için kaldırdıktan sonra başka yerlerde kopyaları kalabilir.
+Kayıtlı bir promptta "Toplulukta paylaş"a basarsanız kaydın o anki başlığı ve form alanları, kullanıcı adınız, seçtiğiniz model ve etiketler bir yöneticinin incelemesine gönderilir; değişken değerleri paylaşılmaz. Yönetici onaylarsa bu bilgiler yayın tarihiyle birlikte Topluluk sayfasında herkese açık yayımlanır. Yayımlanan prompt kullanıcı adınızı içeren bir adresle (ör. @kullaniciadi/prompt-adi) gösterilir; bu adresle sitenin yanı sıra SyntaPrompt komut satırı aracı, MCP sunucusu ve tarayıcı eklentisi de yayımlanmış promptu okuyabilir. Aynı promptu yeniden paylaşırsanız yeni hâli ayrı bir sürüm olarak incelenir; onaylanan sürümler numaralanır ve önceki onaylı sürümler de sürüm geçmişinde herkese açık kalır; reddederse paylaşım yayımlanmaz ve varsa yönetici notunu yalnızca siz görürsünüz. Paylaşmak sizin seçiminizdir (KVKK m.5/2-(c), GDPR m.6/1-(b)). Paylaşımı tüm sürümleriyle birlikte "Paylaşımı geri çek" düğmesiyle, kaydı silerek ya da hesabınızı silerek istediğiniz an kaldırabilirsiniz. Yayımlanan bir promptu başkaları kopyalayabileceği için kaldırdıktan sonra başka yerlerde kopyaları kalabilir.
 
 ## Gelecekteki özellikler
 
-Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ile Topluluk'un paylaşım dışındaki özellikleri (sürüm geçmişi, katkı önerileri, profiller) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
+Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ile Topluluk'un paylaşım ve sürüm geçmişi dışındaki özellikleri (katkı önerileri, profiller) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
 
 Bugünden taahhüt ettiğimiz ilke şudur: yazdığınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz.
 

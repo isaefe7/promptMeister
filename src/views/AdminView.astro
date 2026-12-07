@@ -26,6 +26,7 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
     data-labels={JSON.stringify(t.common.prompt.labels)}
     data-targets={JSON.stringify(targets)}
     data-date-locale={intlLocale[locale]}
+    data-locale={locale}
     data-configured={supabaseConfig ? 'on' : 'off'}
   >
     <p class="nojs-only">{t.auth.noScript}</p>
@@ -41,6 +42,7 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
         <select class="input" id="admin-filter" data-admin-filter>
           <option value="pending">{a.filters.pending}</option>
           <option value="approved">{a.filters.approved}</option>
+          <option value="down">{a.filters.down}</option>
           <option value="rejected">{a.filters.rejected}</option>
         </select>
       </div>

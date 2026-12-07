@@ -10,6 +10,7 @@ import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
 import { getDictionary, getLocale, intlLocale, pathTo } from '../i18n';
 import { supabaseConfig } from '../lib/auth-config';
+import { COMMUNITY_TAGS } from '../lib/community-tags';
 import { listProfiles } from '../lib/syntaprompt/compiler/index';
 
 const locale = getLocale(Astro);
@@ -33,6 +34,7 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
     data-labels={JSON.stringify(t.common.prompt.labels)}
     data-targets={JSON.stringify(targets)}
     data-date-locale={intlLocale[locale]}
+    data-locale={locale}
     data-lab={pathTo('lab', locale)}
     data-configured={supabaseConfig ? 'on' : 'off'}
   >
@@ -44,8 +46,20 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
       </div>
       <p class="community__count" aria-live="polite" data-community-count></p>
     </div>
+    <div class="community__tags js-only" role="group" aria-labelledby="community-tags-label">
+      <span class="community__tags-label" id="community-tags-label">{c.list.tagsLabel}</span>
+      <button type="button" class="community-tag" aria-pressed="true" data-community-tag="">{c.list.allTags}</button>
+      {
+        COMMUNITY_TAGS.map((tag) => (
+          <button type="button" class="community-tag" aria-pressed="false" data-community-tag={tag.slug}>
+            {tag[locale]}
+          </button>
+        ))
+      }
+    </div>
     <p class="community__status" role="status" data-community-status></p>
     <ol class="community__list" data-community-list></ol>
+    <p class="js-only"><button type="button" class="btn btn--secondary btn--sm" data-community-more hidden>{c.list.more}</button></p>
     <p class="community__report">{c.list.report}</p>
   </div>
 </Section>
@@ -80,6 +94,91 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
   .community__report {
     font-size: var(--step--1);
     color: var(--color-ink-soft);
+  }
+
+  .community__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .community__tags-label {
+    margin-inline-end: var(--space-2xs);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .community-tag {
+    padding: 0.15rem 0.65rem;
+    font: inherit;
+    font-size: var(--step--1);
+    color: var(--color-ink);
+    background-color: transparent;
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-tag);
+    cursor: pointer;
+  }
+
+  .community-tag[aria-pressed='true'] {
+    color: var(--color-on-highlight);
+    background-color: var(--color-highlight);
+    border-color: var(--color-highlight);
+  }
+
+  .community-tag:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .community-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .community-card__tags li {
+    padding: 0.05rem 0.55rem;
+    font-size: var(--step--1);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-tag);
+  }
+
+  .community-card__address {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+
+  .community-card__address code {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  .community-card__hint {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .community-card__versions {
+    display: grid;
+    gap: var(--space-3xs);
+    margin: var(--space-xs) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+
+  .community-card__versions li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
   }
 
   .community__status:empty {

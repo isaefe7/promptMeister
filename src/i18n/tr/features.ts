@@ -105,7 +105,7 @@ const sections: Record<FeatureKey, Feature> = {
       'Promptlarınızı paylaşacağınız, başkalarının promptlarını birlikte geliştireceğiniz ve birbirinizden öğreneceğiniz bölüm. Paylaşılan içerik moderasyondan, yani yayımlanmadan önce kurallara uygunluk denetiminden geçecek.',
     points: [
       'İlk adım yayında: Laboratuvar’da kaydettiğiniz bir promptu “Toplulukta paylaş” ile gönderebilirsiniz; bir yönetici onayladıktan sonra Topluluk sayfasında kullanıcı adınızla yayımlanır.',
-      'Paylaştığınız promptta yapılan her değişiklik sürüm geçmişinde saklanacak; önceki bir sürüme dönebileceksiniz.',
+      'Sürüm geçmişi yayında: paylaştığınız promptu yeniden paylaşınca yeni hâli ayrı bir sürüm olarak onaydan geçer; onaylı sürümler numaralanır ve her biri Laboratuvar’da açılabilir. Etiketler ve arama ile promptlar kolayca bulunur.',
       'Başkasının promptuna PR (pull request) ile katkı verebileceksiniz. PR, bir promptta yapmak istediğiniz değişikliği, sahibinin inceleyip kabul edebileceği bir öneri olarak göndermektir.',
       'Rozetler ve puanlar şeffaf ölçütlerle verilecek; bir rozetin neden kazanıldığını herkes görebilecek.',
       'Profiliniz, paylaştığınız ve katkı verdiğiniz promptlarla bir portfolyoya dönüşecek.',
