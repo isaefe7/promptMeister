@@ -86,7 +86,10 @@ const hreflang = noindex ? {} : exact;
       // Hide the header's guest links until AuthNav knows the state, only when a session is stored.
       // Keep the key in sync with AUTH_STORAGE_KEY in src/lib/auth-config.ts.
       try {
-        if (window.localStorage.getItem('pm-auth') !== null) {
+        if (
+          window.localStorage.getItem('pm-auth') !== null ||
+          window.sessionStorage.getItem('pm-auth') !== null
+        ) {
           document.documentElement.classList.add('auth-pending');
         }
       } catch {}

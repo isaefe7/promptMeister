@@ -4,7 +4,7 @@
  * to the locale home page, where AuthNav reads the session (or the error) from the URL.
  */
 import type { Provider, SupabaseClient } from '@supabase/supabase-js';
-import { supabaseConfig } from '../lib/auth-config';
+import { setSessionPersistence, supabaseConfig } from '../lib/auth-config';
 
 const PROVIDERS: readonly Provider[] = ['google', 'github'];
 
@@ -58,6 +58,8 @@ function setup(root: HTMLElement) {
       alert.hidden = true;
       setBusy(button);
       try {
+        const remember = document.querySelector<HTMLInputElement>('[data-remember-me]');
+        setSessionPersistence(!remember || remember.checked ? 'local' : 'session');
         const supabase = await loadClient();
         if (!supabase) throw new Error('Supabase client unavailable');
         const { error } = await supabase.auth.signInWithOAuth({

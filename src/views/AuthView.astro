@@ -84,6 +84,11 @@ const configured = supabaseConfig !== undefined;
     min-width: 0;
   }
 
+  /* Hide OAuth buttons while the 6-digit verification code step is active. */
+  .auth-card[data-otp-step] :global([data-oauth]) {
+    display: none !important;
+  }
+
   .auth-card__title {
     font-size: var(--step-3);
   }

@@ -6,18 +6,34 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { mapAuthError, type AuthErrorKey } from '../lib/auth-errors';
 import {
+  nicknameKey,
+  normalizeOtpCode,
+  OTP_LENGTH,
   validateEmail,
   validateLoginPassword,
   validateNewPassword,
-  nicknameKey,
   validateNickname,
+  validateOtpCode,
   validatePasswordConfirm,
 } from '../lib/auth-validation';
-import { hasStoredSession, supabaseConfig } from '../lib/auth-config';
-import { EMAIL_PLACEHOLDER, type AuthFieldKey, type AuthFormStrings, type AuthMode } from './auth-types';
+import {
+  clearStoredSession,
+  hasStoredSession,
+  setSessionPersistence,
+  supabaseConfig,
+} from '../lib/auth-config';
+import {
+  EMAIL_PLACEHOLDER,
+  SECONDS_PLACEHOLDER,
+  type AuthFieldKey,
+  type AuthFormStrings,
+  type AuthMode,
+} from './auth-types';
 
 /** How long success messages stay on screen before the redirect. */
 const REDIRECT_DELAY_MS = 1500;
+/** Cooldown between e-mail verification code resends (seconds). */
+const OTP_RESEND_COOLDOWN_SECONDS = 60;
 
 interface Field {
   key: AuthFieldKey;
@@ -124,7 +140,19 @@ function setup(root: HTMLElement) {
   if (noScript) noScript.hidden = true;
 
   const home = data.home ?? '/';
+  const loginPath = data.login ?? '/tr/giris/';
   const idleLabel = submitLabel.textContent ?? '';
+  const rememberCheckbox = form.querySelector<HTMLInputElement>('[data-remember-me]');
+  const otpForm = root.querySelector<HTMLFormElement>('[data-otp-form]');
+  const otpSentText = otpForm?.querySelector<HTMLElement>('[data-otp-sent-text]');
+  const otpInput = otpForm?.querySelector<HTMLInputElement>('[data-otp-input]');
+  const otpError = otpForm?.querySelector<HTMLElement>('[data-otp-error]');
+  const otpErrorText = otpForm?.querySelector<HTMLElement>('[data-otp-error-text]');
+  const otpSubmit = otpForm?.querySelector<HTMLButtonElement>('[data-otp-submit]');
+  const otpSubmitLabel = otpForm?.querySelector<HTMLElement>('[data-otp-submit-label]');
+  const otpResend = otpForm?.querySelector<HTMLButtonElement>('[data-otp-resend]');
+  const otpBack = otpForm?.querySelector<HTMLButtonElement>('[data-otp-back]');
+  const authCard = root.closest<HTMLElement>('.auth-card');
 
   if (!supabaseConfig) {
     // Built without configuration, which AuthView normally handles at build time.
@@ -137,11 +165,21 @@ function setup(root: HTMLElement) {
   // the latest on submit.
   // A failed import (e.g. offline for a moment) is not cached, so the next attempt retries.
   let clientPromise: Promise<SupabaseClient | undefined> | undefined;
+  let ephemeralPromise: Promise<SupabaseClient | undefined> | undefined;
   const loadClient = (): Promise<SupabaseClient | undefined> =>
     (clientPromise ??= import('../lib/supabase')
       .then((module) => module.getSupabase())
       .catch(() => {
         clientPromise = undefined;
+        return undefined;
+      }));
+
+  /** Non-persisting client for sign-up and 6-digit OTP verification so registration never auto-logs in. */
+  const loadEphemeralClient = (): Promise<SupabaseClient | undefined> =>
+    (ephemeralPromise ??= import('../lib/supabase')
+      .then((module) => module.getEphemeralSupabase())
+      .catch(() => {
+        ephemeralPromise = undefined;
         return undefined;
       }));
 
@@ -188,6 +226,190 @@ function setup(root: HTMLElement) {
   const redirectHome = () => {
     window.setTimeout(() => window.location.assign(home), REDIRECT_DELAY_MS);
   };
+
+  const redirectToLogin = () => {
+    const separator = loginPath.includes('?') ? '&' : '?';
+    window.setTimeout(() => window.location.assign(`${loginPath}${separator}registered=1`), REDIRECT_DELAY_MS);
+  };
+
+  // ---------- 6-digit e-mail OTP verification step ----------
+
+  let pendingOtpEmail = '';
+  let cooldownRemaining = 0;
+  let cooldownTimer: number | undefined;
+  const otpIdleLabel = otpSubmitLabel?.textContent ?? '';
+
+  const setOtpError = (text: string) => {
+    if (!otpInput || !otpError || !otpErrorText) return;
+    const invalid = text !== '';
+    otpErrorText.textContent = text;
+    otpError.hidden = !invalid;
+    toggleDescribedBy(otpInput, otpError.id, invalid);
+    if (invalid) otpInput.setAttribute('aria-invalid', 'true');
+    else otpInput.removeAttribute('aria-invalid');
+  };
+
+  const updateResendButton = () => {
+    if (!otpResend || !strings.otp) return;
+    if (cooldownRemaining > 0) {
+      otpResend.disabled = true;
+      otpResend.textContent = strings.otp.resendCooldownTemplate
+        .split(SECONDS_PLACEHOLDER)
+        .join(String(cooldownRemaining));
+    } else {
+      otpResend.disabled = false;
+      otpResend.textContent = strings.otp.resend;
+    }
+  };
+
+  const startResendCooldown = () => {
+    window.clearInterval(cooldownTimer);
+    cooldownRemaining = OTP_RESEND_COOLDOWN_SECONDS;
+    updateResendButton();
+    cooldownTimer = window.setInterval(() => {
+      cooldownRemaining -= 1;
+      if (cooldownRemaining <= 0) {
+        cooldownRemaining = 0;
+        window.clearInterval(cooldownTimer);
+      }
+      updateResendButton();
+    }, 1000);
+  };
+
+  const openOtpStep = (email: string) => {
+    if (!otpForm || !strings.otp) {
+      replaceForm('[data-auth-done]', withEmail(strings.doneTemplate, email));
+      return;
+    }
+    pendingOtpEmail = email;
+    clearServerError();
+    setOtpError('');
+    if (otpInput) otpInput.value = '';
+    if (otpSentText) otpSentText.textContent = withEmail(strings.otp.sentTemplate, email);
+    form.hidden = true;
+    otpForm.hidden = false;
+    authCard?.setAttribute('data-otp-step', 'true');
+    startResendCooldown();
+    otpInput?.focus();
+  };
+
+  const closeOtpStep = () => {
+    if (!otpForm) return;
+    window.clearInterval(cooldownTimer);
+    cooldownRemaining = 0;
+    otpForm.hidden = true;
+    authCard?.removeAttribute('data-otp-step');
+    clearServerError();
+    setOtpError('');
+    form.hidden = false;
+  };
+
+  if (otpForm && otpInput && otpSubmit && otpSubmitLabel && strings.otp) {
+    const otpStrings = strings.otp;
+    let otpBusy = false;
+
+    const setOtpBusy = (on: boolean) => {
+      otpBusy = on;
+      otpForm.setAttribute('aria-busy', String(on));
+      if (on) otpSubmit.setAttribute('aria-disabled', 'true');
+      else otpSubmit.removeAttribute('aria-disabled');
+      otpSubmitLabel.textContent = on ? otpStrings.verifying : otpIdleLabel;
+    };
+
+    otpInput.addEventListener('input', () => {
+      const digits = otpInput.value.replace(/[^0-9]/g, '').slice(0, OTP_LENGTH);
+      if (otpInput.value !== digits) otpInput.value = digits;
+      if (otpInput.getAttribute('aria-invalid') === 'true' && validateOtpCode(digits) === null) {
+        setOtpError('');
+      }
+    });
+
+    otpForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (otpBusy || !pendingOtpEmail) return;
+      clearServerError();
+
+      const codeError = validateOtpCode(otpInput.value);
+      if (codeError !== null) {
+        setOtpError(message('otpCode', codeError));
+        otpInput.focus();
+        return;
+      }
+      setOtpError('');
+      const token = normalizeOtpCode(otpInput.value);
+
+      setOtpBusy(true);
+      loadEphemeralClient()
+        .then(async (ephemeral) => {
+          if (!ephemeral) throw new TypeError('Failed to fetch the Supabase client');
+          const { error } = await ephemeral.auth.verifyOtp({
+            email: pendingOtpEmail,
+            token,
+            type: 'signup',
+          });
+          if (error) throw error;
+          // Ensure no session is stored anywhere: the visitor always logs in explicitly on the login page.
+          await ephemeral.auth.signOut({ scope: 'local' }).catch(() => undefined);
+          clearStoredSession();
+          window.clearInterval(cooldownTimer);
+          authCard?.removeAttribute('data-otp-step');
+          otpForm.hidden = true;
+          if (mode === 'login') {
+            const passwordControl = form.querySelector<HTMLInputElement>('[data-control="password"]');
+            if (passwordControl) passwordControl.value = '';
+            form.hidden = false;
+            announce(strings.registeredNotice ?? otpStrings.verifiedRedirect);
+            passwordControl?.focus();
+          } else {
+            announce(otpStrings.verifiedRedirect);
+            redirectToLogin();
+          }
+        })
+        .catch((error: unknown) => {
+          const mapped = mapAuthError(error);
+          if (mapped === 'otpInvalid') {
+            setOtpError(strings.server.otpInvalid);
+            otpInput.focus();
+          } else {
+            showServerError(mapped);
+          }
+        })
+        .finally(() => {
+          setOtpBusy(false);
+        });
+    });
+
+    otpResend?.addEventListener('click', () => {
+      if (otpBusy || cooldownRemaining > 0 || !pendingOtpEmail) return;
+      clearServerError();
+      otpResend.disabled = true;
+      otpResend.textContent = otpStrings.resending;
+      loadEphemeralClient()
+        .then(async (ephemeral) => {
+          if (!ephemeral) throw new TypeError('Failed to fetch the Supabase client');
+          const { error } = await ephemeral.auth.resend({
+            type: 'signup',
+            email: pendingOtpEmail,
+            options: {
+              emailRedirectTo: `${window.location.origin}${loginPath}`,
+            },
+          });
+          if (error) throw error;
+          announce(otpStrings.resent);
+          startResendCooldown();
+        })
+        .catch((error: unknown) => {
+          updateResendButton();
+          showServerError(mapAuthError(error));
+        });
+    });
+
+    otpBack?.addEventListener('click', () => {
+      if (otpBusy) return;
+      closeOtpStep();
+      form.querySelector<HTMLInputElement>('[data-control="email"]')?.focus();
+    });
+  }
 
   /** Replaces the form with a panel (e-mail sent, already signed in) and moves focus to it. */
   const replaceForm = (selector: string, text: string) => {
@@ -329,8 +551,23 @@ function setup(root: HTMLElement) {
 
   const actions: Record<AuthMode, (client: SupabaseClient, values: Values) => Promise<void>> = {
     async login(client, values) {
+      setSessionPersistence(rememberCheckbox?.checked ? 'local' : 'session');
       const { error } = await client.auth.signInWithPassword({ email: values.email, password: values.password });
-      if (error) throw error;
+      if (error) {
+        if (mapAuthError(error) === 'emailNotConfirmed') {
+          const ephemeral = await loadEphemeralClient();
+          await ephemeral?.auth
+            .resend({
+              type: 'signup',
+              email: values.email,
+              options: { emailRedirectTo: `${window.location.origin}${loginPath}` },
+            })
+            .catch(() => undefined);
+          openOtpStep(values.email);
+          return;
+        }
+        throw error;
+      }
       form.hidden = true;
       announce(strings.success);
       redirectHome();
@@ -348,16 +585,24 @@ function setup(root: HTMLElement) {
         password: values.password,
         options: {
           data: { nickname: values.nickname },
-          emailRedirectTo: `${window.location.origin}${data.redirect ?? ''}`,
+          emailRedirectTo: `${window.location.origin}${loginPath}`,
         },
       });
       if (error) throw isNicknameConflict(error) ? new NicknameTakenError() : error;
+      // Supabase returns an empty identities array when an already-confirmed e-mail signs up again.
+      if (result.user && Array.isArray(result.user.identities) && result.user.identities.length === 0) {
+        showServerError('userAlreadyExists');
+        return;
+      }
       if (result.session) {
+        // Even if e-mail confirmation were turned off on the server, never auto-log in: clear and send to login.
+        await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        clearStoredSession();
         form.hidden = true;
         announce(strings.success);
-        redirectHome();
+        redirectToLogin();
       } else {
-        replaceForm('[data-auth-done]', withEmail(strings.doneTemplate, values.email));
+        openOtpStep(values.email);
       }
     },
 
@@ -414,7 +659,7 @@ function setup(root: HTMLElement) {
     };
 
     setBusy(true);
-    loadClient()
+    (mode === 'signup' ? loadEphemeralClient() : loadClient())
       .then((supabase) => {
         if (!supabase) throw new TypeError('Failed to fetch the Supabase client');
         return actions[mode](supabase, values);
@@ -444,11 +689,37 @@ function setup(root: HTMLElement) {
   };
 
   // Start loading the SDK as soon as the visitor starts using the form.
-  form.addEventListener('focusin', () => void loadClient(), { once: true });
+  form.addEventListener(
+    'focusin',
+    () => void (mode === 'signup' ? loadEphemeralClient() : loadClient()),
+    { once: true },
+  );
 
   if (mode === 'login') {
-    // No stored session and no sign-in link in the address (e-mail confirmation lands here with the
-    // session in the fragment): nobody is signed in, so no check (and no SDK) is needed.
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const fromRegistration =
+      searchParams.get('registered') === '1' ||
+      hashParams.get('type') === 'signup' ||
+      searchParams.get('type') === 'signup';
+    if (fromRegistration) {
+      // If an e-mail confirmation link landed here with tokens in the fragment, strip them before loading
+      // the SDK so the visitor is never signed in automatically and enters their credentials to log in.
+      clearStoredSession();
+      searchParams.delete('registered');
+      searchParams.delete('type');
+      const query = searchParams.toString();
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${query ? `?${query}` : ''}`,
+      );
+      revealForm();
+      if (strings.registeredNotice) announce(strings.registeredNotice);
+      return;
+    }
+
+    // No stored session and no sign-in link in the address: nobody is signed in, so no check (and no SDK) is needed.
     const urlHasAuth = /(?:^|[#&?])(access_token|refresh_token|code|error_description)=/.test(
       window.location.hash + window.location.search,
     );

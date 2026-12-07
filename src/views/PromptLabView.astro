@@ -116,6 +116,7 @@ const clientStrings: LabClientStrings = {
               class="input"
               type="text"
               id="lab-title"
+              maxlength="120"
               autocomplete="off"
               placeholder={l.fields.title.placeholder}
               aria-describedby="lab-title-hint"
@@ -130,8 +131,10 @@ const clientStrings: LabClientStrings = {
               class="input"
               id="lab-role"
               rows="2"
+              maxlength="3000"
               placeholder={l.fields.role.placeholder}
               aria-describedby="lab-role-hint"
+              data-char-limit="3000"
               data-lab-field="role"
             ></textarea>
           </div>
@@ -143,8 +146,10 @@ const clientStrings: LabClientStrings = {
               class="input"
               id="lab-context"
               rows="3"
+              maxlength="3000"
               placeholder={l.fields.context.placeholder}
               aria-describedby="lab-context-hint"
+              data-char-limit="3000"
               data-lab-field="context"
             ></textarea>
           </div>
@@ -156,8 +161,10 @@ const clientStrings: LabClientStrings = {
               class="input"
               id="lab-instructions"
               rows="4"
+              maxlength="3000"
               placeholder={l.fields.instructions.placeholder}
               aria-describedby="lab-instructions-hint"
+              data-char-limit="3000"
               data-lab-field="instructions"
             ></textarea>
           </div>
@@ -180,8 +187,10 @@ const clientStrings: LabClientStrings = {
               class="input"
               id="lab-constraints"
               rows="3"
+              maxlength="3000"
               placeholder={l.fields.constraints.placeholder}
               aria-describedby="lab-constraints-hint"
+              data-char-limit="3000"
               data-lab-field="constraints"
             ></textarea>
           </div>
@@ -193,8 +202,10 @@ const clientStrings: LabClientStrings = {
               class="input"
               id="lab-output-format"
               rows="3"
+              maxlength="3000"
               placeholder={l.fields.outputFormat.placeholder}
               aria-describedby="lab-output-format-hint"
+              data-char-limit="3000"
               data-lab-field="outputFormat"
             ></textarea>
           </div>
@@ -206,8 +217,10 @@ const clientStrings: LabClientStrings = {
               class="input"
               id="lab-exit-path"
               rows="2"
+              maxlength="3000"
               placeholder={l.fields.exitPath.placeholder}
               aria-describedby="lab-exit-path-hint"
+              data-char-limit="3000"
               data-lab-field="exitPath"
             ></textarea>
           </div>
@@ -224,8 +237,10 @@ const clientStrings: LabClientStrings = {
               class="input lab-mono-input"
               id="lab-input"
               rows="3"
+              maxlength="3000"
               placeholder={l.fields.input.placeholder}
               aria-describedby="lab-input-hint"
+              data-char-limit="3000"
               data-lab-field="input"
             ></textarea>
           </div>

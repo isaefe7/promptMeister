@@ -1,9 +1,10 @@
 ---
 /**
- * My account: profile (read-only), change password, delete account.
+ * My account: profile photo & overview, rich profile details (display name, role, bio, location,
+ * AI expertise, interests, preferred models, links), preferences & privacy, password & security,
+ * and account deletion.
  * The page is static; src/scripts/account.ts reads the session in the browser and fills it in.
  * Without a stored session the Supabase SDK is not loaded (CLAUDE.md) and the page asks the visitor to log in.
- * Account deletion calls the database function public.delete_own_account (supabase/migrations/).
  */
 import AuthField from '../components/auth/AuthField.astro';
 import Button from '../components/ui/Button.astro';
@@ -11,6 +12,18 @@ import Icon from '../components/ui/Icon.astro';
 import { getDictionary, getLocale, intlLocale, pathTo } from '../i18n';
 import { formatNumber } from '../lib/format';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../lib/auth-validation';
+import {
+  BIO_MAX_LENGTH,
+  DISPLAY_NAME_MAX_LENGTH,
+  GITHUB_MAX_LENGTH,
+  LOCATION_MAX_LENGTH,
+  PREFERRED_MODELS_MAX_LENGTH,
+  PROFILE_EXPERTISE_LEVELS,
+  PROFILE_INTEREST_KEYS,
+  PROFILE_LOCALES,
+  ROLE_TITLE_MAX_LENGTH,
+  URL_MAX_LENGTH,
+} from '../lib/profile';
 import type { AccountStrings } from '../scripts/account';
 
 const locale = getLocale(Astro);
@@ -23,11 +36,39 @@ const max = formatNumber(PASSWORD_MAX_LENGTH, locale);
 const strings: AccountStrings = {
   notSet: a.profile.notSet,
   providerNames: a.profile.providerNames,
+  avatar: {
+    upload: a.avatar.upload,
+    change: a.avatar.change,
+    uploading: a.avatar.uploading,
+    remove: a.avatar.remove,
+    removing: a.avatar.removing,
+    saved: a.avatar.saved,
+    removed: a.avatar.removed,
+    invalidType: a.avatar.invalidType,
+    tooLarge: a.avatar.tooLarge,
+    failed: a.avatar.failed,
+  },
+  profileSubmitting: a.details.submitting,
+  profileSuccess: a.details.success,
+  preferencesSubmitting: a.preferences.submitting,
+  preferencesSuccess: a.preferences.success,
+  passwordIntro: a.password.intro,
+  passwordOauthIntro: a.password.oauthIntro,
+  passwordSubmit: a.password.submit,
+  passwordOauthSubmit: a.password.oauthSubmit,
   passwordSubmitting: a.password.submitting,
   passwordSuccess: a.password.success,
   deleteSubmitting: a.delete.submitting,
   deleteSuccess: a.delete.success,
   errors: {
+    displayName: { tooLong: a.errors.displayNameTooLong },
+    roleTitle: { tooLong: a.errors.roleTitleTooLong },
+    bio: { tooLong: a.errors.bioTooLong },
+    location: { tooLong: a.errors.locationTooLong },
+    preferredModels: { tooLong: a.errors.preferredModelsTooLong },
+    websiteUrl: { invalid: a.errors.urlInvalid, tooLong: a.errors.urlTooLong },
+    githubHandle: { invalid: a.errors.githubInvalid, tooLong: a.errors.githubTooLong },
+    socialUrl: { invalid: a.errors.urlInvalid, tooLong: a.errors.urlTooLong },
     currentPassword: { missing: a.errors.currentMissing, wrong: a.errors.currentWrong },
     deletePassword: { missing: a.errors.currentMissing, wrong: a.errors.currentWrong },
     newPassword: {
@@ -76,46 +117,358 @@ const strings: AccountStrings = {
       </div>
 
       <div class="account__content" data-account-content hidden>
-        <section class="account-card" aria-labelledby="profile-heading">
+        <nav class="account-nav" aria-label={a.nav.label}>
+          <a class="account-nav__link" href="#account-overview">{a.nav.overview}</a>
+          <a class="account-nav__link" href="#account-details">{a.nav.details}</a>
+          <a class="account-nav__link" href="#account-preferences">{a.nav.preferences}</a>
+          <a class="account-nav__link" href="#account-security">{a.nav.security}</a>
+          <a class="account-nav__link account-nav__link--danger" href="#account-danger">{a.nav.danger}</a>
+        </nav>
+
+        {/* 1. Profile photo & account overview */}
+        <section class="account-card" id="account-overview" aria-labelledby="profile-heading">
           <h2 id="profile-heading">{a.profile.heading}</h2>
-          <dl class="account-profile">
-            <div>
-              <dt>{a.profile.nickname}</dt>
-              <dd data-profile="nickname"></dd>
+
+          <div class="account-avatar-block">
+            <div class="account-avatar" data-avatar-frame>
+              <img class="account-avatar__img" alt={a.avatar.alt} width="96" height="96" data-avatar-img hidden />
+              <span class="account-avatar__initials" aria-hidden="true" data-avatar-initials>?</span>
             </div>
-            <div>
+
+            <div class="account-avatar__controls">
+              <p class="account-avatar__title">{a.avatar.heading}</p>
+              <p class="field__hint">{a.avatar.hint}</p>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                data-avatar-file
+              />
+              <div class="account-avatar__actions">
+                <button type="button" class="btn btn--secondary btn--sm" data-avatar-upload>
+                  <Icon name="camera" size={16} />
+                  <span data-avatar-upload-label>{a.avatar.upload}</span>
+                </button>
+                <button type="button" class="btn btn--ghost btn--sm" data-avatar-remove hidden>
+                  <Icon name="trash" size={16} />
+                  <span data-avatar-remove-label>{a.avatar.remove}</span>
+                </button>
+              </div>
+              <p class="field__error account-field-error" data-avatar-error hidden>
+                <Icon name="alert" size={16} />
+                <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-avatar-error-text></span></span>
+              </p>
+            </div>
+          </div>
+
+          <dl class="account-profile">
+            <div class="account-profile__item">
+              <dt>{a.profile.nickname}</dt>
+              <dd class="account-profile__mono" data-profile="nickname"></dd>
+            </div>
+            <div class="account-profile__item">
               <dt>{a.profile.email}</dt>
               <dd data-profile="email"></dd>
             </div>
-            <div>
+            <div class="account-profile__item">
               <dt>{a.profile.providers}</dt>
               <dd data-profile="providers"></dd>
             </div>
-            <div>
+            <div class="account-profile__item">
               <dt>{a.profile.created}</dt>
               <dd data-profile="created"></dd>
+            </div>
+            <div class="account-profile__item">
+              <dt>{a.profile.savedPrompts}</dt>
+              <dd data-profile="savedCount">0</dd>
+            </div>
+            <div class="account-profile__item">
+              <dt>{a.profile.communityShares}</dt>
+              <dd data-profile="shareCount">0</dd>
             </div>
           </dl>
           <p class="account__note">{a.profile.nicknameNote}</p>
         </section>
 
-        <section class="account-card" aria-labelledby="password-heading">
-          <h2 id="password-heading">{a.password.heading}</h2>
-          <p class="account__note" data-password-oauth hidden>{a.password.oauthOnly}</p>
-          <form class="account-form" method="post" novalidate data-password-form hidden>
-            <p class="account__note">{a.password.intro}</p>
+        {/* 2. Detailed profile form */}
+        <section class="account-card" id="account-details" aria-labelledby="details-heading">
+          <h2 id="details-heading">{a.details.heading}</h2>
+          <p class="account__note">{a.details.intro}</p>
+
+          <form class="account-form" method="post" novalidate data-profile-form>
             <div class="error-summary" role="alert" tabindex="-1" data-error-summary hidden>
               <p class="error-summary__title">{e.summaryTitle}</p>
               <ul class="error-summary__list" data-error-list></ul>
             </div>
-            <AuthField
-              control="currentPassword"
-              id="account-current-password"
-              label={a.password.current}
-              type="password"
-              autocomplete="current-password"
-              errorPrefix={e.errorPrefix}
-            />
+
+            <div class="account-grid">
+              <div class="field">
+                <label class="field__label" for="profile-display-name">{a.details.displayName}</label>
+                <input
+                  class="input account-input"
+                  id="profile-display-name"
+                  type="text"
+                  autocomplete="name"
+                  maxlength={DISPLAY_NAME_MAX_LENGTH}
+                  placeholder={a.details.displayNamePlaceholder}
+                  data-control="displayName"
+                />
+                <p class="field__error account-field-error" id="profile-display-name-error" data-error="displayName" hidden>
+                  <Icon name="alert" size={16} />
+                  <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-error-text></span></span>
+                </p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="profile-role-title">{a.details.roleTitle}</label>
+                <input
+                  class="input account-input"
+                  id="profile-role-title"
+                  type="text"
+                  autocomplete="organization-title"
+                  maxlength={ROLE_TITLE_MAX_LENGTH}
+                  placeholder={a.details.roleTitlePlaceholder}
+                  data-control="roleTitle"
+                />
+                <p class="field__error account-field-error" id="profile-role-title-error" data-error="roleTitle" hidden>
+                  <Icon name="alert" size={16} />
+                  <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-error-text></span></span>
+                </p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="profile-bio">{a.details.bio}</label>
+              <p class="field__hint" id="profile-bio-hint">{a.details.bioHint}</p>
+              <textarea
+                class="input account-input account-bio"
+                id="profile-bio"
+                rows="3"
+                maxlength={BIO_MAX_LENGTH}
+                placeholder={a.details.bioPlaceholder}
+                aria-describedby="profile-bio-hint"
+                data-char-limit={BIO_MAX_LENGTH}
+                data-control="bio"></textarea>
+              <p class="field__error account-field-error" id="profile-bio-error" data-error="bio" hidden>
+                <Icon name="alert" size={16} />
+                <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-error-text></span></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="profile-location">{a.details.location}</label>
+              <input
+                class="input account-input"
+                id="profile-location"
+                type="text"
+                autocomplete="address-level2"
+                maxlength={LOCATION_MAX_LENGTH}
+                placeholder={a.details.locationPlaceholder}
+                data-control="location"
+              />
+              <p class="field__error account-field-error" id="profile-location-error" data-error="location" hidden>
+                <Icon name="alert" size={16} />
+                <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-error-text></span></span>
+              </p>
+            </div>
+
+            <hr class="account-divider" />
+            <h3 class="account-subheading">{a.details.expertiseHeading}</h3>
+
+            <div class="field">
+              <label class="field__label" for="profile-expertise">{a.details.expertiseLevel}</label>
+              <select class="input account-input" id="profile-expertise" data-profile-expertise>
+                <option value="">{a.details.expertiseNone}</option>
+                {
+                  PROFILE_EXPERTISE_LEVELS.map((level) => (
+                    <option value={level}>{a.details.expertiseLevels[level]}</option>
+                  ))
+                }
+              </select>
+            </div>
+
+            <fieldset class="account-fieldset">
+              <legend class="field__label">{a.details.interestsLabel}</legend>
+              <p class="field__hint">{a.details.interestsHint}</p>
+              <div class="account-interests">
+                {
+                  PROFILE_INTEREST_KEYS.map((interest) => (
+                    <label class="account-chip">
+                      <input type="checkbox" value={interest} data-profile-interest />
+                      <span>{a.details.interests[interest]}</span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label class="field__label" for="profile-models">{a.details.preferredModels}</label>
+              <input
+                class="input account-input"
+                id="profile-models"
+                type="text"
+                autocomplete="off"
+                maxlength={PREFERRED_MODELS_MAX_LENGTH}
+                placeholder={a.details.preferredModelsPlaceholder}
+                data-control="preferredModels"
+              />
+              <p class="field__error account-field-error" id="profile-models-error" data-error="preferredModels" hidden>
+                <Icon name="alert" size={16} />
+                <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-error-text></span></span>
+              </p>
+            </div>
+
+            <hr class="account-divider" />
+            <h3 class="account-subheading">{a.details.linksHeading}</h3>
+
+            <div class="account-grid">
+              <div class="field">
+                <label class="field__label" for="profile-website">{a.details.websiteUrl}</label>
+                <input
+                  class="input account-input"
+                  id="profile-website"
+                  type="url"
+                  autocomplete="url"
+                  maxlength={URL_MAX_LENGTH}
+                  placeholder={a.details.websitePlaceholder}
+                  spellcheck="false"
+                  autocapitalize="off"
+                  data-control="websiteUrl"
+                />
+                <p class="field__error account-field-error" id="profile-website-error" data-error="websiteUrl" hidden>
+                  <Icon name="alert" size={16} />
+                  <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-error-text></span></span>
+                </p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="profile-github">{a.details.githubHandle}</label>
+                <input
+                  class="input account-input"
+                  id="profile-github"
+                  type="text"
+                  autocomplete="off"
+                  maxlength={URL_MAX_LENGTH}
+                  placeholder={a.details.githubPlaceholder}
+                  spellcheck="false"
+                  autocapitalize="off"
+                  data-max-handle={GITHUB_MAX_LENGTH}
+                  data-control="githubHandle"
+                />
+                <p class="field__error account-field-error" id="profile-github-error" data-error="githubHandle" hidden>
+                  <Icon name="alert" size={16} />
+                  <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-error-text></span></span>
+                </p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="profile-social">{a.details.socialUrl}</label>
+              <input
+                class="input account-input"
+                id="profile-social"
+                type="url"
+                autocomplete="off"
+                maxlength={URL_MAX_LENGTH}
+                placeholder={a.details.socialPlaceholder}
+                spellcheck="false"
+                autocapitalize="off"
+                data-control="socialUrl"
+              />
+              <p class="field__error account-field-error" id="profile-social-error" data-error="socialUrl" hidden>
+                <Icon name="alert" size={16} />
+                <span><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-error-text></span></span>
+              </p>
+            </div>
+
+            <div class="account-form__actions">
+              <Button type="submit" variant="primary" data-submit>
+                <span data-submit-label>{a.details.submit}</span>
+              </Button>
+            </div>
+          </form>
+        </section>
+
+        {/* 3. Preferences & privacy */}
+        <section class="account-card" id="account-preferences" aria-labelledby="preferences-heading">
+          <h2 id="preferences-heading">{a.preferences.heading}</h2>
+          <p class="account__note">{a.preferences.intro}</p>
+
+          <form class="account-form" method="post" novalidate data-preferences-form>
+            <fieldset class="account-fieldset">
+              <legend class="field__label">{a.preferences.themeLabel}</legend>
+              <p class="field__hint">{a.preferences.themeHint}</p>
+              <div class="account-radios">
+                <label class="account-chip">
+                  <input type="radio" name="account-theme" value="system" checked data-pref-theme />
+                  <span>{a.preferences.themes.system}</span>
+                </label>
+                <label class="account-chip">
+                  <input type="radio" name="account-theme" value="light" data-pref-theme />
+                  <span>{a.preferences.themes.light}</span>
+                </label>
+                <label class="account-chip">
+                  <input type="radio" name="account-theme" value="dark" data-pref-theme />
+                  <span>{a.preferences.themes.dark}</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label class="field__label" for="pref-locale">{a.preferences.localeLabel}</label>
+              <select class="input account-input" id="pref-locale" data-pref-locale>
+                <option value="">{a.preferences.localeNone}</option>
+                {
+                  PROFILE_LOCALES.map((loc) => (
+                    <option value={loc}>{a.preferences.locales[loc]}</option>
+                  ))
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <span class="field__label">{a.preferences.publicProfileLabel}</span>
+              <label class="account-check" for="pref-public-profile">
+                <input
+                  class="account-check__input"
+                  id="pref-public-profile"
+                  type="checkbox"
+                  aria-describedby="pref-public-profile-hint"
+                  data-pref-public
+                />
+                <span>{a.preferences.publicProfileText}</span>
+              </label>
+              <p class="field__hint" id="pref-public-profile-hint">{a.preferences.publicProfileHint}</p>
+            </div>
+
+            <div class="account-form__actions">
+              <Button type="submit" variant="primary" data-submit>
+                <span data-submit-label>{a.preferences.submit}</span>
+              </Button>
+            </div>
+          </form>
+        </section>
+
+        {/* 4. Password & security */}
+        <section class="account-card" id="account-security" aria-labelledby="password-heading">
+          <h2 id="password-heading">{a.password.heading}</h2>
+          <form class="account-form" method="post" novalidate data-password-form>
+            <p class="account__note" data-password-intro>{a.password.intro}</p>
+            <div class="error-summary" role="alert" tabindex="-1" data-error-summary hidden>
+              <p class="error-summary__title">{e.summaryTitle}</p>
+              <ul class="error-summary__list" data-error-list></ul>
+            </div>
+            <div data-current-password-wrap>
+              <AuthField
+                control="currentPassword"
+                id="account-current-password"
+                label={a.password.current}
+                type="password"
+                autocomplete="current-password"
+                errorPrefix={e.errorPrefix}
+              />
+            </div>
             <AuthField
               control="newPassword"
               id="account-new-password"
@@ -144,7 +497,8 @@ const strings: AccountStrings = {
           </form>
         </section>
 
-        <section class="account-card account-card--danger" aria-labelledby="delete-heading">
+        {/* 5. Delete account */}
+        <section class="account-card account-card--danger" id="account-danger" aria-labelledby="delete-heading">
           <h2 id="delete-heading">{a.delete.heading}</h2>
           <p>{a.delete.intro}</p>
           <form class="account-form" method="post" novalidate data-delete-form>
@@ -193,7 +547,7 @@ const strings: AccountStrings = {
   .account__inner {
     display: grid;
     gap: var(--space-l);
-    max-width: 44rem;
+    max-width: 52rem;
   }
 
   .account__header {
@@ -222,6 +576,41 @@ const strings: AccountStrings = {
     min-width: 0;
   }
 
+  .account-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .account-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.375rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    font-size: var(--step--1);
+    font-weight: 650;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .account-nav__link:hover {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+
+  .account-nav__link--danger {
+    margin-inline-start: auto;
+    color: var(--color-error);
+  }
+
   .account-card {
     display: grid;
     gap: var(--space-m);
@@ -235,23 +624,207 @@ const strings: AccountStrings = {
     font-size: var(--step-2);
   }
 
+  .account-subheading {
+    font-size: var(--step-1);
+  }
+
+  .account-divider {
+    border: 0;
+    border-block-start: var(--border-width) solid var(--color-rule);
+    margin: 0;
+  }
+
   /* The red top edge marks the destructive section; the heading and button text say what it does. */
   .account-card--danger {
     border-block-start: 4px solid var(--color-error);
   }
 
+  /* Avatar block */
+  .account-avatar-block {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    padding-block-end: var(--space-m);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .account-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent-line);
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+    overflow: hidden;
+  }
+
+  .account-avatar__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .account-avatar__initials {
+    font-size: var(--step-3);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+
+  .account-avatar__controls {
+    display: grid;
+    gap: var(--space-2xs);
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+
+  .account-avatar__title {
+    font-weight: 700;
+  }
+
+  .account-avatar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-3xs);
+  }
+
+  /* Account overview facts grid */
   .account-profile {
     display: grid;
-    gap: var(--space-s);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-s) var(--space-m);
+  }
+
+  .account-profile__item {
+    display: grid;
+    gap: 0.15rem;
+    padding: var(--space-xs) var(--space-s);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-control);
+    background-color: var(--color-page);
   }
 
   .account-profile dt {
-    font-weight: 700;
+    font-size: var(--step--1);
+    font-weight: 650;
+    color: var(--color-ink-soft);
   }
 
   .account-profile dd {
     margin: 0;
+    font-weight: 700;
     overflow-wrap: anywhere;
+  }
+
+  .account-profile__mono {
+    font-family: var(--font-mono);
+  }
+
+  /* High-contrast input fields matching AuthField */
+  .account-input {
+    background-color: light-dark(var(--color-page), var(--color-code-bg));
+  }
+
+  .account-bio.input {
+    min-height: 6rem;
+  }
+
+  .account-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-m);
+  }
+
+  .account-fieldset {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .account-interests,
+  .account-radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-3xs);
+  }
+
+  .account-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.5rem;
+    padding: 0.375rem 0.75rem;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-control);
+    background-color: var(--color-page);
+    font-size: var(--step--1);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .account-chip:hover {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-line);
+  }
+
+  .account-chip input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-signup);
+    cursor: pointer;
+  }
+
+  @supports selector(:has(*)) {
+    .account-chip:has(input:checked) {
+      background-color: var(--color-accent-soft);
+      border-color: var(--color-accent-line);
+    }
+  }
+
+  .account-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-s);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-control);
+    background-color: var(--color-page);
+    cursor: pointer;
+  }
+
+  .account-check__input {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-block-start: 0.2rem;
+    accent-color: var(--color-signup);
+    cursor: pointer;
+  }
+
+  .account-field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+  }
+
+  .account-field-error :global(svg) {
+    flex: none;
+    margin-block-start: 0.2em;
   }
 
   .account-form {
@@ -338,15 +911,17 @@ const strings: AccountStrings = {
     padding-inline-start: 1.2em;
   }
 
-  /* Ink, underlined: red on the field fill is only 3.7:1 in the light theme (CLAUDE.md). */
   .error-summary__list :global(a) {
     display: inline-flex;
     align-items: center;
     min-height: var(--touch-target);
     color: var(--color-ink);
-    font-weight: 650;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .error-summary__list :global(a:hover) {
+    color: var(--color-link);
   }
 </style>
 

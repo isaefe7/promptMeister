@@ -25,7 +25,7 @@ Bu site:
 - ziyaretçi sayan ya da davranış izleyen analitik araçlar, reklam araçları, izleme pikselleri veya sosyal medya eklentileri içermez;
 - yazı tiplerini kendi sunucusundan yükler; oturum açmadığınız sürece sayfalar açılırken üçüncü taraf hizmetlere istek gönderilmez. Tek istisna Topluluk sayfasıdır (ve Topluluk'tan Laboratuvar'da açtığınız bir prompt): yayımlanmış paylaşımlar Supabase'den okunur, bu sırada IP adresiniz Supabase'e ulaşır.
 
-Tarayıcınızın yerel depolama (localStorage) alanına yalnızca iki bilgi yazılır: giriş yaptığınızda oturumunuzun açık kalması için gereken oturum bilgisi (erişim anahtarı ve yenileme anahtarı) ve başlıktaki düğmeyle açık ya da koyu temayı seçtiğinizde bu seçim ("light" ya da "dark"). Oturum bilgisi yalnızca hesap hizmetini sunmak için kullanılır ve "Çıkış Yap" düğmesine bastığınızda silinir; tema seçimi cihazınızdan çıkmaz ve işletim sisteminizin temasını yeniden seçtiğinizde silinir. İkisi de sizi izlemek için kullanılmaz. Giriş yapmaz ve tema seçmezseniz tarayıcınızda hiçbir bilgi saklanmaz.
+Tarayıcı depolama alanına yalnızca şunlar yazılır: giriş yaparken "Beni hatırla" seçeneğini işaretlerseniz oturumunuzun açık kalması için gereken oturum bilgisi (erişim anahtarı ve yenileme anahtarı) yerel depolama (`localStorage`) alanına, işaretlemezseniz yalnızca tarayıcıyı kapatana kadar geçerli olan oturum depolama (`sessionStorage`) alanına yazılır; başlıktaki düğmeyle ya da Hesabım sayfasından açık/koyu temayı seçtiğinizde bu seçim ("light" ya da "dark") yerel depolamaya yazılır. Oturum bilgisi yalnızca hesap hizmetini sunmak için kullanılır ve "Çıkış Yap" düğmesine bastığınızda (veya "Beni hatırla" kapalıysa tarayıcıyı kapattığınızda) silinir; tema seçimi cihazınızdan çıkmaz ve sistem temasını yeniden seçtiğinizde silinir. İkisi de sizi izlemek için kullanılmaz. Giriş yapmaz ve tema seçmezseniz tarayıcınızda hiçbir bilgi saklanmaz.
 
 Bu nedenle sitede çerez izni istenmez.
 
@@ -55,7 +55,8 @@ Kayıt Ol sayfasından isteğe bağlı olarak bir hesap oluşturabilirsiniz. Hes
 - Kayıtta seçtiğiniz kullanıcı adınız (nickname),
 - e-posta adresiniz,
 - parolanız (yalnızca geri döndürülemez biçimde şifrelenmiş, "hash" hâliyle saklanır; parolanızı biz de göremeyiz),
-- Google ya da GitHub ile devam ederseniz o hizmetin ilettiği ad, e-posta adresi, profil fotoğrafı bağlantısı ve hesap kimliği (bu durumda parola tutulmaz),
+- Hesabım sayfasında isteğe bağlı olarak eklediğiniz profil bilgileri (görünen ad, unvan/rol, kısa biyografi, konum, deneyim seviyesi, ilgi alanları, sık kullandığınız YZ modelleri, web sitesi/GitHub/sosyal bağlantılar, dil ve görünürlük tercihleri) ile yüklemeyi seçerseniz profil fotoğrafınız (tarayıcınızda kare boyuta kırpılıp yeniden kodlanarak EXIF meta verileri temizlenmiş biçimde saklanır; istediğiniz an kaldırabilir veya hesabınızla birlikte kalıcı olarak silebilirsiniz),
+- Google ya da GitHub ile devam ederseniz o hizmetin ilettiği ad, e-posta adresi, profil fotoğrafı bağlantısı ve hesap kimliği (bu durumda parola belirlemediğiniz sürece parola tutulmaz),
 - hesabın oluşturulma, e-posta doğrulama ve son giriş zamanları,
 - giriş ve parola sıfırlama isteklerinde IP adresi ve tarayıcı bilgisi gibi teknik kayıtlar.
 
@@ -71,7 +72,7 @@ Hesap verileriniz hesabınız açık kaldığı sürece saklanır. Hesabınızı
 
 Hesap verileri Supabase'in İrlanda'daki (Avrupa Birliği) sunucularında tutulur. Bu sunucular yurt dışında olduğu için verilerinizin yurt dışına aktarımı KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır.
 
-Hesabınızla ilgili e-postalar (e-posta adresinizi doğrulama ve parola sıfırlama bağlantıları), e-posta gönderim hizmeti sağlayan Resend aracılığıyla gönderilir. Bunun için e-posta adresiniz ve gönderilen e-postanın içeriği Resend'e iletilir; Resend bu verileri bizim adımıza, yalnızca e-postayı size teslim etmek için işler. Gönderim İrlanda'daki (Avrupa Birliği) sunuculardan yapılır; Resend yurt dışında yerleşik olduğu için aktarım KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır. Bu e-postalarda açılma ve bağlantı tıklama izlemesi kullanılmaz.
+Hesabınızla ilgili e-postalar (6 haneli e-posta doğrulama kodları ve parola sıfırlama bağlantıları), e-posta gönderim hizmeti sağlayan Resend aracılığıyla gönderilir. Bunun için e-posta adresiniz ve gönderilen e-postanın içeriği Resend'e iletilir; Resend bu verileri bizim adımıza, yalnızca e-postayı size teslim etmek için işler. Gönderim İrlanda'daki (Avrupa Birliği) sunuculardan yapılır; Resend yurt dışında yerleşik olduğu için aktarım KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak yapılır. Bu e-postalarda açılma ve bağlantı tıklama izlemesi kullanılmaz.
 
 ## E-postayla iletişim
 

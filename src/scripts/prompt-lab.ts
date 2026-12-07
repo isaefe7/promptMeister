@@ -16,6 +16,12 @@ import {
   type LabCheckStatus,
   type LabDraft,
 } from '../lib/prompt-lab';
+import {
+  attachCharCounter,
+  initCharCounters,
+  PROMPT_MAX_CHARS,
+  refreshCharCounters,
+} from './char-counter';
 
 export interface LabTemplateItem {
   key: string;
@@ -142,6 +148,7 @@ function setupLab(root: HTMLElement) {
     inArea.value = initial.input;
     inArea.dataset.exampleInput = 'true';
     inWrap.append(inLabel, inArea);
+    attachCharCounter(inArea, PROMPT_MAX_CHARS);
 
     const outWrap = document.createElement('div');
     outWrap.className = 'field';
@@ -157,6 +164,7 @@ function setupLab(root: HTMLElement) {
     outArea.value = initial.output;
     outArea.dataset.exampleOutput = 'true';
     outWrap.append(outLabel, outArea);
+    attachCharCounter(outArea, PROMPT_MAX_CHARS);
 
     const actions = document.createElement('div');
     actions.className = 'lab-example__actions';
@@ -213,6 +221,7 @@ function setupLab(root: HTMLElement) {
       addExampleRow(example);
     }
     renumberExamples();
+    refreshCharCounters(form);
   };
 
   const syncTemplateUrl = (templateKey: string) => {
@@ -339,6 +348,7 @@ function setupLab(root: HTMLElement) {
     } else if (!hasDelimiters(current)) {
       inputControl.value = `<${tag}>\n${current}\n</${tag}>`;
     }
+    refreshCharCounters(form);
     render();
     inputControl.focus();
   });
@@ -366,6 +376,8 @@ function setupLab(root: HTMLElement) {
     syncTemplateUrl('');
     render();
   });
+
+  initCharCounters(form);
 
   // Load ?template=<translationKey> when opened from a Prompt Library card.
   const requestedTemplate = new URLSearchParams(window.location.search).get('template') ?? '';

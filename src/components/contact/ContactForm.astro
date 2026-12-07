@@ -233,9 +233,12 @@ const TOPIC = '{topic}';
     align-items: center;
     min-height: var(--touch-target);
     color: var(--color-ink);
-    font-weight: 650;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .error-summary__list :global(a:hover) {
+    color: var(--color-link);
   }
 
   .contact-form__actions {

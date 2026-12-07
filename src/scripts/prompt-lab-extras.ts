@@ -25,6 +25,12 @@ import {
 import { toDownloadFilename, type LabDraft } from '../lib/prompt-lab';
 import { fetchApprovedById } from '../lib/community-api';
 import type labTr from '../i18n/tr/lab';
+import {
+  attachCharCounter,
+  initCharCounters,
+  PROMPT_MAX_CHARS,
+  refreshCharCounters,
+} from './char-counter';
 import type { LabStore, SavedSummary } from './lab-store';
 
 type X = (typeof labTr)['extras'];
@@ -126,6 +132,7 @@ function setup(lab: HTMLElement, box: HTMLElement) {
         mark.dataset.sensitive = name;
         const check = el('label', { class: 'lab-x-check' }, mark, x.adapt.markSensitive);
         wrap.append(label, input, check);
+        attachCharCounter(input, PROMPT_MAX_CHARS);
         return wrap;
       }),
     );
@@ -281,9 +288,10 @@ function setup(lab: HTMLElement, box: HTMLElement) {
 
   const paste = document.querySelector<HTMLElement>('[data-lab-x-paste]');
   if (paste) {
+    initCharCounters(paste);
     const sourceEl = q<HTMLTextAreaElement>('[data-lab-x-source]', paste);
     const applyBtn = q<HTMLButtonElement>('[data-lab-x-apply]', paste);
-    const maxLength = sourceEl.maxLength > 0 ? sourceEl.maxLength : 50_000;
+    const maxLength = sourceEl.maxLength > 0 ? sourceEl.maxLength : PROMPT_MAX_CHARS;
     let analysis: PasteAnalysis = analyzePaste('');
 
     const renderPaste = () => {
@@ -339,7 +347,8 @@ function setup(lab: HTMLElement, box: HTMLElement) {
     const renderPasteSoon = debounce(renderPaste, 200);
 
     const setSource = (text: string) => {
-      sourceEl.value = text.slice(0, maxLength);
+      sourceEl.value = Array.from(text).slice(0, maxLength).join('');
+      refreshCharCounters(paste);
       renderPaste();
     };
     sourceEl.addEventListener('input', renderPasteSoon);

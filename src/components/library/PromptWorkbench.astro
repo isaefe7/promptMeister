@@ -58,7 +58,9 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
                 id={`var-${variable.name}`}
                 name={variable.name}
                 rows="5"
+                maxlength="3000"
                 aria-describedby={`var-${variable.name}-hint`}
+                data-char-limit="3000"
                 data-var-input={variable.name}
                 data-example={variable.example}
               ></textarea>
@@ -68,8 +70,10 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
                 type="text"
                 id={`var-${variable.name}`}
                 name={variable.name}
+                maxlength="3000"
                 autocomplete="off"
                 aria-describedby={`var-${variable.name}-hint`}
+                data-char-limit="3000"
                 data-var-input={variable.name}
                 data-example={variable.example}
               />
@@ -206,16 +210,16 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
   }
 
   .workbench__panel :global(.prompt-text__var) {
+    padding-inline: 0.2em;
+    border-radius: var(--radius-tag);
+    background-color: color-mix(in srgb, var(--color-code-bar) 22%, transparent);
     color: var(--color-code-text);
-    text-decoration: underline;
-    text-decoration-color: var(--color-code-bar);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+    text-decoration: none;
   }
 
   .workbench__panel :global(.prompt-text__var[data-empty]) {
+    background-color: color-mix(in srgb, var(--color-code-accent) 16%, transparent);
     color: var(--color-code-accent);
-    text-decoration-style: dotted;
   }
 
   .workbench__note {
@@ -237,6 +241,7 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
 
 <script>
   import { formatCount } from '../../lib/library-state';
+  import { initCharCounters, refreshCharCounters } from '../../scripts/char-counter';
 
   function initWorkbench(root: HTMLElement) {
     const text = root.querySelector<HTMLElement>('[data-prompt-text]');
@@ -274,10 +279,12 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
     );
     const sync = () => {
       for (const input of inputs) fill(input.dataset.varInput ?? '', input.value);
+      refreshCharCounters(form);
       updateCount();
     };
 
     form.hidden = false;
+    initCharCounters(form);
     form.addEventListener('submit', (event) => event.preventDefault());
     form.addEventListener('input', (event) => {
       const input = event.target;

@@ -3,6 +3,7 @@
 export type AuthErrorKey =
   | 'invalidCredentials'
   | 'emailNotConfirmed'
+  | 'otpInvalid'
   | 'userAlreadyExists'
   | 'weakPassword'
   | 'samePassword'
@@ -22,6 +23,8 @@ interface ErrorLike {
 const BY_CODE: Record<string, AuthErrorKey> = {
   invalid_credentials: 'invalidCredentials',
   email_not_confirmed: 'emailNotConfirmed',
+  otp_expired: 'otpInvalid',
+  otp_disabled: 'otpInvalid',
   user_already_exists: 'userAlreadyExists',
   email_exists: 'userAlreadyExists',
   weak_password: 'weakPassword',
@@ -47,5 +50,8 @@ export function mapAuthError(error: unknown): AuthErrorKey {
   }
   if (status === 429) return 'rateLimited';
   if (typeof message === 'string' && /invalid login credentials/i.test(message)) return 'invalidCredentials';
+  if (typeof message === 'string' && /token has expired or is invalid|invalid otp|otp.*expired/i.test(message)) {
+    return 'otpInvalid';
+  }
   return 'unknown';
 }

@@ -25,7 +25,7 @@ This site:
 - contains no analytics tools that count visitors or track behaviour, no advertising tools, no tracking pixels and no social media plugins;
 - loads its fonts from its own server; unless you log in, no requests are sent to third-party services when pages load. The only exception is the Community page (and a Community prompt you open in the Lab): published shares are read from Supabase, and your IP address reaches Supabase while this happens.
 
-Only two items are written to your browser's local storage (localStorage): when you log in, the session information needed to keep you logged in (an access token and a refresh token); and when you choose the light or dark theme with the button in the header, that choice ("light" or "dark"). The session information is used only to provide the account service and is deleted when you press the "Log out" button; the theme choice never leaves your device and is deleted when you choose your operating system's theme again. Neither is used to track you. If you do not log in and do not choose a theme, nothing is stored in your browser.
+Browser storage is used only for the following: when you log in with "Remember me" ticked, the session information needed to keep you logged in (an access token and a refresh token) is written to local storage (`localStorage`); when "Remember me" is left unticked, it is written only to session storage (`sessionStorage`), which is cleared automatically when you close your browser; and when you choose the light or dark theme with the header button or on the My account page, that choice ("light" or "dark") is written to local storage. The session information is used only to provide the account service and is deleted when you press "Log out" (or close the browser when "Remember me" is unticked); the theme choice never leaves your device and is deleted when you choose your system default again. Neither is used to track you. If you do not log in and do not choose a theme, nothing is stored in your browser.
 
 For this reason, the site does not ask for cookie consent.
 
@@ -55,7 +55,8 @@ You can optionally create an account on the Sign up page. The account system run
 - the nickname you choose when signing up,
 - your email address,
 - your password (stored only in an irreversibly encrypted, "hashed" form; we cannot see your password either),
-- if you continue with Google or GitHub, the name, email address, profile picture link and account ID that service sends us (no password is stored in that case),
+- optional profile details you choose to add on the My account page (display name, role/title, short bio, location, experience level, areas of interest, preferred AI models, website/GitHub/social links, language and visibility preferences) and, if you upload one, your profile photo (cropped to a square and re-encoded in your browser so EXIF metadata is stripped before storage; you can remove it at any time or delete it permanently with your account),
+- if you continue with Google or GitHub, the name, email address, profile picture link and account ID that service sends us (no password is stored unless you set one),
 - the times your account was created, your email address was verified and you last logged in,
 - technical records such as IP address and browser information for log-in and password reset requests.
 
@@ -71,7 +72,7 @@ Your account data are kept for as long as your account remains open. When you as
 
 Account data are kept on Supabase's servers in Ireland (European Union). Because these servers are outside Turkey, the transfer of your data abroad is carried out in accordance with the conditions laid down in Article 9 of KVKK.
 
-Emails about your account (links to verify your email address and to reset your password) are sent through Resend, an email delivery service. For this, your email address and the content of the email are passed to Resend, which processes them on our behalf only to deliver the email to you. The emails are sent from servers in Ireland (European Union); because Resend is based outside Turkey, the transfer is carried out in accordance with the conditions laid down in Article 9 of KVKK. These emails do not use open or link-click tracking.
+Emails about your account (6-digit email verification codes and password reset links) are sent through Resend, an email delivery service. For this, your email address and the content of the email are passed to Resend, which processes them on our behalf only to deliver the email to you. The emails are sent from servers in Ireland (European Union); because Resend is based outside Turkey, the transfer is carried out in accordance with the conditions laid down in Article 9 of KVKK. These emails do not use open or link-click tracking.
 
 ## Contacting us by email
 
