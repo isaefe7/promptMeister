@@ -1,4 +1,4 @@
 # SyntaPrompt (copied)
 
-Source: https://github.com/isaefe7/SyntaPrompt, commit `7c1a9460ba03adbbd0dcb252431239c58d17045d`.
+Source: https://github.com/isaefe7/SyntaPrompt, commit `bdcf7bebb439f1c209ae19d704f3428d7ef46b77`.
 Update with `node scripts/sync-syntaprompt.mjs <path to SyntaPrompt>`; do not edit these files by hand.

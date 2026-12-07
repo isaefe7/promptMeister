@@ -156,6 +156,14 @@ export const CUES: Cue[] = [
   // Third-person wish: "İlk satır Konu: ile başlasın", "kısa tutulsun".
   re('tr-jussive', 'constraints', 1.5, /\S{2,}(?<!mi|mi |mu)s[iu]n[.!]?$/, 'MUST'),
   re('tr-neg-imperative', 'constraints', 1.5, /\S{2,}(?:ma|me|mayin|meyin|mayiniz|meyiniz|masin|mesin)[.!]?$/, 'MUST'),
+  // Tone or style of language: "samimi bir dil kullan", "resmi bir üslupla yaz".
+  re(
+    'tr-style',
+    'constraints',
+    2,
+    /(?<![a-z])(?:samimi|resmi|sade|akici|anlasilir|net|teknik|gunluk|profesyonel|nazik|kibar|esprili|ciddi|akademik|basit)\s+(?:ve\s+\S+\s+)?(?:bir\s+)?(?:dil|ton|uslup|anlatim|ifade)\S*\s*(?:kullan|ile|sec|benimse|koru)/,
+    'MUST',
+  ),
   re('tr-should', 'constraints', 2, /(?<![a-z])(?:tercihen|mumkunse|mumkun oldugunca|olabildigince|ozen goster|kacin|ideal olarak|\S+m[ae]ye calis)/, 'SHOULD'),
   re('tr-may', 'constraints', 2, /(?<![a-z])(?:istersen|istege bagli|gerekirse|uygunsa|serbestsin|\S+(?:abilir|ebilir)s[iu]n(?:iz)?(?=[\s.!,;]|$))/, 'MAY'),
   re(

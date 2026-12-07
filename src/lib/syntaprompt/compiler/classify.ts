@@ -82,26 +82,89 @@ export function toUnits(text: string, paraBase: number, forced?: Target, default
     if (p.lines.length >= 3 && ended / p.lines.length < 0.5) return add({ text: joined, para, kind: 'block' });
 
     for (const sentence of splitSentences(joined)) {
-      for (const clause of splitClauses(sentence)) add({ text: clause, para, kind: 'sentence' });
+      for (const clause of splitClauses(sentence)) {
+        // A second order in the same sentence as the task ("…yaz, samimi bir dil kullan") is a rule for it.
+        if (clause.rule && !forced) add({ text: clause.text, para, kind: 'sentence' }, 'constraints');
+        else add({ text: clause.text, para, kind: 'sentence' });
+      }
     }
   });
   return units;
 }
 
-/** Splits "Write a summary, at most 100 words." into a goal clause and a constraint clause. */
-function splitClauses(sentence: string): string[] {
-  const parts = sentence.split(/(?<=[,;])\s+/);
-  if (parts.length === 1) return [sentence];
-  const out: string[] = [parts[0]!];
-  for (const part of parts.slice(1)) {
-    if (CLAUSE_SPLIT.test(fold(part))) {
-      out[out.length - 1] = out[out.length - 1]!.replace(/[,;]$/, '.');
-      out.push(capitalize(part.replace(/^(?:and|but|ve|ama|fakat)\s+/i, '')));
+interface Clause {
+  text: string;
+  /** A trailing order after the task: classified as a constraint. */
+  rule?: boolean;
+}
+
+/** English requirement verbs that start a trailing clause: "…, use a simple analogy" (a whole sentence may be the task). */
+const EN_REQUIRE = /^(?:use|include|cite|mention|stick to|focus on|prefer|reference)\s/;
+const SEQUENCE = /^(?:then|and then|after that|next|sonra|ardindan|daha sonra|ve sonra)(?![a-z])/;
+const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+
+/** What a clause would be on its own, when a cue says so (not the context fallback). */
+function cueTarget(text: string): Target | 'dropped' | undefined {
+  const a = classify({ text, para: 0, kind: 'sentence' });
+  if (a.target === 'dropped') return 'dropped';
+  return a.reasons.includes('default') || a.target === 'context' ? undefined : a.target;
+}
+
+/** Cues that only name a limit ("en az", "100 kelime"): inside a phrase they are not a rule of their own. */
+const LIMIT_ONLY = new Set(['tr-limit', 'num-unit']);
+const RULE_CUES = new Set(CUES.filter((c) => c.target === 'constraints' && !LIMIT_ONLY.has(c.id)).map((c) => c.id));
+
+/** True when a clause after "ve/ama/and/but" is a rule with its own verb, not part of a phrase ("en çok ve en az satan"). */
+function isRuleClause(text: string): boolean {
+  const a = classify({ text, para: 0, kind: 'sentence' });
+  return a.target === 'constraints' && a.reasons.some((r) => RULE_CUES.has(r) || r.startsWith('en-leading'));
+}
+
+/**
+ * Splits one sentence into clauses that are parts of their own:
+ * "Write a summary, at most 100 words." -> goal + constraint;
+ * "Blog yazısı yaz, çok uzun olmasın." -> goal + constraint;
+ * "Özetle, maddeler halinde ver." -> goal + output;
+ * "E-posta yaz, samimi bir dil kullan ve emoji kullanma." -> goal + constraint + constraint.
+ * A clause is split off only when it has a cue of its own; lists ("alanlar: ad, yaş") and steps ("…, sonra …") stay.
+ */
+function splitClauses(sentence: string): Clause[] {
+  // conj: split at "ve/and" because the right side is a rule of its own; it always stays separate.
+  const parts: { text: string; conj?: boolean }[] = sentence.split(/(?<=[,;])\s+/).flatMap((part) => {
+    // "… ve emoji kullanma" / "… istiyorum ama çok uzun olmasın" / "… and avoid jargon": split at the last
+    // conjunction when the right side is a rule with its own verb ("konu satırı ve gövde şeklinde ver" stays).
+    const m = /^(.*\S)\s+(?:ve|ama|fakat|and|but)\s+(\S.*)$/i.exec(part);
+    if (!m || words(m[1]!) < 2 || words(m[2]!) < 2) return [{ text: part }];
+    return isRuleClause(capitalize(m[2]!.replace(/[,;]$/, ''))) ? [{ text: m[1]! }, { text: m[2]!, conj: true }] : [{ text: part }];
+  });
+  if (parts.length === 1) return [{ text: sentence }];
+
+  const out: Clause[] = [{ text: parts[0]!.text }];
+  let prevTarget = cueTarget(parts[0]!.text.replace(/[,;]$/, ''));
+  let hasGoal = prevTarget === 'goal';
+  for (const { text: part, conj } of parts.slice(1)) {
+    const folded = fold(part);
+    const clean = capitalize(part.replace(/^(?:and|but|ve|ama|fakat)\s+/i, '')).replace(/[,;]$/, '');
+    const target =
+      CLAUSE_SPLIT.test(folded) || EN_REQUIRE.test(folded)
+        ? 'constraints'
+        : SEQUENCE.test(folded) || words(part) < 2
+          ? undefined
+          : cueTarget(clean);
+    const prev = out[out.length - 1]!;
+    // "keep it short, under 60 words": two parts of one rule stay together.
+    const sameRule = !conj && target === 'constraints' && (prevTarget === 'constraints' || prev.rule === true);
+    if (target && target !== 'dropped' && target !== 'context' && !sameRule && words(prev.text) >= 2) {
+      // Trailing commas stay until the end, so a later clause can still join this one.
+      const text = capitalize(part.trim().replace(/^(?:and|but|ve|ama|fakat)\s+/i, ''));
+      out.push({ text, ...((target === 'goal' && hasGoal) || EN_REQUIRE.test(folded) ? { rule: true } : {}) });
+      if (target === 'goal') hasGoal = true;
+      prevTarget = target;
     } else {
-      out[out.length - 1] += ' ' + part;
+      prev.text += ' ' + part;
     }
   }
-  return out;
+  return out.map((c) => ({ ...c, text: c.text.trim().replace(/\s*[,;]$/, '').replace(/([^.!?…])$/, '$1.') }));
 }
 
 export function classify(unit: Unit): Assigned {
