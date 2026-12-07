@@ -10,6 +10,8 @@ describe('pathTo', () => {
     expect(pathTo('learn', 'en', 'prompt-anatomy')).toBe('/en/learn/prompt-anatomy/');
     expect(pathTo('lab', 'tr')).toBe('/tr/prompt-laboratuvari/');
     expect(pathTo('lab', 'en')).toBe('/en/prompt-lab/');
+    expect(pathTo('community', 'tr')).toBe('/tr/topluluk/');
+    expect(pathTo('admin', 'en')).toBe('/en/admin/');
     expect(pathTo('signup', 'tr')).toBe('/tr/kayit/');
     expect(pathTo('login', 'en')).toBe('/en/login/');
   });

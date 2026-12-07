@@ -24,7 +24,7 @@ const profiles = listProfiles();
   data-x-fallback-name={t.lab.title}
   data-x-saving={supabaseConfig ? 'on' : 'off'}
 >
-  <section class="lab-x-card lab-x-adapt" aria-labelledby="lab-x-adapt-heading">
+  <section class="lab-panel lab-x-card lab-x-adapt" id="adapt" data-lab-panel="adapt" aria-labelledby="lab-x-adapt-heading">
     <h2 id="lab-x-adapt-heading">{x.adapt.heading}</h2>
     <p class="field__hint">{x.adapt.lead}</p>
     <div class="lab-x-controls">
@@ -72,7 +72,7 @@ const profiles = listProfiles();
     </div>
   </section>
 
-  <section class="lab-x-card lab-x-budget" aria-labelledby="lab-x-budget-heading">
+  <section class="lab-panel lab-x-card lab-x-budget" id="cost" data-lab-panel="cost" aria-labelledby="lab-x-budget-heading">
     <h2 id="lab-x-budget-heading">{x.budget.heading}</h2>
     <p class="field__hint">{x.budget.lead}</p>
     <table class="lab-x-levels">
@@ -107,7 +107,7 @@ const profiles = listProfiles();
     <p aria-live="polite" data-lab-x-budget></p>
   </section>
 
-  <section class="lab-x-card lab-x-saved" aria-labelledby="lab-x-saved-heading">
+  <section class="lab-panel lab-x-card lab-x-saved" id="saved" data-lab-panel="saved" aria-labelledby="lab-x-saved-heading">
     <h2 id="lab-x-saved-heading">{x.saved.heading}</h2>
     <div data-lab-x-saved-off hidden>
       <p>{supabaseConfig ? x.saved.signedOut : x.saved.notConfigured}</p>
@@ -129,6 +129,7 @@ const profiles = listProfiles();
       </form>
       <p class="lab-x-status" role="status" data-lab-x-save-status></p>
       <h3>{x.saved.list}</h3>
+      <p class="field__hint">{x.saved.shareNote}</p>
       <ul class="lab-x-saved__list" data-lab-x-saved-list></ul>
     </div>
   </section>
@@ -142,20 +143,13 @@ const profiles = listProfiles();
 
 <style is:global>
   /* Global: rows, fields and table cells are built by the script. Every class starts with lab-x-. */
+  /* Each card is a Lab section (LabNav); the wrapper only carries data for the script. */
   .lab-x {
-    display: grid;
-    gap: var(--space-l);
+    display: contents;
   }
 
-  @media (min-width: 64rem) {
-    .lab-x {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      align-items: start;
-    }
-
-    .lab-x-adapt {
-      grid-row: span 2;
-    }
+  .lab-x-card[hidden] {
+    display: none;
   }
 
   .lab-x-card {
@@ -355,6 +349,26 @@ const profiles = listProfiles();
   .lab-x-saved__title {
     flex: 1 1 12rem;
     font-weight: 600;
+  }
+
+  .lab-x-saved__status {
+    padding: 0.1rem 0.5rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-on-highlight);
+    background-color: var(--color-highlight);
+    border-radius: var(--radius-tag);
+  }
+
+  .lab-x-saved__status--rejected {
+    color: var(--color-ink);
+    background-color: var(--color-accent-soft);
+  }
+
+  .lab-x-saved__note {
+    flex-basis: 100%;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
   }
 
   .lab-x-saved__date {

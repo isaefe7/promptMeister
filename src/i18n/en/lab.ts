@@ -144,6 +144,20 @@ const lab: typeof labTr = {
     } satisfies Record<LabCheckStatus, string>,
     checks,
   },
+  /** Left section panel (src/components/lab/LabNav.astro). */
+  nav: {
+    label: 'Lab sections',
+    collapse: 'Collapse the section panel',
+    expand: 'Expand the section panel',
+    mobileToggle: 'Section: {name}',
+    items: {
+      build: { name: 'Build a prompt', hint: 'Write it part by part, run the checklist' },
+      paste: { name: 'Split an existing prompt', hint: 'Paste it, split it, move it into the form' },
+      adapt: { name: 'Adapt to a model', hint: 'Convert it to your model’s layout' },
+      cost: { name: 'Tokens and cost', hint: 'Context window use and price' },
+      saved: { name: 'My saved prompts', hint: 'Save, open and share' },
+    },
+  },
   /** SyntaPrompt add-ons (src/components/lab/, src/scripts/prompt-lab-extras.ts). The script fills {name} placeholders. */
   extras: {
     paste: {
@@ -244,6 +258,17 @@ const lab: typeof labTr = {
       editing: 'Open: {title}',
       updatedAt: 'Last changed: {date}',
       loading: 'Loading your saved prompts…',
+      share: 'Share to Community',
+      shareAgain: 'Share again',
+      withdraw: 'Withdraw share',
+      shareConfirm:
+        'Send "{title}" to the administrators for Community? If approved, it is published for everyone with your nickname. Variable values are not shared.',
+      withdrawConfirm: 'Withdraw the share of "{title}"? If it is published, it is removed from Community.',
+      shared: 'Sent for approval. It appears in Community once an administrator approves it.',
+      withdrawn: 'The share was withdrawn.',
+      shareNote: 'What is shared is the last saved state of the entry. If you change it later, share it again; the new state is reviewed too.',
+      status: { pending: 'Awaiting approval', approved: 'Published in Community', rejected: 'Rejected' },
+      reviewNote: 'Note from the administrator: {note}',
       errors: {
         titleMissing: 'Enter a title.',
         titleTooLong: 'A title can be at most 120 characters long.',
@@ -252,6 +277,8 @@ const lab: typeof labTr = {
         network: 'Could not connect. Check your internet connection and try again.',
         session: 'Your session has ended. Log in again.',
         generic: 'That did not work. Try again in a moment.',
+        shareLimit: 'At most 5 of your shares can await approval at once. Wait until the current ones are reviewed.',
+        nicknameRequired: 'Choose a nickname before sharing.',
       },
     },
   },

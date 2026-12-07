@@ -31,7 +31,16 @@ export interface SaveInput {
   compression: string;
 }
 
-export type StoreErrorKey = 'limit' | 'network' | 'session' | 'generic';
+export type StoreErrorKey = 'limit' | 'shareLimit' | 'nicknameRequired' | 'network' | 'session' | 'generic';
+
+export type ShareStatus = 'pending' | 'approved' | 'rejected';
+
+/** The Community share of a saved prompt (public.community_prompts), as its author sees it. */
+export interface ShareInfo {
+  source_id: string;
+  status: ShareStatus;
+  review_note: string | null;
+}
 
 export class LabStoreError extends Error {
   constructor(readonly key: StoreErrorKey) {
@@ -42,6 +51,8 @@ export class LabStoreError extends Error {
 function fail(error: { message?: string; code?: string; status?: number } | null): never {
   const text = `${error?.code ?? ''} ${error?.message ?? ''}`;
   if (/lab_prompts_limit/.test(text)) throw new LabStoreError('limit');
+  if (/share_limit/.test(text)) throw new LabStoreError('shareLimit');
+  if (/nickname_required/.test(text)) throw new LabStoreError('nicknameRequired');
   if (/fetch|network|Failed to fetch/i.test(text)) throw new LabStoreError('network');
   if (error?.status === 401 || /JWT|token|PGRST301/i.test(text)) throw new LabStoreError('session');
   throw new LabStoreError('generic');
@@ -90,6 +101,26 @@ export class LabStore {
 
   async remove(id: string): Promise<void> {
     const { error } = await this.client.from('lab_prompts').delete().eq('id', id);
+    if (error) fail(error);
+  }
+
+  /** Share states of the given saved prompts (RLS: the author's own shares). */
+  async shares(sourceIds: string[]): Promise<ShareInfo[]> {
+    if (sourceIds.length === 0) return [];
+    const { data, error } = await this.client.from('community_prompts').select('source_id, status, review_note').in('source_id', sourceIds);
+    if (error) fail(error);
+    return (data ?? []) as ShareInfo[];
+  }
+
+  /** Sends a saved prompt (its saved state, not the open form) to the administrators for Community. */
+  async share(sourceId: string): Promise<void> {
+    const { error } = await this.client.rpc('share_lab_prompt', { p_source: sourceId });
+    if (error) fail(error);
+  }
+
+  /** Takes a share back (pending, approved or rejected). */
+  async withdraw(sourceId: string): Promise<void> {
+    const { error } = await this.client.from('community_prompts').delete().eq('source_id', sourceId);
     if (error) fail(error);
   }
 }

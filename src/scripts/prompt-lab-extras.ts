@@ -23,6 +23,7 @@ import {
   type PasteAnalysis,
 } from '../lib/lab-compiler';
 import { toDownloadFilename, type LabDraft } from '../lib/prompt-lab';
+import { fetchApprovedById } from '../lib/community-api';
 import type labTr from '../i18n/tr/lab';
 import type { LabStore, SavedSummary } from './lab-store';
 
@@ -368,8 +369,7 @@ function setup(lab: HTMLElement, box: HTMLElement) {
       if (draft && !isEmptyDraft(draft) && !window.confirm(x.paste.replaceConfirm)) return;
       loadDraft(irToDraft(analysis.ir));
       announce(x.paste.applied);
-      lab.querySelector<HTMLElement>('#lab-parts-heading')?.scrollIntoView({ block: 'start' });
-      lab.querySelector<HTMLElement>('[data-lab-field="role"]')?.focus({ preventScroll: true });
+      lab.dispatchEvent(new CustomEvent<string>('lab:show-panel', { detail: 'build' }));
     });
   }
 
@@ -417,20 +417,57 @@ function setup(lab: HTMLElement, box: HTMLElement) {
         say(errorText(err), true);
         return;
       }
+      // Share states are extra information: if they cannot be read (e.g. migration not applied yet) the list still shows.
+      const shares = new Map((await store.shares(items.map((i) => i.id)).catch(() => [])).map((sh) => [sh.source_id, sh]));
       list.replaceChildren(
         ...(items.length
           ? items.map((item) => {
-              const open = el('button', { class: 'btn btn--secondary btn--sm', text: x.saved.open });
-              open.type = 'button';
-              open.addEventListener('click', () => void openSaved(item));
-              const remove = el('button', { class: 'btn btn--ghost btn--sm', text: x.saved.remove });
-              remove.type = 'button';
-              remove.addEventListener('click', () => void removeSaved(item));
+              const button = (text: string, cls: string, run: () => void) => {
+                const b = el('button', { class: `btn ${cls} btn--sm`, text });
+                b.type = 'button';
+                b.addEventListener('click', run);
+                return b;
+              };
+              const share = shares.get(item.id);
               const date = new Date(item.updated_at).toLocaleString(numberLocale, { dateStyle: 'medium', timeStyle: 'short' });
-              return el('li', {}, el('span', { class: 'lab-x-saved__title', text: item.title }), el('span', { class: 'lab-x-saved__date', text: fill(x.saved.updatedAt, { date }) }), open, remove);
+              const row = el(
+                'li',
+                {},
+                el('span', { class: 'lab-x-saved__title', text: item.title }),
+                ...(share ? [el('span', { class: `lab-x-saved__status lab-x-saved__status--${share.status}`, text: x.saved.status[share.status] })] : []),
+                el('span', { class: 'lab-x-saved__date', text: fill(x.saved.updatedAt, { date }) }),
+                button(x.saved.open, 'btn--secondary', () => void openSaved(item)),
+                button(share ? x.saved.shareAgain : x.saved.share, 'btn--secondary', () => void shareSaved(item)),
+                ...(share ? [button(x.saved.withdraw, 'btn--ghost', () => void withdrawShare(item))] : []),
+                button(x.saved.remove, 'btn--ghost', () => void removeSaved(item)),
+              );
+              if (share?.status === 'rejected' && share.review_note) row.append(el('span', { class: 'lab-x-saved__note', text: fill(x.saved.reviewNote, { note: share.review_note }) }));
+              return row;
             })
           : [el('li', { text: x.saved.none })]),
       );
+    }
+
+    async function shareSaved(item: SavedSummary) {
+      if (!store || !window.confirm(fill(x.saved.shareConfirm, { title: item.title }))) return;
+      try {
+        await store.share(item.id);
+        say(x.saved.shared);
+        await refresh();
+      } catch (err) {
+        say(errorText(err), true);
+      }
+    }
+
+    async function withdrawShare(item: SavedSummary) {
+      if (!store || !window.confirm(fill(x.saved.withdrawConfirm, { title: item.title }))) return;
+      try {
+        await store.withdraw(item.id);
+        say(x.saved.withdrawn);
+        await refresh();
+      } catch (err) {
+        say(errorText(err), true);
+      }
     }
 
     async function openSaved(item: SavedSummary) {
@@ -449,7 +486,7 @@ function setup(lab: HTMLElement, box: HTMLElement) {
         loadDraft(sanitizeDraft(p.draft));
         showEditing();
         say(fill(x.saved.opened, { title: p.title }));
-        lab.querySelector<HTMLElement>('#lab-parts-heading')?.scrollIntoView({ block: 'start' });
+        lab.dispatchEvent(new CustomEvent<string>('lab:show-panel', { detail: 'build' }));
       } catch (err) {
         say(errorText(err), true);
       }
@@ -539,6 +576,19 @@ function setup(lab: HTMLElement, box: HTMLElement) {
         }
       },
     };
+  }
+
+  // ?community=<id> (from the Community page): load that approved share into the form.
+  const communityId = new URLSearchParams(window.location.search).get('community');
+  if (communityId && supabaseConfig) {
+    void fetchApprovedById(supabaseConfig, communityId)
+      .then((shared) => {
+        if (!shared) return;
+        if (profiles.some((pr) => pr.id === shared.target)) targetEl.value = shared.target;
+        loadDraft({ ...shared.draft, title: shared.draft.title || shared.title });
+        lab.dispatchEvent(new CustomEvent<string>('lab:show-panel', { detail: 'build' }));
+      })
+      .catch(() => undefined);
   }
 
   // The form may have rendered before this script ran: ask it to render once more.

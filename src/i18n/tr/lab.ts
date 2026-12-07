@@ -143,6 +143,20 @@ const lab = {
     } satisfies Record<LabCheckStatus, string>,
     checks,
   },
+  /** Sol bölüm paneli (src/components/lab/LabNav.astro). */
+  nav: {
+    label: 'Laboratuvar bölümleri',
+    collapse: 'Bölüm panelini daralt',
+    expand: 'Bölüm panelini genişlet',
+    mobileToggle: 'Bölüm: {name}',
+    items: {
+      build: { name: 'Promptu kur', hint: 'Parça parça yazın, kontrol listesinden geçirin' },
+      paste: { name: 'Hazır promptu ayrıştır', hint: 'Yapıştırın, parçalara ayırıp forma aktarın' },
+      adapt: { name: 'Modele uyarla', hint: 'Seçtiğiniz modelin düzenine çevirin' },
+      cost: { name: 'Token ve maliyet', hint: 'Bağlam doluluğu ve fiyat hesabı' },
+      saved: { name: 'Kayıtlı promptlarım', hint: 'Kaydedin, açın, paylaşın' },
+    },
+  },
   /** SyntaPrompt eklentileri (src/components/lab/, src/scripts/prompt-lab-extras.ts). {ad} yer tutucularını betik doldurur. */
   extras: {
     paste: {
@@ -243,6 +257,18 @@ const lab = {
       editing: 'Açık kayıt: {title}',
       updatedAt: 'Son değişiklik: {date}',
       loading: 'Kayıtlar yükleniyor…',
+      share: 'Toplulukta paylaş',
+      shareAgain: 'Yeniden paylaş',
+      withdraw: 'Paylaşımı geri çek',
+      shareConfirm:
+        '"{title}" Topluluk için yöneticilere gönderilsin mi? Onaylanırsa kullanıcı adınızla birlikte herkese açık yayımlanır. Değişken değerleri paylaşılmaz.',
+      withdrawConfirm: '"{title}" paylaşımı geri çekilsin mi? Yayımdaysa Topluluk’tan kaldırılır.',
+      shared: 'Onaya gönderildi. Bir yönetici onayladığında Topluluk’ta görünecek.',
+      withdrawn: 'Paylaşım geri çekildi.',
+      shareNote:
+        'Paylaşılan, kaydın son kaydedilmiş hâlidir. Sonra değiştirirseniz yeniden paylaşın; yeni hâli de onaydan geçer.',
+      status: { pending: 'Onay bekliyor', approved: 'Toplulukta yayında', rejected: 'Reddedildi' },
+      reviewNote: 'Yönetici notu: {note}',
       errors: {
         titleMissing: 'Bir başlık yazın.',
         titleTooLong: 'Başlık en fazla 120 karakter olabilir.',
@@ -251,6 +277,8 @@ const lab = {
         network: 'Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.',
         session: 'Oturumunuz sona ermiş. Yeniden giriş yapın.',
         generic: 'İşlem tamamlanamadı. Biraz sonra yeniden deneyin.',
+        shareLimit: 'Aynı anda en fazla 5 paylaşımınız onay bekleyebilir. Önce mevcut paylaşımların değerlendirilmesini bekleyin.',
+        nicknameRequired: 'Paylaşmak için önce bir kullanıcı adı seçin.',
       },
     },
   },

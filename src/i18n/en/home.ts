@@ -96,7 +96,7 @@ const home = {
   },
   approach: {
     title: 'Logic, not memorisation',
-    lead: 'Rather than handing out ready-made prompts, we aim to teach why a good prompt works. We plan to do this through six sections; for now, the Prompt Library, Learn and Prompt Lab are live as previews.',
+    lead: 'Rather than handing out ready-made prompts, we aim to teach why a good prompt works. We plan to do this through six sections; for now, the Prompt Library, Learn, Prompt Lab and Community are live as previews.',
     items: [
       {
         id: 'library',
@@ -126,7 +126,7 @@ const home = {
       {
         id: 'community',
         title: 'Community',
-        text: 'A space where you will share your prompts, improve them with a full version history, and see contributions assessed transparently.',
+        text: 'Where you share the prompts you built in the Lab; after an administrator approves them, everyone can see them. Version history and contribution suggestions are coming soon.',
       },
     ],
     link: 'Explore the features in detail',
@@ -185,7 +185,7 @@ const home = {
         id: 'schedule',
         question: 'When will Arena, Q&A and Community open?',
         answer: [
-          'There is no date yet. Previews of the Prompt Library, Learn and Prompt Lab are live; the remaining three sections are marked “Coming soon” and will not be presented as working until they are ready.',
+          'There is no date yet. Previews of the Prompt Library, Learn, Prompt Lab and Community are live; the remaining two sections are marked “Coming soon” and will not be presented as working until they are ready.',
         ],
         link: {
           before: 'You can read how they will work on the ',
