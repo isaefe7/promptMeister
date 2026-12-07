@@ -37,6 +37,7 @@ const tocItems = [
 const prompts = await getPrompts(locale);
 const showUntestedNote = prompts.length > 0 && !prompts.some(isTested);
 const libraryPath = pathTo('library', locale);
+const learnPath = pathTo('learn', locale);
 ---
 
 <PageHeader title={f.title} lead={f.lead}>
@@ -67,6 +68,11 @@ const libraryPath = pathTo('library', locale);
             {feature.key === 'library' && (
               <p class="feature-action">
                 <Button href={libraryPath}>{f.labels.libraryCta}</Button>
+              </p>
+            )}
+            {feature.key === 'learn' && (
+              <p class="feature-action">
+                <Button href={learnPath}>{f.labels.learnCta}</Button>
               </p>
             )}
           </FeatureBlock>

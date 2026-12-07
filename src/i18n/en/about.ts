@@ -135,7 +135,7 @@ const about = {
     heading: 'Where are we now?',
     paragraphs: [
       'Prompt Meister is an early-stage start-up, currently in pre-incubation. Pre-incubation is the first phase, in which a start-up idea is tested and developed before it becomes a product.',
-      'This site is our first step. We have published a preview of the Prompt Library; Prompt Lab, Arena, Learn, Q&A and Community are still in development.',
+      'This site is our first step. We have published previews of the Prompt Library and Learn; Prompt Lab, Arena, Q&A and Community are still in development.',
     ],
     featuresLink: 'See the status of each section on the Features page',
     goalsHeading: 'Our goals',

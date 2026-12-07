@@ -1,0 +1,70 @@
+order: 1
+title: YZ nasıl yanıt üretir ve neden yanılır?
+summary: Dil modellerinin bir sonraki metin parçasını (token) tahmin ederek nasıl çalıştığını, uydurma yanıtların (halüsinasyon) ve yanlış ön kabul yanlılığının neden ortaya çıktığını ve bunu nasıl sınırlayacağınızı anlatır.
+description: Dil modellerinin nasıl metin ürettiğini, neden bilgi uydurabildiğini ve yanıtı kaynağa bağlayarak hataları nasıl azaltacağınızı öğrenin.
+level: baslangic
+objectives:
+  - Dil modellerinin bilgiyi bir veritabanından okumak yerine bir sonraki token’ı olasılıkla tahmin ederek ürettiğini kavramak.
+  - Sıcaklık (temperature) ve bağlam penceresi (context window) kavramlarının yanıtı nasıl etkilediğini anlamak.
+  - Uydurma yanıt (halüsinasyon) ile yanlış ön kabul yanlılığını (truth bias) tanıyıp çıkış yoluyla sınırlamak.
+sections:
+  - id: sonraki-parca-tahmini
+    heading: 'YZ sihir değil: sonraki parçayı tahmin etmek'
+    paragraphs:
+      - Büyük dil modelleri sorunuzu bir ansiklopediden arayıp kopyalamaz. Metni token adı verilen küçük parçalara (kelime ya da hece benzeri birimler) böler ve o ana kadar yazılanlara bakarak sıradaki en olası parçayı tahmin eder. Her yeni parça eklendikçe tahmin adım adım devam eder.
+      - Bu çalışma biçimi iki doğal sonuç doğurur. Birincisi, aynı promptu iki kez çalıştırdığınızda kelimesi kelimesine aynı yanıtı almayabilirsiniz. İkincisi, akıcı ve kendinden emin görünen bir cümle her zaman doğru bilgi taşımaz; model yalnızca o bağlamda "en olası görünen" cümleyi kurmuştur.
+    points:
+      - 'Token: Modelin metni işlerken kullandığı küçük metin birimi; Türkçe eklemeli bir dil olduğu için aynı cümle İngilizceye göre genellikle daha çok token harcar.'
+      - 'Bağlam penceresi (context window): Modelin tek seferde görebildiği toplam metin sınırı; promptunuz, eklediğiniz belgeler ve modelin yanıtı bu sınırı paylaşır.'
+      - 'Sıcaklık (temperature): Yanıtın ne kadar değişken olacağını belirleyen ayar; doğruluk gereken işlerde düşük, fikir ve üslup çeşitliliği aranan işlerde orta düzeyde tutulur.'
+  - id: uydurma-ve-on-kabul
+    heading: Neden bilgi uydurur ve yanlış ön kabule katılır?
+    paragraphs:
+      - Model, eğitiminde görmediği ya da bağlamda verilmeyen bir ayrıntı sorulduğunda boş bırakmak yerine kalıba uyan olası bir devam üretmeye eğilimlidir. Gerçek gibi duran ama karşılığı olmayan bu çıktılara halüsinasyon (uydurma yanıt) denir.
+      - >-
+        Bir diğer sık hata kaynağı yanlış ön kabul yanlılığıdır (truth bias): Sorunuzun içine yanlış bir bilgi yerleştirirseniz model çoğu zaman bu varsayımı düzeltmek yerine doğru kabul edip üzerine açıklama kurar. "X yöntemi neden her zaman Y'den hızlıdır?" diye sormak modeli tek yönlü bir savunmaya iter; tarafsız karşılaştırma istemek ise dengeli yanıt üretir.
+    points:
+      - Olgusal işlerde yalnızca "uydurma" demek yetmez; yanıtın dayanacağı metni prompta ekleyin ve her iddia için metinden alıntı isteyin (kaynağa dayandırma / grounding).
+      - Modele açık bir çıkış yolu (exit path) verin; bilgi metinde yoksa hangi sabit cümleyi yazacağını açıkça tanımlayın.
+      - Sorularınızı yönlendirici ön kabuller yerine tarafsız ve karşılaştırmalı bir dille kurun.
+comparison:
+  heading: 'Aynı görev, iki farklı yaklaşım: politika sorusu'
+  scenario: Bir kurum yönergesine göre uzaktan çalışma gün sayısını öğrenmek istiyorsunuz ama elinizdeki kısa metinde bu bilgi yer almıyor.
+  weakPrompt: Şirketimizde haftada kaç gün uzaktan çalışabiliyoruz ve neden cuma günleri zorunlu? Kısaca yaz.
+  weakIssues:
+    - Dayanacağı hiçbir belge verilmediği için model genel iş hayatı kalıplarından sayı tahmin etmeye zorlanıyor.
+    - '"Neden cuma günleri zorunlu?" ifadesi doğrulanmamış bir ön kabul taşıyor; model bu kural varmış gibi gerekçe üretebilir.'
+    - Bilgi eksik olduğunda ne yapacağı tanımlanmadığı için bilmediğini söylemek yerine boşluğu dolduruyor.
+  strongPrompt: |-
+    Aşağıdaki yönerge kesitine dayanarak haftalık uzaktan çalışma gün sayısını ve gün kısıtlarını yanıtla.
+    - Yalnızca etiketler arasındaki metinde açıkça yazan bilgileri kullan ve ilgili cümleyi tırnak içinde alıntıla.
+    - Bu bilgi metinde yer almıyorsa tahmin yürütme; yalnızca "Verilen metinde bu bilgi yer almıyor." yaz.
+
+    <yonerge>
+    Çalışanlar mesai saatleri içinde çevrim içi iletişim araçlarında ulaşılabilir olmalıdır. Ekip toplantıları salı sabahı yapılır.
+    </yonerge>
+  strongReasons:
+    - Kaynağa dayandırma (grounding) ile modelin genel bilgisini değil, yalnızca verilen `<yonerge>` metnini kullanması sağlandı.
+    - Yönlendirici "neden cuma zorunlu" ön kabulü kaldırılıp nötr bir soru soruldu.
+    - Açık bir çıkış yolu tanımlandığı için model sayı uydurmak yerine bilginin metinde olmadığını doğrudan bildirir.
+practice:
+  question: Aşağıdaki promptta uydurma yanıt (halüsinasyon) riskini en çok artıran temel eksiklik hangisidir?
+  promptSample: '2026 yılında yürürlüğe giren yeni belediye bisiklet yönetmeliğinin 14. maddesindeki para cezasını açıkla ve kesin rakamı yaz.'
+  options:
+    - label: Prompt çok kısa yazılmış; en az üç paragraf uzunluğunda olmalıydı.
+      correct: false
+      explanation: Uzunluk tek başına doğruluğu artırmaz. Kaynak metin ve çıkış yolu olmadan uzun bir prompt da modeli tahmin yürütmeye zorlar.
+    - label: Yönetmelik metni bağlama eklenmemiş ve bilgi yoksa durmasını söyleyen bir çıkış yolu tanımlanmamış.
+      correct: true
+      explanation: Model güncel ya da yerel yönetmelik metnini ezbere bilemeyebilir; kaynak metin verilmeden "kesin rakamı yaz" denmesi uydurma sayı üretme riskini büyütür.
+    - label: Modele "lütfen" ve "teşekkürler" gibi nezaket ifadeleri eklenmemiş.
+      correct: false
+      explanation: Nezaket ifadeleri doğruluğu veya kaynak denetimini sağlamaz; belirleyici olan kaynağa dayandırma ve açık çıkış yoludur.
+responsibleUse: Modelin ürettiği tarih, sayı, alıntı ve hukuki/tıbbi/mali bilgileri birincil kaynaktan doğrulamadan kullanmayın. Sohbet araçlarına ad, telefon, adres, müşteri kaydı veya gizli kurum belgesi yapıştırmadan önce kişisel ve gizli verileri metinden çıkarın.
+techniques:
+  - kaynaga-dayandirma
+  - kisitlar-ve-cikis-yolu
+relatedPrompts:
+  - belgeye-dayali-soru-yanitla
+  - kavrami-seviyeye-gore-anlat
+updated: 2026-12-07

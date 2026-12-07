@@ -1,0 +1,78 @@
+order: 3
+title: Örnekle yönlendirme ve yapılandırılmış çıktı kontrolü
+summary: Kuralı uzun paragraflarla anlatmak yerine birkaç çözülmüş örnekle (few-shot prompting) göstermeyi ve çıktıyı tablo ya da JSON şemasıyla hatasız biçimlendirmeyi öğretir.
+description: Az örnekli prompt (few-shot prompting) ile dengeli örnekler seçmeyi ve tablo veya JSON şemasıyla tutarlı çıktı almayı öğrenin.
+level: orta
+objectives:
+  - Sıfır örnekli (zero-shot) bir promptun ne zaman yettiğini, ne zaman az örnekli prompta (few-shot prompting) geçileceğini ayırt etmek.
+  - Örnek seçerken etiket dengesini ve sıra yanlılığını (recency bias) yönetmek.
+  - Tablo sütunları, JSON şeması ve `null` çıkış yoluyla programların okuyabileceği tutarlı çıktı üretmek.
+sections:
+  - id: sifir-ornekten-az-ornege
+    heading: Anlatmak yetmediğinde örnekle göstermek
+    paragraphs:
+      - Basit görevlerde hiç örnek vermeden yalnızca net talimat yazmak, yani sıfır örnekli yaklaşım (zero-shot prompting) çoğu zaman yeterlidir. Ancak sınırda kalan sınıflandırma kararlarını veya özel bir satır düzenini sözle tarif etmek uzadıkça yorum farkı doğar.
+      - Az örnekli prompt (few-shot prompting), modele girdi ve beklenen çıktı çiftlerinden oluşan iki ya da üç çözülmüş örnek sunar. Model hem karar sınırını hem de noktalama işaretine kadar çıktı biçimini bu örneklerden çıkarır.
+    points:
+      - 'Dengeli dağılım: Üç sınıfınız varsa örneklerde her sınıfı temsil edin; tek bir etiketi çoğunlukta göstermek modeli o etikete kaydırır.'
+      - 'Karışık sıra: Özellikle küçük modeller son gördüğü örneğin etiketini daha sık seçebilir (sıra yanlılığı / recency bias); aynı etiketleri peş peşe yığmak yerine karıştırın.'
+      - 'Uç durum örneği: Hem övgü hem şikâyet taşıyan "karışık" yorum gibi karar vermesi zor bir örneği dahil etmek kuralı keskinleştirir.'
+  - id: tablo-ve-json-semasi
+    heading: Tablolar, JSON şeması ve boş değer kuralı
+    paragraphs:
+      - Çıktıyı bir hesap tablosuna aktaracaksanız veya bir yazılıma okutacaksanız serbest paragraf yerine yapılandırılmış çıktı (structured output) tanımlayın. Sütun adları belli bir tablo ya da alan adları ve veri türleri sabitlenmiş bir JSON (alan-değer biçimi) şeması, her çalıştırmada aynı iskeleti verir.
+      - Yapılandırılmış çıktılarda en kritik güvenlik supabı "bilgi yok" ile "sıfır"ı birbirinden ayırmaktır. Örneğin ücretten hiç söz etmeyen bir duyuruda ücret alanına `0` yazılması yanıltıcıdır; açıkça ücretsizse `0`, bilgi yoksa `null` (boş değer) yazılmasını kurala bağlayın.
+    points:
+      - JSON çıktılarında yanıtın `{` ile başlayıp `}` ile bitmesini isteyerek kod dışı giriş-çıkış cümlelerini engelleyin.
+      - Veri çıkarma ve sınıflandırmada sıcaklığı (temperature) `0` veya `0`’a yakın tutarak tekrarlanabilirliği artırın.
+      - Modelin çıktısını yazılımda kullanmadan önce her zaman bir JSON ya da şema doğrulayıcıdan geçirin.
+comparison:
+  heading: 'Aynı görev, iki farklı yaklaşım: geri bildirim sınıflandırma'
+  scenario: Müşteri yorumlarını elektronik tabloya aktarmak üzere tutarlı etiketlerle ve kısa kanıt alıntısıyla sınıflandırmak istiyorsunuz.
+  weakPrompt: Aşağıdaki müşteri yorumlarını oku ve her birinin olumlu mu olumsuz mu olduğunu analiz edip bana düzenli bir şekilde listele.
+  weakIssues:
+    - Hem memnuniyet hem şikâyet içeren yorumlar için "karışık" etiketi tanımlanmadığı için model kararsız kalır veya uzun açıklamalar yazar.
+    - '"Düzenli bir şekilde listele" ifadesi her çalıştırmada farklı madde işaretleri ve cümle yapıları üretir.'
+    - Etiketin hangi ifadeye dayandığı istenmediği için hatalı sınıflandırmaları hızla denetlemek zorlaşır.
+  strongPrompt: |-
+    Her yorumu örneklerdeki biçimi izleyerek yalnızca "olumlu", "olumsuz" ya da "karışık" etiketiyle sınıflandır ve yorumdan en fazla 8 kelimelik gerekçe alıntıla.
+
+    Örnek girdi: 1. Kargo hızlıydı, paketleme özenliydi.
+    Örnek çıktı: 1. olumlu | gerekçe: "hızlıydı, paketleme özenliydi"
+
+    Örnek girdi: 2. Kumaşı yumuşak ama ilk yıkamada çekti.
+    Örnek çıktı: 2. karışık | gerekçe: "yumuşak ama ilk yıkamada çekti"
+
+    Örnek girdi: 3. Düğmesi kopuk geldi, iade edeceğim.
+    Örnek çıktı: 3. olumsuz | gerekçe: "düğmesi kopuk geldi"
+
+    <yorumlar>
+    1. Ses kalitesi temiz ama şarjı iki saatte bitiyor.
+    </yorumlar>
+  strongReasons:
+    - Üç etiketin her biri birer örnekle dengeli biçimde gösterildiği için hem sınır durumu ("karışık") hem de satır biçimi netleşti.
+    - Kısa alıntı gerekçesi her etiketi tek bakışta denetlenebilir kıldı.
+    - Girdi `<yorumlar>` ayraçları içine alınarak örneklerden ve talimattan ayrıldı.
+practice:
+  question: Bir etkinlik duyurusundan JSON verisi çıkarırken duyuruda etkinlik ücretinden hiç söz edilmiyorsa en güvenilir şema kuralı hangisidir?
+  promptSample: 'Alanlar: etkinlik_adi (metin), tarih (YYYY-AA-GG), ucret_tl (sayı veya boş değer).'
+  options:
+    - label: Ücret yazmıyorsa etkinlik büyük olasılıkla ücretsizdir; ucret_tl alanına her zaman 0 yazdırırım.
+      correct: false
+      explanation: Ücretten söz edilmemesi ücretsiz olduğu anlamına gelmez; 0 yazdırmak "ücretsiz" ile "bilinmiyor" bilgisini birbirine karıştırır.
+    - label: Modelden etkinliğin türüne ve mekânına bakarak yaklaşık bir piyasa ücreti tahmin etmesini isterim.
+      correct: false
+      explanation: Tahmini sayılar gerçek veriymiş gibi tabloya karışır ve veri bütünlüğünü bozar.
+    - label: Açıkça ücretsiz olduğu yazıyorsa 0, ücretten hiç söz edilmiyorsa null (boş değer) yazdırmasını şart koşarım.
+      correct: true
+      explanation: Sıfır ile bilinmeyen değeri ayırmak uydurma veriyi önler ve eksik alanların program tarafından güvenle süzülmesini sağlar.
+responsibleUse: Gerçek müşteri yorumlarını, toplantı notlarını veya başvuru formlarını sınıflandırma ve veri çıkarma promptlarına aktarmadan önce ad, telefon, adres ve hesap bilgilerini temizleyin; çıkarılan JSON veya tablo verilerini otomatik işlemlere sokmadan önce şema doğrulamasından geçirin.
+techniques:
+  - az-ornekli
+  - yapilandirilmis-cikti
+relatedPrompts:
+  - yorumlari-az-ornekle-siniflandir
+  - metinden-json-veri-cikar
+  - toplanti-notlarindan-aksiyon-listesi
+  - kod-incelemesi-kontrol-listesi
+updated: 2026-12-07

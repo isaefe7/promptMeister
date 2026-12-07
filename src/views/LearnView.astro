@@ -1,0 +1,264 @@
+---
+import Badge from '../components/ui/Badge.astro';
+import Button from '../components/ui/Button.astro';
+import Callout from '../components/ui/Callout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import { getDictionary, getLocale, lessonPath } from '../i18n';
+import { formatNumber } from '../lib/format';
+import { getLessons, lessonSlug } from '../lib/lessons';
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const l = t.learn;
+const taxonomy = t.common.taxonomy;
+const lessons = await getLessons(locale);
+---
+
+<PageHeader title={l.title} lead={l.lead}>
+  <p><Badge status="preview" /></p>
+</PageHeader>
+
+<Section labelledBy="learn-path-heading">
+  <div class="learn-page">
+    <Callout title={l.notice.title}>
+      <p>{l.notice.body}</p>
+    </Callout>
+
+    <h2 class="learn-heading" id="learn-path-heading">{l.list.heading}</h2>
+
+    <ol class="package-list">
+      {
+        lessons.map((entry) => {
+          const slug = lessonSlug(entry);
+          const href = lessonPath(locale, slug);
+          const orderText = formatNumber(entry.data.order, locale);
+          return (
+            <li class="package-card bevel">
+              <div class="package-card__meta">
+                <span class="package-chip package-chip--number">{l.list.packageNumber(orderText)}</span>
+                <span class="package-chip package-chip--level">
+                  <span class="visually-hidden">{taxonomy.levelHeading}: </span>
+                  {taxonomy.levels[entry.data.level].label}
+                </span>
+              </div>
+
+              <h3 class="package-card__title">
+                <a href={href}>{entry.data.title}</a>
+              </h3>
+
+              <p class="package-card__summary">{entry.data.summary}</p>
+
+              <div class="package-card__objectives">
+                <p class="package-card__label">{l.list.objectivesLabel}</p>
+                <ul>
+                  {entry.data.objectives.map((objective) => (
+                    <li>{objective}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="package-card__footer">
+                <ul class="package-tags" aria-label={l.list.techniquesLabel}>
+                  {entry.data.techniques.map((id) => (
+                    <li class="package-tag">{taxonomy.techniques[id].label}</li>
+                  ))}
+                </ul>
+                <p class="package-card__action">
+                  <Button href={href} variant="primary">
+                    {l.list.openCta}
+                  </Button>
+                </p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</Section>
+
+<Section tone="surface" labelledBy="learn-howto-heading">
+  <div class="learn-howto">
+    <h2 id="learn-howto-heading">{l.howToUse.heading}</h2>
+    <ol class="howto-grid">
+      {
+        l.howToUse.steps.map((step, index) => (
+          <li class="howto-step">
+            <span class="howto-step__num" aria-hidden="true">{formatNumber(index + 1, locale)}</span>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Section>
+
+<style>
+  .learn-page {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .learn-page > * {
+    min-width: 0;
+  }
+
+  .learn-heading {
+    margin-block-start: var(--space-xs);
+  }
+
+  .package-list {
+    display: grid;
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+
+  .package-card {
+    display: grid;
+    gap: var(--space-m);
+    padding: clamp(var(--space-m), 4vw, var(--space-xl));
+    border: var(--border-width) solid var(--color-rule);
+    border-inline-start: 4px solid var(--color-accent-line);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .package-card > * {
+    min-width: 0;
+  }
+
+  .package-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .package-chip {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-tag);
+    font-size: var(--step--1);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .package-chip--number {
+    border-color: var(--color-ink-soft);
+    color: var(--color-ink);
+  }
+
+  .package-chip--level {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-line);
+    color: var(--color-ink);
+  }
+
+  .package-card__title {
+    font-size: var(--step-3);
+    max-width: var(--measure);
+  }
+
+  .package-card__title a {
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent-line);
+  }
+
+  .package-card__summary {
+    max-width: var(--measure);
+    font-size: var(--step-1);
+    color: var(--color-ink-soft);
+  }
+
+  .package-card__objectives {
+    display: grid;
+    gap: var(--space-2xs);
+    max-width: var(--measure);
+  }
+
+  .package-card__label {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  .package-card__objectives ul {
+    padding-inline-start: 1.3em;
+  }
+
+  .package-card__objectives li + li {
+    margin-block-start: var(--space-3xs);
+  }
+
+  .package-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .package-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  .package-tag {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-tag);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .package-card__action {
+    flex: none;
+  }
+
+  .learn-howto {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .howto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+
+  .howto-step {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding-block-start: var(--space-s);
+    border-block-start: 2px solid var(--color-accent-line);
+  }
+
+  .howto-step__num {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-ink-soft);
+  }
+
+  .howto-step h3 {
+    font-size: var(--step-1);
+  }
+
+  .howto-step p {
+    color: var(--color-ink-soft);
+  }
+</style>

@@ -13,5 +13,5 @@ export function getDictionary(locale: Locale): Dictionary {
 
 export { defaultLocale, getLocale, htmlLang, intlLocale, isLocale, localeNames, locales, ogLocale } from './config';
 export type { Locale } from './config';
-export { alternatePaths, normalizePathname, parsePathname, pathTo, promptPath, routes } from './routes';
+export { alternatePaths, lessonPath, normalizePathname, parsePathname, pathTo, promptPath, routes } from './routes';
 export type { RouteKey } from './routes';

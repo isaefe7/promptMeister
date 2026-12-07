@@ -79,4 +79,53 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { prompts, legal };
+const lessons = defineCollection({
+  loader: glob({ pattern: '*/*.yaml', base: './src/content/lessons' }),
+  schema: z.object({
+    translationKey: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    order: z.number().int().min(1),
+    title: text,
+    summary: text,
+    description: z.string().trim().min(1).max(160).optional(),
+    level: z.enum(LEVELS),
+    objectives: z.array(text).min(2),
+    sections: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          heading: text,
+          paragraphs: z.array(text).min(1),
+          points: z.array(text).default([]),
+        }),
+      )
+      .min(2),
+    comparison: z.object({
+      heading: text,
+      scenario: text,
+      weakPrompt: text,
+      weakIssues: z.array(text).min(1),
+      strongPrompt: text,
+      strongReasons: z.array(text).min(1),
+    }),
+    practice: z.object({
+      question: text,
+      promptSample: text,
+      options: z
+        .array(
+          z.object({
+            label: text,
+            correct: z.boolean(),
+            explanation: text,
+          }),
+        )
+        .min(3),
+    }),
+    responsibleUse: text,
+    techniques: z.array(z.enum(TECHNIQUES)).min(1),
+    /** Translation keys (Turkish slugs) of related Prompt Library cards. */
+    relatedPrompts: z.array(z.string().regex(/^[a-z0-9-]+$/)).min(1),
+    updated: z.coerce.date(),
+  }),
+});
+
+export const collections = { prompts, lessons, legal };

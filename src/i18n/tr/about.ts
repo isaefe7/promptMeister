@@ -134,7 +134,7 @@ const about = {
     heading: 'Neredeyiz?',
     paragraphs: [
       'Prompt Meister erken aşamada bir girişim ve şu an ön kuluçka sürecinde. Ön kuluçka, bir girişim fikrinin ürüne dönüşmeden önce sınandığı ve geliştirildiği ilk dönemdir.',
-      'Bu site ilk adımımız. Prompt Kütüphanesi önizlemesini yayımladık; Prompt Laboratuvarı, Arena, Öğren, Soru-Cevap ve Topluluk ise geliştirme aşamasında.',
+      'Bu site ilk adımımız. Prompt Kütüphanesi ve Öğren önizlemelerini yayımladık; Prompt Laboratuvarı, Arena, Soru-Cevap ve Topluluk ise geliştirme aşamasında.',
     ],
     featuresLink: 'Bölümlerin durumunu Özellikler sayfasında görün',
     goalsHeading: 'Hedeflerimiz',

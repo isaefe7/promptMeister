@@ -3,6 +3,7 @@
  * Only facts the site already states: no ratings, counts or claims that are not real (CLAUDE.md).
  */
 import { getDictionary, htmlLang, locales, pathTo, type Locale } from '../i18n';
+import type { LessonEntry } from './lessons';
 import type { PromptEntry } from './prompts';
 
 type Thing = Record<string, unknown>;
@@ -73,14 +74,59 @@ export function promptGraph({
       isPartOf: { '@id': websiteId(siteUrl) },
       publisher: { '@id': orgId(siteUrl) },
     },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: t.common.nav.library,
+            item: libraryUrl,
+          },
+          { '@type': 'ListItem', position: 2, name: data.title, item: pageUrl },
+        ],
+      },
+    ];
+  }
+
+/** A lesson package page: the package as a learning resource, and its breadcrumb trail. */
+export function lessonGraph({
+  entry,
+  locale,
+  siteUrl,
+  pageUrl,
+}: {
+  entry: LessonEntry;
+  locale: Locale;
+  siteUrl: URL;
+  pageUrl: string;
+}): Thing[] {
+  const t = getDictionary(locale);
+  const data = entry.data;
+  const learnUrl = new URL(pathTo('learn', locale), siteUrl).href;
+  return [
+    {
+      '@type': 'LearningResource',
+      '@id': `${pageUrl}#lesson`,
+      name: data.title,
+      description: data.description ?? data.summary,
+      url: pageUrl,
+      inLanguage: htmlLang[locale],
+      dateModified: data.updated.toISOString().slice(0, 10),
+      learningResourceType: 'lesson',
+      educationalLevel: t.common.taxonomy.levels[data.level].label,
+      teaches: data.techniques.map((id) => t.common.taxonomy.techniques[id].label),
+      isPartOf: { '@id': websiteId(siteUrl) },
+      publisher: { '@id': orgId(siteUrl) },
+    },
     {
       '@type': 'BreadcrumbList',
       itemListElement: [
         {
           '@type': 'ListItem',
           position: 1,
-          name: t.common.nav.library,
-          item: libraryUrl,
+          name: t.learn.title,
+          item: learnUrl,
         },
         { '@type': 'ListItem', position: 2, name: data.title, item: pageUrl },
       ],

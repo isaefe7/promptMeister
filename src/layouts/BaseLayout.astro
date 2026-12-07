@@ -46,7 +46,12 @@ const exact: Partial<Record<Locale, string>> =
 const languageLinks = Object.fromEntries(
   locales.map((target) => [
     target,
-    exact[target] ?? (parsed?.route === 'library' ? pathTo('library', target) : pathTo('home', target)),
+    exact[target] ??
+      (parsed?.route === 'library'
+        ? pathTo('library', target)
+        : parsed?.route === 'learn'
+          ? pathTo('learn', target)
+          : pathTo('home', target)),
   ]),
 ) as Record<Locale, string>;
 const hreflang = noindex ? {} : exact;

@@ -69,14 +69,14 @@ const sections: Record<FeatureKey, Feature> = {
   learn: {
     anchor: 'ogren',
     name: 'Öğren',
-    status: 'soon',
+    status: 'preview',
     summary:
-      'YZ okuryazarlığını, yani YZ araçlarını bilinçli ve eleştirel kullanabilmeyi adım adım kazandıracak yapılandırılmış paketler. Paketler öğretim tasarımı ilkeleriyle, yani konuları öğrenmeyi kolaylaştıracak bir sırayla planlanarak hazırlanacak.',
+      'YZ okuryazarlığını, yani YZ araçlarını bilinçli ve eleştirel kullanabilmeyi adım adım kazandıran yapılandırılmış paketler. Paketler öğretim tasarımı ilkeleriyle, konuları öğrenmeyi kolaylaştıracak bir sırayla hazırlandı; önizlemede ilk dört temel paketi inceleyebilirsiniz.',
     points: [
-      "Paketler temelden ileriye doğru sıralanacak: YZ'nin nasıl yanıt ürettiği, prompt anatomisi (bir promptu oluşturan parçalar), örnekle yönlendirme, akıl yürütme teknikleri ve çıktıyı değerlendirme.",
-      'Teknikler Türkçe adı ve İngilizce karşılığıyla anlatılacak; ör. düşünce zinciri (chain-of-thought).',
-      "Her konu Prompt Kütüphanesi'ndeki örnek promptlara bağlanacak. Okuduğunuz tekniği hemen bir örnekte göreceksiniz.",
-      'Sorumlu kullanım her pakette yer alacak: çıktıyı doğrulamak ve kişisel veriyi paylaşmamak gibi.',
+      "Paketler temelden ileriye doğru sıralanıyor: YZ'nin nasıl yanıt ürettiği, prompt anatomisi (bir promptu oluşturan parçalar), örnekle yönlendirme ve güvenli akıl yürütme.",
+      'Teknikler Türkçe adı ve İngilizce karşılığıyla anlatılıyor; ör. düşünce zinciri (chain-of-thought).',
+      "Her paket zayıf/güçlü prompt karşılaştırması, kısa bir öz denetim sorusu ve Prompt Kütüphanesi'ndeki örnek şablonlara bağlantılar içeriyor.",
+      'Sorumlu kullanım her pakette yer alıyor: çıktıyı doğrulamak ve kişisel veriyi paylaşmamak gibi.',
     ],
     audience:
       "YZ'yi yeni kullanmaya başlayanlar, YZ öğrenen öğrenciler ve ekibine ortak bir YZ dili kazandırmak isteyenler.",
@@ -160,8 +160,8 @@ const features = {
   title: 'Özellikler',
   lead: "Prompt Meister, yapay zekâ (YZ) ile çalışırken istediğiniz sonucu almayı öğretmek için altı bölümden oluşacak. Prompt, YZ'ye bir iş yaptırmak için yazdığınız talimat metnidir; her bölüm bu metni daha iyi yazmanın bir adımını üstlenecek.",
   notice: {
-    title: 'Şu an yalnızca Prompt Kütüphanesi önizlemesi yayında',
-    body: 'Prompt Laboratuvarı, Arena, Öğren, Soru-Cevap ve Topluluk geliştirme aşamasında; bu yüzden "Yakında" etiketi taşıyor. Aşağıda bu bölümlerin nasıl çalışmasını planladığımızı anlatıyoruz. Henüz bir yayın tarihi yok.',
+    title: 'Şu an Prompt Kütüphanesi ve Öğren önizlemeleri yayında',
+    body: 'Prompt Laboratuvarı, Arena, Soru-Cevap ve Topluluk geliştirme aşamasında; bu yüzden "Yakında" etiketi taşıyor. Aşağıda çalışan önizlemeleri ve diğer bölümlerin nasıl çalışmasını planladığımızı anlatıyoruz.',
   },
   tocTitle: 'Bu sayfada',
   labels: {
@@ -169,6 +169,7 @@ const features = {
     howPreview: 'Nasıl çalışıyor?',
     audience: 'Kimin için?',
     libraryCta: 'Kütüphaneyi incele',
+    learnCta: 'Öğren paketlerini incele',
   },
   sections,
   loop: {

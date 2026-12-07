@@ -68,14 +68,14 @@ const sections: Record<FeatureKey, Feature> = {
   learn: {
     anchor: 'learn',
     name: 'Learn',
-    status: 'soon',
+    status: 'preview',
     summary:
-      'Structured packages that will build your AI literacy step by step, meaning the ability to use AI tools thoughtfully and critically. The packages will be prepared using instructional design principles, that is, planned in an order that makes the topics easier to learn.',
+      'Structured packages that build your AI literacy step by step, meaning the ability to use AI tools thoughtfully and critically. Prepared with instructional design principles in an order that makes topics easier to grasp; you can explore the first four core packages in the preview.',
     points: [
-      'The packages will run from the basics upwards: how AI produces answers, prompt anatomy (the parts that make up a prompt), guiding with examples, reasoning techniques and evaluating output.',
-      'Each technique will be introduced by its established name with a short explanation, e.g. chain-of-thought (asking the model to reason step by step).',
-      'Every topic will link to example prompts in the Prompt Library, so you will see a technique in an example as soon as you read about it.',
-      'Responsible use will be part of every package, such as checking output and not sharing personal data.',
+      'The packages run from the basics upwards: how AI produces answers, prompt anatomy (the parts that make up a prompt), guiding with examples and safe reasoning.',
+      'Each technique is introduced by its established name with a short explanation, e.g. chain-of-thought (asking the model to reason step by step).',
+      'Every package includes a before-and-after prompt comparison, a short self-check exercise and links to example templates in the Prompt Library.',
+      'Responsible use is part of every package, such as checking output and not sharing personal data.',
     ],
     audience:
       'People new to AI, students learning about AI, and those who want to give their team a shared AI vocabulary.',
@@ -159,8 +159,8 @@ const features = {
   title: 'Features',
   lead: 'Prompt Meister will have six sections that help you learn how to get the result you want when working with artificial intelligence (AI). A prompt is the instruction text you write to get AI to do a task; each section will take on one step towards writing that text better.',
   notice: {
-    title: 'Only the Prompt Library preview is live for now',
-    body: 'The Prompt Lab, Arena, Learn, Q&A and Community are in development, which is why they carry the “Coming soon” label. Below, we describe how we plan these sections to work. There is no release date yet.',
+    title: 'The Prompt Library and Learn previews are live',
+    body: 'The Prompt Lab, Arena, Q&A and Community are in development, which is why they carry the “Coming soon” label. Below, we describe the live previews and how we plan the remaining sections to work.',
   },
   tocTitle: 'On this page',
   labels: {
@@ -168,6 +168,7 @@ const features = {
     howPreview: 'How does it work?',
     audience: 'Who is it for?',
     libraryCta: 'Explore the library',
+    learnCta: 'Explore Learn packages',
   },
   sections,
   loop: {

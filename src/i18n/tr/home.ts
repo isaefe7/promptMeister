@@ -96,7 +96,7 @@ const home = {
   },
   approach: {
     title: 'Ezber değil, mantık',
-    lead: 'Hazır prompt dağıtmak yerine, iyi bir promptun neden işe yaradığını öğretmeyi amaçlıyoruz. Bunu altı bölümle yapmayı planlıyoruz; şu an yalnızca Prompt Kütüphanesi önizleme olarak yayında.',
+    lead: 'Hazır prompt dağıtmak yerine, iyi bir promptun neden işe yaradığını öğretmeyi amaçlıyoruz. Bunu altı bölümle yapmayı planlıyoruz; şu an Prompt Kütüphanesi ve Öğren önizleme olarak yayında.',
     items: [
       {
         id: 'library',

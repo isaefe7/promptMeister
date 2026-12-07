@@ -16,15 +16,15 @@ const t = getDictionary(locale);
 const current = normalizePathname(Astro.url.pathname);
 
 /**
- * Laboratuvar, Eğitim and Topluluk are not built yet ("Yakında"): they lead to their section on the
+ * Laboratuvar and Topluluk are not built yet ("Yakında"): they lead to their section on the
  * Features page, which carries the "Yakında" badge. `hash` is the section's fragment id.
  */
 const sections = t.features.sections;
 const items: { route: RouteKey; label: string; hash?: string }[] = [
   { route: 'features', label: t.common.nav.features },
   { route: 'library', label: t.common.nav.library },
+  { route: 'learn', label: t.common.nav.learn },
   { route: 'features', label: t.common.nav.lab, hash: sections.lab.anchor },
-  { route: 'features', label: t.common.nav.learn, hash: sections.learn.anchor },
   { route: 'features', label: t.common.nav.community, hash: sections.community.anchor },
   { route: 'about', label: t.common.nav.about },
   { route: 'contact', label: t.common.nav.contact },

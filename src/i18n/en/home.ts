@@ -96,7 +96,7 @@ const home = {
   },
   approach: {
     title: 'Logic, not memorisation',
-    lead: 'Rather than handing out ready-made prompts, we aim to teach why a good prompt works. We plan to do this through six sections; for now, only the Prompt Library is live, as a preview.',
+    lead: 'Rather than handing out ready-made prompts, we aim to teach why a good prompt works. We plan to do this through six sections; for now, the Prompt Library and Learn are live as previews.',
     items: [
       {
         id: 'library',

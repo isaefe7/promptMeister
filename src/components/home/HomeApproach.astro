@@ -1,5 +1,6 @@
 ---
 import { getDictionary, getLocale, pathTo } from '../../i18n';
+import type { FeatureKey } from '../../i18n/tr/features';
 import Badge from '../ui/Badge.astro';
 import Section from '../ui/Section.astro';
 import SectionIntro from './SectionIntro.astro';
@@ -8,10 +9,9 @@ const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const approach = t.home.approach;
 
-// Only the Prompt Kütüphanesi is live (as a preview); every other section is "Yakında".
 const items = approach.items.map((item) => ({
   ...item,
-  status: item.id === 'library' ? ('preview' as const) : ('soon' as const),
+  status: t.features.sections[item.id as FeatureKey].status,
 }));
 ---
 

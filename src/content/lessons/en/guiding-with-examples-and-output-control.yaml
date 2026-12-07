@@ -1,0 +1,79 @@
+translationKey: ornekle-yonlendirme-ve-cikti-kontrolu
+order: 3
+title: Guiding with examples and structured output control
+summary: Teaches you when to show solved input-output pairs (few-shot prompting) instead of writing long rule paragraphs, and how to lock down output shape with tables or a JSON schema.
+description: Learn to choose balanced few-shot examples and get reliable, machine-readable output with tables, JSON schemas and null exit rules.
+level: orta
+objectives:
+  - Tell when a plain zero-shot instruction is enough and when to switch to few-shot prompting.
+  - Avoid label drift and recency bias by keeping examples balanced and mixed in order.
+  - Produce consistent tables and valid JSON schemas that separate missing facts (`null`) from zero values.
+sections:
+  - id: zero-shot-to-few-shot
+    heading: Showing with examples when rules get wordy
+    paragraphs:
+      - On straightforward jobs, giving clear instructions with no examples at all (zero-shot prompting) is usually the fastest place to start. Yet when you try to describe borderline classification calls or a strict one-line layout in prose alone, small ambiguities quickly multiply.
+      - Few-shot prompting shows the model two or three worked input-and-output pairs. From those examples, the model picks up both the decision boundary and the exact punctuation of the output format.
+    points:
+      - 'Balanced coverage: If you have three labels, show each label in your examples; over-representing one label nudges the model towards picking it.'
+      - 'Mixed order: Smaller models in particular tend to favour whichever label came last in the examples (recency bias), so mix labels rather than grouping identical ones.'
+      - 'Borderline case: Including a tricky example, such as a review that praises one feature and criticises another, sharpens the rule far better than extra prose.'
+  - id: tables-and-json-schemas
+    heading: Tables, JSON schemas and the missing-value rule
+    paragraphs:
+      - Whenever an answer needs to go into a spreadsheet or be read by a program, replace free-flowing paragraphs with structured output. A table with named columns, or a JSON schema that fixes field names and data types, gives you the same shape on every run.
+      - The most important safety valve in data extraction is keeping "unknown" distinct from "zero". If an event notice never mentions ticket prices, writing `0` misleadingly marks it as free; require `0` only when the text explicitly says free, and `null` whenever the text leaves the detail out.
+    points:
+      - Ask for JSON answers to start with `{` and end with `}` so no chatty commentary wraps the data.
+      - Keep temperature at or near `0` on classification and extraction tasks so repeated runs stay consistent.
+      - Always pass model output through a JSON or schema validator before feeding it to automated code.
+comparison:
+  heading: 'Same task, two approaches: classifying customer feedback'
+  scenario: You want customer reviews labelled consistently with a short supporting quote so they can be pasted straight into a tracking sheet.
+  weakPrompt: Read the customer reviews below, analyse whether each one is positive or negative and list the results neatly for me.
+  weakIssues:
+    - With no "mixed" category for reviews that praise one thing and fault another, the model either guesses or writes long caveats.
+    - '"List the results neatly" produces different bullets and phrasing from one run to the next.'
+    - Without a short supporting quote, spotting a mislabelled item in a long batch takes much longer.
+  strongPrompt: |-
+    Classify each review using only "positive", "negative" or "mixed", following the exact format of the examples, and quote at most 8 words from the review as the reason.
+
+    Example input: 1. Fast delivery and really careful packaging.
+    Example output: 1. positive | reason: "Fast delivery and really careful packaging"
+
+    Example input: 2. Soft fabric, but it shrank on the first wash.
+    Example output: 2. mixed | reason: "Soft fabric, but it shrank"
+
+    Example input: 3. Arrived with a missing button, returning it.
+    Example output: 3. negative | reason: "Arrived with a missing button"
+
+    <reviews>
+    1. Crisp sound quality, though the battery dies in two hours.
+    </reviews>
+  strongReasons:
+    - Showing one example per label nails down both the borderline "mixed" rule and the exact single-line format.
+    - Requiring an eight-word quote makes every label quick to audit at a glance.
+    - Wrapping the live batch in `<reviews>` tags cleanly separates data from examples and instructions.
+practice:
+  question: When extracting JSON data from an event notice that says nothing at all about ticket price, which schema rule is safest?
+  promptSample: 'Fields: event_name (string), date (YYYY-MM-DD), price_gbp (number or null).'
+  options:
+    - label: If no price is mentioned the event is probably free, so always write 0 for price_gbp.
+      correct: false
+      explanation: Silence does not mean free; writing 0 confuses genuinely free events with events whose price is simply unknown.
+    - label: Ask the model to estimate a typical ticket price from the venue and type of event.
+      correct: false
+      explanation: Guessed figures look indistinguishable from real facts once stored in a table, corrupting downstream data.
+    - label: Require 0 only when the text explicitly states the event is free, and null whenever price is not mentioned.
+      correct: true
+      explanation: Separating zero from null prevents invented figures and lets downstream software filter missing fields reliably.
+responsibleUse: Strip names, phone numbers, postal addresses and account identifiers out of real reviews, meeting notes or forms before passing them to classification or extraction prompts, and always validate JSON output against your schema before using it in automated workflows.
+techniques:
+  - az-ornekli
+  - yapilandirilmis-cikti
+relatedPrompts:
+  - yorumlari-az-ornekle-siniflandir
+  - metinden-json-veri-cikar
+  - toplanti-notlarindan-aksiyon-listesi
+  - kod-incelemesi-kontrol-listesi
+updated: 2026-12-07

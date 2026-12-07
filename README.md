@@ -38,6 +38,7 @@ Prompt Meister, yapay zekâ (YZ) ile konuşmanın mantığını öğreten Türk�
 | `src/components/` | `layout` (Navbar, Footer, logo, head), `ui` (düğme, rozet, içindekiler…), `prompt` ve `library` (prompt kartları, kütüphane gezgini, kişiselleştirici), sayfaya özgü bileşenler |
 | `src/i18n/` | Dil ayarları, rotalar ve `tr/`, `en/` altında sayfa başına metin sözlükleri. Arayüz metni bileşenlere gömülmez. |
 | `src/content/prompts/<dil>/` | Prompt Kütüphanesi kartları (YAML). Çeviriler `translationKey` ile Türkçe dosya adına bağlanır. Şema: `src/content.config.ts` |
+| `src/content/lessons/<dil>/` | Öğren bölümü yapılandırılmış eğitim paketleri (YAML). Çeviriler `translationKey` ile bağlanır. |
 | `src/content/legal/<dil>/` | Gizlilik Politikası (Markdown) |
 | `src/lib/` | Saf mantık (arama, prompt birleştirme, filtre durumu, mailto, auth doğrulama) ve testleri; tarayıcıdaki Supabase istemcisi `supabase.ts` |
 | `src/styles/` | Tasarım değişkenleri (`tokens.css`, tüm renkler burada) ve genel stiller |

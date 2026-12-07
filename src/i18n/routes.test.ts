@@ -6,6 +6,8 @@ describe('pathTo', () => {
     expect(pathTo('home', 'tr')).toBe('/tr/');
     expect(pathTo('home', 'en')).toBe('/en/');
     expect(pathTo('library', 'en', 'some-slug')).toBe('/en/prompt-library/some-slug/');
+    expect(pathTo('learn', 'tr')).toBe('/tr/ogren/');
+    expect(pathTo('learn', 'en', 'prompt-anatomy')).toBe('/en/learn/prompt-anatomy/');
     expect(pathTo('signup', 'tr')).toBe('/tr/kayit/');
     expect(pathTo('login', 'en')).toBe('/en/login/');
   });

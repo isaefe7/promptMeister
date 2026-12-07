@@ -1,0 +1,78 @@
+order: 2
+title: 'Prompt anatomisi: bir promptu oluşturan parçalar'
+summary: Belirsiz tek cümlelik istekler yerine rol, bağlam, numaralı görev adımları, kısıtlar, çıktı formatı ve çıkış yolu kullanarak tekrarlanabilir sonuçlar almayı öğretir.
+description: Rol, bağlam, görev, kısıtlar, çıktı formatı ve çıkış yolu parçalarıyla her modelde tutarlı çalışan yapılandırılmış promptlar kurmayı öğrenin.
+level: baslangic
+objectives:
+  - Bir promptun altı temel yapı taşını (rol, bağlam, görev, kısıtlar, çıktı formatı, çıkış yolu) ayırt etmek.
+  - '"Yapma" listeleri yerine eylem fiilli pozitif yönlendirmenin neden daha tutarlı sonuç verdiğini öğrenmek.'
+  - Değişken (`{{değişken}}`) kullanarak tek bir iyi promptu tekrar kullanılabilir şablona dönüştürmek.
+sections:
+  - id: alti-yapi-tasi
+    heading: İyi bir promptun altı yapı taşı
+    paragraphs:
+      - '"Bana bu konuda bir metin yaz" gibi tek cümlelik bir istekte model; okuyucunun kim olduğunu, hangi ayrıntıların önemli olduğunu, metnin uzunluğunu ve biçimini tahmin etmek zorunda kalır. Tahmin alanı büyüdükçe deneme-yanılma sayısı ve harcanan zaman artar.'
+      - Yapılandırılmış bir prompt bu belirsizlikleri ayrı parçalara bölerek kapatır. Her görevde tüm parçaları uzun uzun yazmanız gerekmez; ancak sonuç beklediğiniz gibi çıkmadığında hangi parçanın eksik kaldığını hemen görürsünüz.
+    points:
+      - 'Rol ve bağlam (role prompting): Modelin hangi uzmanlık bakış açısıyla, kimin için ve hangi durumda yazdığını belirler.'
+      - 'Görev (talimat): Yapılacak işi eylem fiilleriyle başlayan, sırası belli adımlara ayırır.'
+      - 'Kısıtlar ve çıktı formatı: Uzunluk, üslup ve kapsam sınırlarını çizer; yanıtın başlık, liste veya tablo iskeletini önceden tanımlar.'
+      - 'Çıkış yolu (exit path): Girdi belirsiz veya eksik olduğunda tahmin yerine netleştirici soru sormasını ya da eksikliği bildirmesini sağlar.'
+  - id: pozitif-talimat-ve-sablon
+    heading: Pozitif yönlendirme ve değişkenli şablonlar
+    paragraphs:
+      - Dil modelleri ne yapacağını anlatan açık yönergeleri, yalnızca ne yapmayacağını sıralayan yasak listelerinden daha iyi izler. "Karmaşık bir dil kullanma, uzun yazma" demek yerine "Ortaokul öğrencisinin anlayacağı sade bir dille, en fazla 150 kelime yaz" demek hedefi ölçülebilir hâle getirir.
+      - Bir görev için çalışan bir iskelet kurduğunuzda değişken kısımları `{{hedef_kitle}}` veya `{{ürün_bilgisi}}` gibi yer tutuculara ayırın. Böylece her seferinde sıfırdan prompt yazmak yerine aynı iskeleti farklı girdilerle güvenle kullanırsınız.
+    points:
+      - Belirsiz sıfatlar ("kısa", "profesyonel", "etkili") yerine sayılabilir ölçütler ("en fazla 120 kelime", "üç madde", "'siz' hitabı") kullanın.
+      - Sabit talimatlarla değişken girdiyi birbirinden ayırın; girdiyi `<metin>...</metin>` gibi açık ayraçlar içine yerleştirin.
+comparison:
+  heading: 'Aynı görev, iki farklı yaklaşım: müşteri yanıtı hazırlama'
+  scenario: Hasarlı ulaşan bir sipariş için öfkeli bir müşteriye iade politikasına uygun yanıt taslağı yazdırmak istiyorsunuz.
+  weakPrompt: Müşterinin aldığı kupa kırık gelmiş ve çok kızgın. Ona kurumsal ve güzel bir özür mesajı yaz, çok uzatma.
+  weakIssues:
+    - Şirketin gerçek değişim veya kargo politikası verilmediği için model şirketin tutamayacağı bir hediye çeki ya da süre sözü uydurabilir.
+    - '"Kurumsal ve güzel" ile "çok uzatma" ifadeleri belirsiz; model beş paragraflık ağdalı bir metin üretebilir.'
+    - Sipariş numarası gibi eksik bir bilgi varsa ne yapacağı tanımlanmamış.
+  strongPrompt: |-
+    ## Rol
+    Sen, çevrim içi mutfak eşyası mağazası için çalışan sakin ve çözüm odaklı bir destek temsilcisisin.
+
+    ## Bağlam
+    Politika: Hasarlı ürünler teslimden sonraki 14 gün içinde ücretsiz yenisiyle değiştirilir; kargo ücretini mağaza karşılar.
+
+    ## Görev
+    1. Müşterinin yaşadığı sorunu kısaca kabul et.
+    2. Politikaya göre ücretsiz değişim sürecini açıkla.
+    3. Eksik olan sipariş numarasını ve hasarlı ürün fotoğrafını nazikçe iste.
+
+    ## Kısıtlar ve Çıktı Formatı
+    - En fazla 100 kelime, "siz" hitabı, yalnızca bir kez özür dile.
+    - Gönderilmeye hazır yanıtın altına tek maddelik "Temsilci notu" ekle.
+  strongReasons:
+    - Rol ve politika bağlamı, yanıtın hem üslubunu hem de verebileceği sözlerin sınırını sabitledi.
+    - Görev üç net adıma bölündü ve eksik bilgiyi müşteriden isteme adımı açıkça yazıldı.
+    - Kelime sınırı, hitap biçimi ve çıktı bölümleri ölçülebilecek netlikte tanımlandı.
+practice:
+  question: Aşağıdaki kısıtlardan hangisi bir dil modeli için en net ve denetlenebilir biçimde yazılmıştır?
+  promptSample: 'Görev: Yeni başlayanlar için bulut yedekleme kavramını anlatan bir giriş yazısı hazırla.'
+  options:
+    - label: Çok sıkıcı olma, teknik jargona boğma ve yazıyı gereksiz yere uzatma.
+      correct: false
+      explanation: Yalnızca ne yapılmayacağını söylüyor ve "sıkıcı", "gereksiz uzun" gibi ölçülemez ifadeler kullanıyor.
+    - label: En fazla 160 kelime yaz; teknik bir terim kullanman gerekirse aynı cümlede günlük hayattan bir benzetmeyle açıkla.
+      correct: true
+      explanation: Hem kelime sınırını sayısal olarak veriyor hem de teknik terim gerektiğinde ne yapılacağını pozitif bir kural olarak tanımlıyor.
+    - label: Harika, akıcı ve herkesin hemen anlayacağı mükemmel bir üslup kullan.
+      correct: false
+      explanation: '"Harika" ve "mükemmel" öznel sıfatlardır; modele kelime seçimi veya yapı hakkında somut bir yön göstermez.'
+responsibleUse: Müşteri mesajları, öğrenci soruları veya kurum içi notlarla çalışırken gerçek kişi adlarını, iletişim bilgilerini ve sipariş numaralarını prompta yapıştırmadan önce silin ya da genel ifadelerle değiştirin; taslak yanıtları göndermeden önce mutlaka kendiniz okuyup onaylayın.
+techniques:
+  - rol-ve-baglam
+  - uslup-uyarlama
+  - kisitlar-ve-cikis-yolu
+relatedPrompts:
+  - kavrami-seviyeye-gore-anlat
+  - musteri-mesajina-yanit-taslagi
+  - urun-tanitimini-kitleye-uyarla
+updated: 2026-12-07

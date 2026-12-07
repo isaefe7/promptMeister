@@ -5,10 +5,11 @@ import common from './common';
 import contact from './contact';
 import features from './features';
 import home from './home';
+import learn from './learn';
 import library from './library';
 import notFound from './notFound';
 import privacy from './privacy';
 
-const tr = { common, auth, account, home, features, library, about, contact, privacy, notFound };
+const tr = { common, auth, account, home, features, library, learn, about, contact, privacy, notFound };
 
 export default tr;

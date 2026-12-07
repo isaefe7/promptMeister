@@ -5,6 +5,7 @@ export type RouteKey =
   | 'home'
   | 'features'
   | 'library'
+  | 'learn'
   | 'about'
   | 'contact'
   | 'privacy'
@@ -20,6 +21,7 @@ export const routes: Record<RouteKey, Record<Locale, string>> = {
   home: { tr: '', en: '' },
   features: { tr: 'ozellikler', en: 'features' },
   library: { tr: 'prompt-kutuphanesi', en: 'prompt-library' },
+  learn: { tr: 'ogren', en: 'learn' },
   about: { tr: 'hakkinda', en: 'about' },
   contact: { tr: 'iletisim', en: 'contact' },
   privacy: { tr: 'gizlilik', en: 'privacy' },
@@ -41,6 +43,10 @@ export function pathTo(route: RouteKey, locale: Locale, ...segments: string[]): 
 
 export function promptPath(locale: Locale, slug: string): string {
   return pathTo('library', locale, slug);
+}
+
+export function lessonPath(locale: Locale, slug: string): string {
+  return pathTo('learn', locale, slug);
 }
 
 /** Adds a trailing slash so paths can be compared regardless of how they were written. */

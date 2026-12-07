@@ -1,0 +1,562 @@
+---
+import PromptSummaryCard from '../components/prompt/PromptSummaryCard.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Button from '../components/ui/Button.astro';
+import Callout from '../components/ui/Callout.astro';
+import CopyButton from '../components/ui/CopyButton.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Section from '../components/ui/Section.astro';
+import TableOfContents from '../components/ui/TableOfContents.astro';
+import { sourcesFor } from '../data/technique-sources';
+import { getDictionary, getLocale, lessonPath, pathTo } from '../i18n';
+import { formatDate, formatNumber, isoDate } from '../lib/format';
+import { getLessonPrompts, getLessons, lessonSlug, type LessonEntry } from '../lib/lessons';
+
+interface Props {
+  entry: LessonEntry;
+}
+
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
+const d = t.learn.detail;
+const taxonomy = t.common.taxonomy;
+const { entry } = Astro.props;
+const data = entry.data;
+const slug = lessonSlug(entry);
+const learnIndexPath = pathTo('learn', locale);
+const libraryPath = pathTo('library', locale);
+
+const allLessons = await getLessons(locale);
+const currentIndex = allLessons.findIndex((item) => item.id === entry.id);
+const previousLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : undefined;
+const nextLesson = currentIndex >= 0 && currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : undefined;
+
+const relatedPrompts = await getLessonPrompts(entry, locale);
+const sources = sourcesFor(data.techniques);
+const orderText = formatNumber(data.order, locale);
+const strongPromptId = `lesson-strong-prompt-${slug}`;
+
+const tocItems = [
+  ...data.sections.map((section) => ({ id: section.id, label: section.heading })),
+  { id: 'comparison', label: d.comparison.tocLabel },
+  { id: 'practice', label: d.practice.tocLabel },
+  { id: 'techniques', label: d.techniques.tocLabel },
+  ...(relatedPrompts.length > 0 ? [{ id: 'related-prompts', label: d.related.tocLabel }] : []),
+];
+---
+
+<PageHeader title={data.title} lead={data.summary}>
+  <Breadcrumbs slot="before" items={[{ label: t.learn.title, href: learnIndexPath }, { label: data.title }]} />
+  <div class="lesson-meta">
+    <span class="lesson-chip lesson-chip--number">{d.packageBadge(orderText)}</span>
+    <span class="lesson-chip lesson-chip--level">
+      <span class="visually-hidden">{taxonomy.levelHeading}: </span>
+      {taxonomy.levels[data.level].label}
+    </span>
+    <p class="muted">
+      {d.updated}: <time datetime={isoDate(data.updated)}>{formatDate(data.updated, locale)}</time>
+    </p>
+  </div>
+</PageHeader>
+
+<Section>
+  <div class="lesson-layout">
+    <aside class="lesson-layout__aside">
+      <TableOfContents title={d.tocTitle} items={tocItems} />
+    </aside>
+
+    <div class="lesson-layout__content">
+      <div class="objectives-box">
+        <h2>{d.objectivesHeading}</h2>
+        <ul>
+          {data.objectives.map((objective) => <li>{objective}</li>)}
+        </ul>
+      </div>
+
+      {
+        data.sections.map((section) => (
+          <section class="lesson-section" aria-labelledby={section.id}>
+            <h2 id={section.id}>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            {section.points.length > 0 && (
+              <ul class="lesson-points">
+                {section.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+
+      <section class="lesson-section" aria-labelledby="comparison">
+        <h2 id="comparison">{data.comparison.heading}</h2>
+        <p class="comparison-scenario">
+          <strong>{d.comparison.scenarioLabel}:</strong>{' '}
+          {data.comparison.scenario}
+        </p>
+
+        <div class="comparison-grid">
+          <div class="comparison-card comparison-card--weak">
+            <h3>{d.comparison.weakHeading}</h3>
+            <pre class="code-box">{data.comparison.weakPrompt}</pre>
+            <h4>{d.comparison.weakIssuesHeading}</h4>
+            <ul class="lesson-points">
+              {data.comparison.weakIssues.map((issue) => <li>{issue}</li>)}
+            </ul>
+          </div>
+
+          <div class="comparison-card comparison-card--strong">
+            <div class="comparison-card__bar">
+              <h3>{d.comparison.strongHeading}</h3>
+              <CopyButton
+                targetSelector={`#${strongPromptId}`}
+                label={t.common.actions.copy}
+                copiedLabel={t.common.actions.copied}
+                failedLabel={t.common.actions.copyFailed}
+                size="sm"
+              />
+            </div>
+            <pre class="code-box bevel" id={strongPromptId}>{data.comparison.strongPrompt}</pre>
+            <h4>{d.comparison.strongReasonsHeading}</h4>
+            <ul class="lesson-points">
+              {data.comparison.strongReasons.map((reason) => <li>{reason}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" aria-labelledby="practice">
+        <h2 id="practice">{d.practice.heading}</h2>
+        <p class="muted">{d.practice.intro}</p>
+
+        <div class="practice-sample">
+          <p class="practice-sample__label">{d.practice.sampleLabel}</p>
+          <pre class="code-box">{data.practice.promptSample}</pre>
+        </div>
+
+        <p class="practice-question">{data.practice.question}</p>
+
+        <div class="practice-options">
+          {
+            data.practice.options.map((option) => (
+              <details class="practice-option" name={`practice-${slug}`}>
+                <summary class="practice-option__summary">{option.label}</summary>
+                <div
+                  class:list={[
+                    'practice-option__feedback',
+                    option.correct ? 'practice-option__feedback--correct' : 'practice-option__feedback--incorrect',
+                  ]}
+                >
+                  <p class="practice-option__verdict">
+                    {option.correct ? d.practice.correctBadge : d.practice.incorrectBadge}
+                  </p>
+                  <p>{option.explanation}</p>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </section>
+
+      <Callout tone="warning" title={d.responsible.heading}>
+        <p>{data.responsibleUse}</p>
+      </Callout>
+
+      <section class="lesson-section" aria-labelledby="techniques">
+        <h2 id="techniques">{d.techniques.heading}</h2>
+        <dl class="technique-list">
+          {
+            data.techniques.map((id) => (
+              <div>
+                <dt>{taxonomy.techniques[id].label}</dt>
+                <dd>{taxonomy.techniques[id].description}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <h3 class="sources-heading">{d.techniques.sourcesHeading}</h3>
+        <p class="muted">{d.techniques.sourcesIntro}</p>
+        <ul class="source-list">
+          {
+            sources.map((source) => {
+              const lang = source.lang ?? 'en';
+              return (
+                <li>
+                  <a href={source.url} hreflang={lang} lang={lang}>
+                    {source.title}
+                  </a>
+                  <span class="muted">
+                    {` (${source.authors}, ${source.year}${lang !== locale ? `, ${d.techniques.languageNames[lang]}` : ''})`}
+                  </span>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+
+      {
+        relatedPrompts.length > 0 && (
+          <section class="lesson-section" aria-labelledby="related-prompts">
+            <h2 id="related-prompts">{d.related.heading}</h2>
+            <p class="muted">{d.related.intro}</p>
+            <ul class="related-grid">
+              {relatedPrompts.map((prompt) => (
+                <li>
+                  <PromptSummaryCard entry={prompt} headingLevel={3} />
+                </li>
+              ))}
+            </ul>
+            <p>
+              <Button href={libraryPath} variant="secondary">
+                {d.related.libraryCta}
+              </Button>
+            </p>
+          </section>
+        )
+      }
+
+      <nav class="lesson-pager" aria-label={d.pager.label}>
+        {
+          previousLesson ? (
+            <a class="pager-link" href={lessonPath(locale, lessonSlug(previousLesson))}>
+              <span class="pager-link__label">{d.pager.previous}</span>
+              <span class="pager-link__title">{previousLesson.data.title}</span>
+            </a>
+          ) : (
+            <a class="pager-link" href={learnIndexPath}>
+              <span class="pager-link__label">{d.pager.backToAll}</span>
+              <span class="pager-link__title">{t.learn.title}</span>
+            </a>
+          )
+        }
+        {
+          nextLesson && (
+            <a class="pager-link pager-link--next" href={lessonPath(locale, lessonSlug(nextLesson))}>
+              <span class="pager-link__label">{d.pager.next}</span>
+              <span class="pager-link__title">{nextLesson.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .lesson-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  :global(.page-header__inner) > .lesson-meta {
+    margin-block-start: var(--space-m);
+  }
+
+  .lesson-chip {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-tag);
+    font-size: var(--step--1);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .lesson-chip--number {
+    border-color: var(--color-ink-soft);
+    color: var(--color-ink);
+  }
+
+  .lesson-chip--level {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-line);
+    color: var(--color-ink);
+  }
+
+  .lesson-layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .lesson-layout > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .lesson-layout {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      gap: var(--space-2xl);
+    }
+  }
+
+  .lesson-layout__aside {
+    padding-block-end: var(--space-l);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  @media (min-width: 64rem) {
+    .lesson-layout__aside {
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+  }
+
+  .lesson-layout__content {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .lesson-layout__content > * {
+    min-width: 0;
+  }
+
+  .objectives-box {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-rule);
+    border-inline-start: 4px solid var(--color-accent-line);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    max-width: var(--measure);
+  }
+
+  .objectives-box h2 {
+    font-size: var(--step-2);
+  }
+
+  .objectives-box ul {
+    padding-inline-start: 1.3em;
+  }
+
+  .objectives-box li + li {
+    margin-block-start: var(--space-2xs);
+  }
+
+  .lesson-section {
+    display: grid;
+    gap: var(--space-s);
+    padding-block-start: var(--space-xl);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .lesson-section > p,
+  .lesson-points {
+    max-width: var(--measure);
+  }
+
+  .lesson-points {
+    padding-inline-start: 1.3em;
+  }
+
+  .lesson-points li + li {
+    margin-block-start: var(--space-2xs);
+  }
+
+  .comparison-scenario {
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+  }
+
+  .comparison-grid {
+    display: grid;
+    gap: var(--space-m);
+    margin-block-start: var(--space-xs);
+  }
+
+  @media (min-width: 56rem) {
+    .comparison-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  .comparison-card {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    min-width: 0;
+  }
+
+  .comparison-card--weak {
+    border-block-start: 4px solid var(--color-warning);
+  }
+
+  .comparison-card--strong {
+    border-block-start: 4px solid var(--color-success);
+  }
+
+  .comparison-card__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .comparison-card h3 {
+    font-size: var(--step-1);
+  }
+
+  .comparison-card h4 {
+    font-size: var(--step-0);
+    margin-block-start: var(--space-2xs);
+  }
+
+  .code-box {
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-code-bg);
+    color: var(--color-code-text);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+
+  .practice-sample {
+    display: grid;
+    gap: var(--space-2xs);
+    max-width: var(--measure);
+  }
+
+  .practice-sample__label {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+
+  .practice-question {
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .practice-options {
+    display: grid;
+    gap: var(--space-s);
+    max-width: var(--measure);
+  }
+
+  .practice-option {
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+  }
+
+  .practice-option__summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: var(--space-s) var(--space-m);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .practice-option__summary:hover {
+    background-color: var(--color-accent-soft);
+  }
+
+  .practice-option__feedback {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-s) var(--space-m);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .practice-option__feedback--correct {
+    border-inline-start: 4px solid var(--color-success);
+  }
+
+  .practice-option__feedback--incorrect {
+    border-inline-start: 4px solid var(--color-warning);
+  }
+
+  .practice-option__verdict {
+    font-weight: 750;
+  }
+
+  .technique-list {
+    display: grid;
+    gap: var(--space-s);
+    max-width: var(--measure);
+  }
+
+  .technique-list dt {
+    font-weight: 700;
+  }
+
+  .technique-list dd {
+    margin: 0;
+    color: var(--color-ink-soft);
+  }
+
+  .sources-heading {
+    margin-block-start: var(--space-m);
+    font-size: var(--step-1);
+  }
+
+  .source-list {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-inline-start: 1.4em;
+    max-width: var(--measure);
+    overflow-wrap: anywhere;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+
+  .lesson-pager {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-m);
+    padding-block-start: var(--space-xl);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: var(--space-3xs);
+    min-height: var(--touch-target);
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-ink-soft);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .pager-link:hover {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-line);
+  }
+
+  .pager-link--next {
+    text-align: end;
+  }
+
+  .pager-link__label {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .pager-link__title {
+    font-weight: 750;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-line);
+  }
+</style>

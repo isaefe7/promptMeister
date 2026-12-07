@@ -1,0 +1,71 @@
+translationKey: yz-nasil-yanit-uretir
+order: 1
+title: How AI generates answers and why it gets things wrong
+summary: Explains how language models work by predicting the next piece of text (token), why made-up facts (hallucinations) and truth bias happen, and how you can rein them in.
+description: Learn how language models produce text, why they sometimes invent facts, and how grounding and an exit path cut down errors.
+level: baslangic
+objectives:
+  - Understand that language models generate answers by predicting the next likely token rather than looking facts up in a database.
+  - See how temperature and the context window shape the answers you get.
+  - Spot hallucinations and truth bias, and limit both with grounding and a clear exit path.
+sections:
+  - id: next-token-prediction
+    heading: 'AI is not magic: predicting the next token'
+    paragraphs:
+      - Large language models do not look your question up in an encyclopaedia and copy out the entry. They split text into small pieces called tokens (roughly words or parts of words) and, looking at everything written so far, predict the most likely piece to come next. Step by step, each chosen token becomes part of the input for the next one.
+      - Two practical consequences follow straight from this. First, running the very same prompt twice will not always give you word-for-word identical text. Second, a fluent, confident sentence is no guarantee of truth; the model has simply produced a continuation that looks plausible in that context.
+    points:
+      - 'Token: The small unit of text a model processes; non-English languages and ALL-CAPS text typically consume more tokens for the same sentence.'
+      - 'Context window: The total amount of text the model can hold in view at once; your prompt, any documents you paste in and the model’s reply all share this budget.'
+      - 'Temperature: The setting that controls how much answers vary; keep it low for factual work and moderate when you want varied wording or ideas.'
+  - id: hallucination-and-truth-bias
+    heading: Why models invent details and go along with false premises
+    paragraphs:
+      - When asked about a detail that was neither in its training data nor in your prompt, a model tends to produce a plausible-sounding continuation rather than stop empty-handed. Outputs that read like facts but have no basis in reality are called hallucinations.
+      - >-
+        Another common trap is truth bias: if your question smuggles in a false assumption, the model will often accept that assumption as true and build an explanation around it instead of correcting you. Asking "Why is method X always faster than Y?" nudges the model into a one-sided defence, whereas asking for an even-handed comparison produces a balanced answer.
+    points:
+      - Telling a model "do not make things up" is rarely enough on its own; include the source text in the prompt and ask for verbatim quotations for every claim (grounding).
+      - Give the model an explicit exit path, naming the exact sentence it should write when the information is missing.
+      - Frame questions neutrally rather than building unverified assumptions into them.
+comparison:
+  heading: 'Same task, two approaches: checking an internal policy'
+  scenario: You want to check how many remote-working days a staff handbook allows, using a short excerpt that happens not to mention remote work at all.
+  weakPrompt: How many days a week can we work from home at our company, and why are Fridays compulsory in the office? Keep it short.
+  weakIssues:
+    - With no source document provided, the model is pushed into guessing typical workplace numbers.
+    - '"Why are Fridays compulsory?" embeds an unverified premise that the model may try to justify as if the rule existed.'
+    - Without instructions for missing facts, the model fills the gap instead of saying it cannot tell.
+  strongPrompt: |-
+    Using the policy excerpt below, state how many days per week staff may work remotely and any day-of-the-week restrictions.
+    - Use only facts stated explicitly between the tags, and quote the supporting sentence in quotation marks.
+    - If the excerpt does not contain this information, do not guess; write only: "The excerpt provided does not contain this information."
+
+    <policy_excerpt>
+    Staff must remain reachable on team messaging tools during core hours. Team meetings take place on Tuesday mornings.
+    </policy_excerpt>
+  strongReasons:
+    - Grounding restricts the answer to the `<policy_excerpt>` block rather than general workplace clichés.
+    - The leading assumption about compulsory Fridays is replaced with a neutral question.
+    - A fixed exit path lets the model report cleanly that the excerpt does not say, instead of inventing a number.
+practice:
+  question: Which flaw in the prompt below most increases the risk of a hallucinated answer?
+  promptSample: 'Explain the fine set out in Clause 14 of our council’s new 2026 cycling by-law and state the exact amount.'
+  options:
+    - label: The prompt is too short; it should be at least three paragraphs long.
+      correct: false
+      explanation: Length alone does not prevent fabrication. Without the text of the by-law and an exit path, a long prompt still forces the model to guess.
+    - label: The text of the by-law is missing from the prompt, and there is no exit path telling the model to stop if it lacks the source.
+      correct: true
+      explanation: A model cannot reliably know a local or newly passed by-law by heart; demanding "the exact amount" without supplying the clause invites an invented figure.
+    - label: The prompt leaves out polite words such as "please" and "thank you".
+      correct: false
+      explanation: Politeness does not verify facts; grounding the answer in a supplied source and giving an exit path are what matter.
+responsibleUse: Never rely on dates, figures, quotations, or legal, medical or financial statements produced by a model without checking a primary source. Strip personal data (names, phone numbers, addresses, customer records) and confidential documents out of any text before pasting it into an AI tool.
+techniques:
+  - kaynaga-dayandirma
+  - kisitlar-ve-cikis-yolu
+relatedPrompts:
+  - belgeye-dayali-soru-yanitla
+  - kavrami-seviyeye-gore-anlat
+updated: 2026-12-07

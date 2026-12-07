@@ -1,0 +1,79 @@
+translationKey: prompt-anatomisi
+order: 2
+title: 'Prompt anatomy: the parts that make up a prompt'
+summary: Teaches you how to replace vague one-line requests with role, context, numbered steps, constraints, output format and an exit path for repeatable results.
+description: Learn to build structured prompts that work consistently across models using role, context, task steps, constraints, output format and an exit path.
+level: baslangic
+objectives:
+  - Distinguish the six core building blocks of a structured prompt (role, context, task, constraints, output format and exit path).
+  - See why positive instructions with action verbs outperform lists of "do not" rules.
+  - Turn a working prompt into a reusable template with `{{variables}}`.
+sections:
+  - id: six-building-blocks
+    heading: The six building blocks of a clear prompt
+    paragraphs:
+      - 'When you write a single vague line such as "Write something about this topic", the model has to guess who will read the text, which details matter, how long it should be and what shape it should take. The wider that guessing room, the more rounds of trial and error you pay for.'
+      - A structured prompt closes those gaps by giving each decision its own clear slot. You do not need every block on every quick question, but whenever an answer misses the mark, this structure lets you spot immediately which piece was missing.
+    points:
+      - 'Role and context (role prompting): Sets the perspective, the reader and the situation the model is writing for.'
+      - 'Task (instructions): Breaks the job into ordered steps that start with clear action verbs.'
+      - 'Constraints and output format: Sets limits on length, tone and scope, and defines the headings, list or table structure up front.'
+      - 'Exit path: Tells the model to ask clarifying questions or flag missing details instead of guessing when the input is incomplete.'
+  - id: positive-instructions-and-templates
+    heading: Positive guidance and variable templates
+    paragraphs:
+      - Language models follow concrete directions about what to do far better than lists of bans telling them what not to do. Instead of writing "Don’t use jargon and don’t make it too long", write "Use plain language suited to a Year 8 pupil, in no more than 150 words" so the target can be checked at a glance.
+      - Once you have a structure that works well for a recurring job, pull the parts that change each time into `{{target_audience}}` or `{{product_information}}` placeholders. Rather than reinventing the prompt from scratch, you reuse a proven skeleton with fresh inputs.
+    points:
+      - Replace subjective adjectives ("short", "professional", "engaging") with checkable rules ("at most 120 words", "three bullet points", "address the reader as 'you'").
+      - Keep fixed instructions separate from changing input data by wrapping the input in clear delimiters such as `<text>...</text>`.
+comparison:
+  heading: 'Same task, two approaches: drafting a customer support reply'
+  scenario: A customer writes in angry that a ceramic mug arrived broken, and you need a draft reply that sticks strictly to shop policy.
+  weakPrompt: A customer’s mug arrived broken and they are furious. Write a nice corporate apology message, not too long.
+  weakIssues:
+    - Because no actual returns policy is supplied, the model may invent a discount voucher or a delivery deadline your shop cannot honour.
+    - '"Nice corporate" and "not too long" mean different things every run, often producing stiff, multi-paragraph filler.'
+    - Nothing tells the model what to ask for if details such as the order number are missing.
+  strongPrompt: |-
+    ## Role
+    You are a calm, solution-focused support agent for an online kitchenware shop.
+
+    ## Context
+    Policy: Items that arrive damaged are replaced free of charge within 14 days of delivery; the shop covers return postage.
+
+    ## Task
+    1. Acknowledge the customer’s problem briefly in plain words.
+    2. Explain the free replacement process set out in the policy.
+    3. Politely ask for the missing order number and a photo of the damaged item.
+
+    ## Constraints and Output Format
+    - At most 100 words, address the customer as "you", apologise at most once.
+    - Below the ready-to-send reply, add a one-bullet "Agent note".
+  strongReasons:
+    - Role and policy context fix both the tone and the exact promises the draft is allowed to make.
+    - Numbered task steps ensure the missing order details are requested rather than glossed over.
+    - Word count, tone and section headings are concrete enough to check in seconds.
+practice:
+  question: Which of the constraints below gives a language model the clearest, most checkable guidance?
+  promptSample: 'Task: Write an introductory explanation of cloud back-up for beginners.'
+  options:
+    - label: Do not be boring, do not drown the reader in technical jargon and do not drag it out.
+      correct: false
+      explanation: It lists only what to avoid and relies on vague words like "boring" and "drag it out" that cannot be measured.
+    - label: Write at most 160 words; if you must use a technical term, explain it in the same sentence with an everyday comparison.
+      correct: true
+      explanation: It sets a numeric word limit and gives a positive, concrete rule for handling technical terms whenever one is needed.
+    - label: Use a brilliant, flowing style that anyone will understand straight away.
+      correct: false
+      explanation: '"Brilliant" and "flowing" are subjective labels that give no concrete rule for vocabulary, sentence length or structure.'
+responsibleUse: When drafting replies to customer messages, student queries or internal notes, remove real names, contact details and order numbers before pasting text into a prompt, and always read and verify the draft against your actual rules before sending it.
+techniques:
+  - rol-ve-baglam
+  - uslup-uyarlama
+  - kisitlar-ve-cikis-yolu
+relatedPrompts:
+  - kavrami-seviyeye-gore-anlat
+  - musteri-mesajina-yanit-taslagi
+  - urun-tanitimini-kitleye-uyarla
+updated: 2026-12-07
