@@ -60,6 +60,16 @@
   --color-success: #1e6b40; /* 5,5:1 */
   --color-warning: #8a5300; /* 5,4:1 */
 
+  /* Prompt Laboratuvarı: prompt parçalarının işaret renkleri (alt çizgi ve dolgu; beyaz kartta en az 4,5:1).
+     Renk tek başına anlam taşımaz: her parçanın adı da yazılır. */
+  --color-part-role: #6b5ca5;
+  --color-part-goal: #1f7a6d;
+  --color-part-context: #8a6d2f;
+  --color-part-constraints: #b23a48;
+  --color-part-examples: #3c6e9f;
+  --color-part-output: #4f7a1f;
+  --color-part-dropped: #6b7280;
+
   /* Yazı tipleri */
   --font-sans: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -149,6 +159,15 @@
     --color-code-bar: #85ced1;
     --color-code-focus: #85ced1;
     --color-code-rule: #46536f;
+
+    /* Prompt Laboratuvarı parça renkleri: lacivert kartta (#2F3E5B) en az 4,5:1 */
+    --color-part-role: #c4b5fd;
+    --color-part-goal: #6fd3c2;
+    --color-part-context: #e2c27a;
+    --color-part-constraints: #ff9aa5;
+    --color-part-examples: #9cc7f2;
+    --color-part-output: #b5db7a;
+    --color-part-dropped: #aab2c0;
 
     --color-error: #ff8a80; /* kartta 4,7:1 */
     --color-success: #7dd3a0; /* kartta 6,0:1 */

@@ -41,6 +41,7 @@ Prompt Meister, yapay zekâ (YZ) ile konuşmanın mantığını öğreten Türk�
 | `src/content/lessons/<dil>/` | Öğren bölümü yapılandırılmış eğitim paketleri (YAML). Çeviriler `translationKey` ile bağlanır. |
 | `src/content/legal/<dil>/` | Gizlilik Politikası (Markdown) |
 | `src/lib/` | Saf mantık (arama, prompt birleştirme, Prompt Laboratuvarı kalite kontrolü, filtre durumu, mailto, auth doğrulama) ve testleri; tarayıcıdaki Supabase istemcisi `supabase.ts` |
+| `src/lib/syntaprompt/` | SyntaPrompt prompt derleyicisinin kopyası (Prompt Laboratuvarı'nda yapıştır ve modele uyarla). Elle düzenlenmez; `node scripts/sync-syntaprompt.mjs <SyntaPrompt yolu>` ile güncellenir |
 | `src/styles/` | Tasarım değişkenleri (`tokens.css`, tüm renkler burada) ve genel stiller |
 | `src/assets/brand/` | Logo dosyaları; nasıl ekleneceği klasördeki README'de |
 

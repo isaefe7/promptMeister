@@ -265,6 +265,9 @@ function setupLab(root: HTMLElement) {
       varsEmpty.hidden = false;
     }
 
+    // Lets the add-ons (src/scripts/prompt-lab-extras.ts) follow the draft without reading the form themselves.
+    root.dispatchEvent(new CustomEvent<LabDraft>('lab:render', { detail: draft }));
+
     checklistEl.replaceChildren(
       ...evaluation.checks.map((check) => {
         const li = document.createElement('li');
@@ -353,6 +356,15 @@ function setupLab(root: HTMLElement) {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // Add-ons put a draft into the form (a pasted prompt split into parts, a saved prompt) with this event.
+  root.addEventListener('lab:load-draft', (event) => {
+    const draft = (event as CustomEvent<LabDraft>).detail;
+    starterSelect.value = '';
+    writeDraft(draft);
+    syncTemplateUrl('');
+    render();
   });
 
   // Load ?template=<translationKey> when opened from a Prompt Library card.
