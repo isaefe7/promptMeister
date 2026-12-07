@@ -35,7 +35,7 @@ const tocItems = [
 
 // The note about untested prompts is shown only while no prompt has a test record.
 const prompts = await getPrompts(locale);
-const showUntestedNote = prompts.length > 0 && !prompts.some(isTested);
+const showUntestedNote = prompts.length > 0 && !(await Promise.all(prompts.map(isTested))).some(Boolean);
 const libraryPath = pathTo('library', locale);
 const learnPath = pathTo('learn', locale);
 const labPath = pathTo('lab', locale);

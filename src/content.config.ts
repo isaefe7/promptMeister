@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { LEVELS, TECHNIQUES, USE_CASES } from './data/taxonomy';
+import { evidenceSchema } from './lib/prompt-evidence';
 
 const text = z.string().trim().min(1);
 
@@ -12,20 +13,6 @@ const variable = z.object({
   description: text,
   example: text,
   multiline: z.boolean().default(false),
-});
-
-/**
- * One recorded test (CLAUDE.md): model and version, parameters, date, several runs, result.
- * The "Test edildi" badge appears only when at least one record exists.
- */
-const testRecord = z.object({
-  model: text,
-  version: text,
-  date: z.coerce.date(),
-  parameters: z.record(z.string(), z.union([z.string(), z.number()])),
-  runs: z.number().int().min(2),
-  result: z.enum(['ok', 'not-ok', 'sometimes-ok']),
-  notes: text.optional(),
 });
 
 const prompts = defineCollection({
@@ -58,7 +45,6 @@ const prompts = defineCollection({
     techniques: z.array(z.enum(TECHNIQUES)).min(1),
     useCase: z.enum(USE_CASES),
     level: z.enum(LEVELS),
-    tests: z.array(testRecord).default([]),
     modelNotes: z.array(z.object({ model: text, note: text })).default([]),
     /** Sources specific to this prompt; the techniques' own sources (src/data/technique-sources.ts) are added automatically. */
     sources: z
@@ -128,4 +114,14 @@ const lessons = defineCollection({
   }),
 });
 
-export const collections = { prompts, lessons, legal };
+/**
+ * Prompt test evidence written by `npm run prompt-test` (scripts/prompt-test.ts), one file per
+ * test: src/content/prompt-tests/<locale>/<translationKey>/<date>-<provider>-<model>.yaml.
+ * Rules for what the site shows live in src/lib/prompt-evidence.ts.
+ */
+const promptTests = defineCollection({
+  loader: glob({ pattern: '*/*/*.yaml', base: './src/content/prompt-tests' }),
+  schema: evidenceSchema,
+});
+
+export const collections = { prompts, lessons, legal, promptTests };

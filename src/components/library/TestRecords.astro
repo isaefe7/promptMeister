@@ -1,7 +1,7 @@
 ---
 import { getDictionary, getLocale } from '../../i18n';
 import { formatDate, isoDate } from '../../lib/format';
-import { lastTestDate, type PromptEntry } from '../../lib/prompts';
+import { getTestRecords, lastTestDate, type PromptEntry } from '../../lib/prompts';
 
 interface Props {
   entry: PromptEntry;
@@ -11,8 +11,8 @@ const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const copy = t.library.detail.tests;
 const { entry } = Astro.props;
-const records = [...entry.data.tests].sort((a, b) => b.date.getTime() - a.date.getTime());
-const latest = lastTestDate(entry);
+const records = await getTestRecords(entry);
+const latest = await lastTestDate(entry);
 ---
 
 {
@@ -49,9 +49,9 @@ const latest = lastTestDate(entry);
             </tr>
           </thead>
           <tbody>
-            {records.map((record) => (
+            {records.map(({ record }) => (
               <tr>
-                <th scope="row">{record.model}</th>
+                <th scope="row">{record.provider} · {record.model}</th>
                 <td>{record.version}</td>
                 <td>
                   <time datetime={isoDate(record.date)}>{formatDate(record.date, locale)}</time>
@@ -65,9 +65,9 @@ const latest = lastTestDate(entry);
                     ))}
                   </ul>
                 </td>
-                <td>{record.runs}</td>
-                <td>{copy.results[record.result]}</td>
-                <td>{record.notes ?? ''}</td>
+                <td>{record.runs.length}</td>
+                <td>{copy.results[record.verdict as keyof typeof copy.results]}</td>
+                <td>{record.notes}</td>
               </tr>
             ))}
           </tbody>

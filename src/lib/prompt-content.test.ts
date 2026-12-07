@@ -18,7 +18,6 @@ interface RawPrompt {
   useCase?: string;
   level?: string;
   featured?: boolean;
-  tests?: unknown[];
   translationKey?: string;
 }
 

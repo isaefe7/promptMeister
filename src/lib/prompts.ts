@@ -3,7 +3,17 @@ import { LEVEL_ORDER } from '../data/taxonomy';
 import { intlLocale, locales, type Locale } from '../i18n/config';
 import { promptPath } from '../i18n/routes';
 import { assertVariablesConsistent, type PromptParts } from './prompt';
-import { partsFromCard } from './prompt-input';
+import { getDictionary } from '../i18n';
+import {
+  countsAsTested,
+  findOrphans,
+  lastTestDateOf,
+  pendingIds,
+  selectRecords,
+  type Evidence,
+  type ShownRecord,
+} from './prompt-evidence';
+import { buildTestInput, partsFromCard, sha256Hex } from './prompt-input';
 
 export type PromptEntry = CollectionEntry<'prompts'>;
 
@@ -56,14 +66,50 @@ export async function getPrompts(locale: Locale): Promise<PromptEntry[]> {
   );
 }
 
-export function isTested(entry: PromptEntry): boolean {
-  return entry.data.tests.length > 0;
+let evidenceCache: Promise<{ id: string; data: Evidence }[]> | undefined;
+
+/**
+ * All prompt test evidence, checked once per build: a record that names no card stops the
+ * build, and records still waiting for a verdict are listed as a warning.
+ */
+function allEvidence(): Promise<{ id: string; data: Evidence }[]> {
+  evidenceCache ??= (async () => {
+    const all = (await getCollection('promptTests')).map(({ id, data }) => ({ id, data }));
+    const known = new Set<string>();
+    for (const locale of locales) {
+      for (const entry of await getPrompts(locale)) known.add(`${locale}/${translationKey(entry)}`);
+    }
+    const orphans = findOrphans(all, known);
+    if (orphans.length > 0) {
+      throw new Error(`Prompt test evidence names no prompt card: ${orphans.join(', ')}`);
+    }
+    const pending = pendingIds(all);
+    if (pending.length > 0) {
+      console.warn(`Prompt test evidence waiting for a verdict (not shown): ${pending.join(', ')}`);
+    }
+    return all;
+  })();
+  return evidenceCache;
 }
 
-export function lastTestDate(entry: PromptEntry): Date | undefined {
-  let latest: Date | undefined;
-  for (const record of entry.data.tests) {
-    if (!latest || record.date > latest) latest = record.date;
-  }
-  return latest;
+/** Published test records of this card (pending dropped, stale marked), newest first. */
+export async function getTestRecords(entry: PromptEntry): Promise<ShownRecord[]> {
+  const locale = promptLocale(entry);
+  const currentHash = await sha256Hex(buildTestInput(entry.data, getDictionary(locale).common.prompt.labels));
+  return selectRecords(await allEvidence(), translationKey(entry), locale, currentHash);
+}
+
+export async function isTested(entry: PromptEntry): Promise<boolean> {
+  return (await getTestRecords(entry)).some(countsAsTested);
+}
+
+export async function lastTestDate(entry: PromptEntry): Promise<Date | undefined> {
+  return lastTestDateOf(await getTestRecords(entry));
+}
+
+function promptLocale(entry: PromptEntry): Locale {
+  const locale = entry.id.slice(0, entry.id.indexOf('/'));
+  const match = locales.find((candidate) => candidate === locale);
+  if (!match) throw new Error(`Prompt "${entry.id}" is not in a locale folder.`);
+  return match;
 }

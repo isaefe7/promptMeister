@@ -11,7 +11,7 @@ interface Props {
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const { entry } = Astro.props;
-const tested = lastTestDate(entry);
+const tested = await lastTestDate(entry);
 const label = tested
   ? `${t.common.status.tested}: ${formatDate(tested, locale)}`
   : t.common.status.untested;

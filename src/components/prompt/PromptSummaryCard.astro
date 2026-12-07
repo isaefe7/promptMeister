@@ -1,6 +1,6 @@
 ---
 import { getDictionary, getLocale, promptPath } from '../../i18n';
-import { promptSlug, type PromptEntry } from '../../lib/prompts';
+import { isTested, promptSlug, type PromptEntry } from '../../lib/prompts';
 import { normalizeForSearch } from '../../lib/search';
 import PromptTags from './PromptTags.astro';
 import TestStatus from './TestStatus.astro';
@@ -15,6 +15,7 @@ const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const { entry, headingLevel = 3, class: className } = Astro.props;
 const data = entry.data;
+const tested = await isTested(entry);
 const href = promptPath(locale, promptSlug(entry));
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
@@ -40,7 +41,7 @@ const searchText = normalizeForSearch(
   data-use-case={data.useCase}
   data-level={data.level}
   data-title={data.title}
-  data-tested={data.tests.length > 0 ? 'true' : 'false'}
+  data-tested={tested ? 'true' : 'false'}
 >
   <Heading class="prompt-card__title">
     <a class="prompt-card__link" href={href}>{data.title}</a>

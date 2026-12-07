@@ -2,7 +2,7 @@
 import { LEVELS, TECHNIQUES, USE_CASES } from '../../data/taxonomy';
 import { getDictionary, getLocale, intlLocale } from '../../i18n';
 import { formatCount, QUERY_MAX_LENGTH } from '../../lib/library-state';
-import type { PromptEntry } from '../../lib/prompts';
+import { isTested, type PromptEntry } from '../../lib/prompts';
 import PromptSummaryCard from '../prompt/PromptSummaryCard.astro';
 import Icon from '../ui/Icon.astro';
 
@@ -28,7 +28,7 @@ const count = (test: (entry: PromptEntry) => boolean) => entries.filter(test).le
 const withCount = (label: string, n: number) => `${label} (${n})`;
 // The tested filter is offered only once at least one prompt has a recorded test; before that it
 // could only ever show an empty list.
-const testedCount = count((entry) => entry.data.tests.length > 0);
+const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).length;
 ---
 
 <div
