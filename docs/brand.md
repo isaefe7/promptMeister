@@ -72,7 +72,48 @@ En olası ana logo 'promptmeister.jpg'. Birebir kopyası 'promptmeister - Kopya.
 - **Stil:** Minimalist, siyah-gri tek renkli çizim. Etiketler italik ve dar (condensed) sans-serif, 'We are here' ise dik yazılmış. Tik ve sayı değeri yok. El yazısı değil.
 - **Renkler:** #FFFFFF zemin; #B3B3B3 eksenler; #1A1A1A–#222222 eğriler, işaretçi, oklar ve metin
 
-## Güncel palet: sıcak beş renk (02.12.2026)
+## Güncel palet: Studio + Workspace (08.12.2026)
+
+Kullanıcı 08.12.2026'da Apple'dan esinlenen Studio + Workspace yönünü onayladı. Logo varlıkları değişmedi. Renkler yalnızca `src/styles/tokens.css` içinde, `light-dark(açık, koyu)` ile tanımlıdır.
+
+| Rol | Açık | Koyu |
+| --- | --- | --- |
+| Sayfa zemini | `#F5F5F7` | `#000000` |
+| Kart / panel | `#FFFFFF` | `#1C1C1E` |
+| Yükseltilmiş yüzey / popover | `#FFFFFF` | `#2C2C2E` |
+| Kenar çubuğu | `#FAFAFC` | `#141416` |
+| Kod / prompt zemini | `#F5F5F7` | `#0D0D0F` |
+| Navbar (cam) | `rgba(245,245,247,0.78)` | `rgba(29,29,31,0.72)` |
+| Ana metin | `#1D1D1F` | `#F5F5F7` |
+| İkincil metin | `#6E6E73` | `#A1A1A6` |
+| Vurgu / hover | `#0071E3` / `#0077ED` | `#0A84FF` / `#409CFF` |
+| Yumuşak vurgu dolgusu | `rgba(0,113,227,0.08-0.12)` | `rgba(10,132,255,0.18)` |
+| Dekoratif kenarlık / hover | `rgba(0,0,0,0.08)` / `rgba(0,0,0,0.14)` | `rgba(255,255,255,0.12)` |
+| Bağlantı (`--color-link`) | `#0066CC` | `#409CFF` |
+| Birincil düğme zemini / metni | `#0071E3` / `#FFFFFF` | `#0071E3` / `#FFFFFF` (sınır `#409CFF`) |
+| Yumuşak dolgu üstü metin | `#0055B3` | `#64B5FF` |
+| Form sınırı (`--color-input-border`) | `#86868B` | `#8E8E93` |
+
+### Ölçülen kontrast oranları (WCAG 2.2, sRGB göreli parlaklık, 08.12.2026)
+
+| Eşleşme | Oran | Sonuç |
+| --- | --- | --- |
+| `#0071E3` bağlantı, `#F5F5F7` üzerinde | 4,31:1 | Küçük metinde yetersiz, bağlantıda kullanılmaz |
+| `#0066CC` bağlantı, `#F5F5F7` / `#FFFFFF` üzerinde | 5,11:1 / 5,57:1 | AA |
+| `#409CFF` bağlantı, `#1C1C1E` / `#2C2C2E` üzerinde | 6,01:1 / 4,92:1 | AA |
+| Beyaz metin, `#0071E3` düğmede | 4,70:1 | AA |
+| Beyaz metin, `#0A84FF` / `#409CFF` üzerinde | 3,65:1 / 2,83:1 | Yetersiz, düğme zemini olarak kullanılmaz |
+| `#409CFF` düğme sınırı, `#2C2C2E` üzerinde | 4,92:1 | ≥ 3:1 |
+| `#0055B3` metin, açık yumuşak dolgu (`#F5F5F7` üstüne karışmış) | 5,74:1 | AA |
+| `#64B5FF` metin, koyu yumuşak dolgu (`#1C1C1E` üstüne karışmış) | 6,24:1 | AA |
+| `#86868B` form sınırı, açık yüzeyler | 3,33-3,62:1 | ≥ 3:1 |
+| `#8E8E93` form sınırı, koyu yüzeyler | 4,27-6,34:1 | ≥ 3:1 |
+
+Dekoratif kenarlıklar (`rgba(0,0,0,0.08)`, `rgba(255,255,255,0.12)`) bilerek düşük kontrastlıdır; form sınırı veya tek odak göstergesi olarak kullanılmaz.
+
+Tipografi 08.12.2026 itibarıyla Inter Variable (başlık ve gövde) ve JetBrains Mono Variable (kod, prompt); aşağıdaki tarihsel bölümler karar geçmişi olarak korunur.
+
+## Önceki palet: sıcak beş renk (02.12.2026, 08.12.2026'da yerini Studio + Workspace paletine bıraktı)
 
 Kullanıcı 02.12.2026'da Aqua Splash merkezli soğuk paletin yerine sıcak beş renkli paleti seçti. Değerler ve kontrast oranları `src/styles/tokens.css` içinde, kurallar CLAUDE.md'de. Bu belgedeki eski palet bölümleri yalnızca geçmiş kayıttır. 03.12.2026'da kullanıcı koyu temadaki espresso zemini beğenmedi; koyu tema zemini açık lacivert oldu.
 
