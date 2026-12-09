@@ -146,6 +146,7 @@ const lab = {
   /** Sol bölüm paneli (src/components/lab/LabNav.astro). */
   nav: {
     label: 'Laboratuvar bölümleri',
+    linksLabel: 'Kaynaklar',
     collapse: 'Bölüm panelini daralt',
     expand: 'Bölüm panelini genişlet',
     mobileToggle: 'Bölüm: {name}',

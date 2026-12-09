@@ -147,6 +147,7 @@ const lab: typeof labTr = {
   /** Left section panel (src/components/lab/LabNav.astro). */
   nav: {
     label: 'Lab sections',
+    linksLabel: 'Resources',
     collapse: 'Collapse the section panel',
     expand: 'Expand the section panel',
     mobileToggle: 'Section: {name}',

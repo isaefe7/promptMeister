@@ -52,21 +52,17 @@ const clientStrings: LabClientStrings = {
 };
 ---
 
-<PageHeader title={l.title} lead={l.lead}>
+<PageHeader title={l.title} lead={l.lead} workspace>
   <p><Badge status="preview" /></p>
 </PageHeader>
 
-<Section>
+<Section workspace>
   <div
     class="lab"
     data-prompt-lab
     data-strings={JSON.stringify(clientStrings)}
     data-templates={JSON.stringify(templates)}
   >
-    <Callout title={l.notice.title}>
-      <p>{l.notice.body}</p>
-    </Callout>
-
     <div class="lab-nojs nojs-only">
       <p>{l.noJs.body}</p>
       <div class="cluster">
@@ -80,215 +76,243 @@ const clientStrings: LabClientStrings = {
     <div class="lab-workspace" data-lab-workspace hidden>
       <LabNav />
 
-      <div class="lab-panels" data-lab-panels>
-      <section class="lab-panel" id="build" data-lab-panel="build" aria-labelledby="lab-parts-heading">
-      <div class="lab-starter">
-        <div class="field lab-starter__select">
-          <label class="field__label" for="lab-starter-select">{l.starter.label}</label>
-          <select class="input" id="lab-starter-select" data-lab-starter>
-            <option value="">{l.starter.blankOption}</option>
-            {
-              templates.map((item) => (
-                <option value={item.key}>{item.title}</option>
-              ))
-            }
-          </select>
+      <div class="lab-main">
+        {/* Workspace contextual header bar (static so it never collides with global sticky navbar) */}
+        <div class="lab-topbar">
+          <div class="lab-topbar__start">
+            <button
+              type="button"
+              class="lab-topbar__drawer-btn"
+              aria-expanded="false"
+              aria-controls="lab-sidebar-drawer"
+              data-lab-nav-mobile
+            >
+              <Icon name="panel" size={18} />
+              <span data-lab-nav-mobile-label>{l.nav.mobileToggle.replace('{name}', l.nav.items.build.name)}</span>
+            </button>
+            <div class="lab-topbar__heading">
+              <p class="lab-topbar__title" data-lab-active-title>{l.nav.items.build.name}</p>
+              <p class="lab-topbar__hint" data-lab-active-hint>{l.nav.items.build.hint}</p>
+            </div>
+          </div>
+          <div class="lab-topbar__actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-lab-clear>
+              <Icon name="reset" size={15} />
+              {l.starter.clearButton}
+            </button>
+          </div>
         </div>
-        <div class="cluster lab-starter__actions">
-          <button type="button" class="btn btn--secondary btn--sm" data-lab-load>
-            {l.starter.loadButton}
-          </button>
-          <button type="button" class="btn btn--ghost btn--sm" data-lab-clear>
-            <Icon name="reset" size={16} />
-            {l.starter.clearButton}
-          </button>
-        </div>
-      </div>
 
-      <div class="lab-grid">
-        <form class="lab-form" aria-labelledby="lab-parts-heading" data-lab-form novalidate>
-          <h2 id="lab-parts-heading">{l.fields.heading}</h2>
+        <Callout title={l.notice.title} class="lab-notice">
+          <p>{l.notice.body}</p>
+        </Callout>
 
-          <div class="field">
-            <label class="field__label" for="lab-title">{l.fields.title.label}</label>
-            <p class="field__hint" id="lab-title-hint">{l.fields.title.hint}</p>
-            <input
-              class="input"
-              type="text"
-              id="lab-title"
-              maxlength="120"
-              autocomplete="off"
-              placeholder={l.fields.title.placeholder}
-              aria-describedby="lab-title-hint"
-              data-lab-field="title"
-            />
-          </div>
-
-          <div class="field">
-            <label class="field__label" for="lab-role">{l.fields.role.label}</label>
-            <p class="field__hint" id="lab-role-hint">{l.fields.role.hint}</p>
-            <textarea
-              class="input"
-              id="lab-role"
-              rows="2"
-              maxlength="3000"
-              placeholder={l.fields.role.placeholder}
-              aria-describedby="lab-role-hint"
-              data-char-limit="3000"
-              data-lab-field="role"
-            ></textarea>
-          </div>
-
-          <div class="field">
-            <label class="field__label" for="lab-context">{l.fields.context.label}</label>
-            <p class="field__hint" id="lab-context-hint">{l.fields.context.hint}</p>
-            <textarea
-              class="input"
-              id="lab-context"
-              rows="3"
-              maxlength="3000"
-              placeholder={l.fields.context.placeholder}
-              aria-describedby="lab-context-hint"
-              data-char-limit="3000"
-              data-lab-field="context"
-            ></textarea>
-          </div>
-
-          <div class="field">
-            <label class="field__label" for="lab-instructions">{l.fields.instructions.label}</label>
-            <p class="field__hint" id="lab-instructions-hint">{l.fields.instructions.hint}</p>
-            <textarea
-              class="input"
-              id="lab-instructions"
-              rows="4"
-              maxlength="3000"
-              placeholder={l.fields.instructions.placeholder}
-              aria-describedby="lab-instructions-hint"
-              data-char-limit="3000"
-              data-lab-field="instructions"
-            ></textarea>
-          </div>
-
-          <fieldset class="lab-examples-group">
-            <legend class="field__label">{l.fields.examples.heading}</legend>
-            <p class="field__hint">{l.fields.examples.hint}</p>
-            <div class="lab-examples" data-lab-examples></div>
-            <div>
-              <button type="button" class="btn btn--secondary btn--sm" data-lab-add-example>
-                {l.fields.examples.add}
-              </button>
-            </div>
-          </fieldset>
-
-          <div class="field">
-            <label class="field__label" for="lab-constraints">{l.fields.constraints.label}</label>
-            <p class="field__hint" id="lab-constraints-hint">{l.fields.constraints.hint}</p>
-            <textarea
-              class="input"
-              id="lab-constraints"
-              rows="3"
-              maxlength="3000"
-              placeholder={l.fields.constraints.placeholder}
-              aria-describedby="lab-constraints-hint"
-              data-char-limit="3000"
-              data-lab-field="constraints"
-            ></textarea>
-          </div>
-
-          <div class="field">
-            <label class="field__label" for="lab-output-format">{l.fields.outputFormat.label}</label>
-            <p class="field__hint" id="lab-output-format-hint">{l.fields.outputFormat.hint}</p>
-            <textarea
-              class="input"
-              id="lab-output-format"
-              rows="3"
-              maxlength="3000"
-              placeholder={l.fields.outputFormat.placeholder}
-              aria-describedby="lab-output-format-hint"
-              data-char-limit="3000"
-              data-lab-field="outputFormat"
-            ></textarea>
-          </div>
-
-          <div class="field">
-            <label class="field__label" for="lab-exit-path">{l.fields.exitPath.label}</label>
-            <p class="field__hint" id="lab-exit-path-hint">{l.fields.exitPath.hint}</p>
-            <textarea
-              class="input"
-              id="lab-exit-path"
-              rows="2"
-              maxlength="3000"
-              placeholder={l.fields.exitPath.placeholder}
-              aria-describedby="lab-exit-path-hint"
-              data-char-limit="3000"
-              data-lab-field="exitPath"
-            ></textarea>
-          </div>
-
-          <div class="field">
-            <div class="lab-input-head">
-              <label class="field__label" for="lab-input">{l.fields.input.label}</label>
-              <button type="button" class="btn btn--secondary btn--sm" data-lab-wrap-input>
-                {l.fields.input.wrapButton}
-              </button>
-            </div>
-            <p class="field__hint" id="lab-input-hint">{l.fields.input.hint}</p>
-            <textarea
-              class="input lab-mono-input"
-              id="lab-input"
-              rows="3"
-              maxlength="3000"
-              placeholder={l.fields.input.placeholder}
-              aria-describedby="lab-input-hint"
-              data-char-limit="3000"
-              data-lab-field="input"
-            ></textarea>
-          </div>
-        </form>
-
-        <div class="lab-sidebar">
-          <section class="lab-output-card bevel" aria-labelledby="lab-output-heading">
-            <div class="lab-output-card__bar">
-              <h2 id="lab-output-heading">{l.output.heading}</h2>
-              <span class="lab-output-card__stats" data-lab-stats></span>
+        <div class="lab-panels" data-lab-panels>
+          <section class="lab-panel" id="build" data-lab-panel="build" aria-labelledby="lab-parts-heading">
+            <div class="lab-starter">
+              <div class="field lab-starter__select">
+                <label class="field__label" for="lab-starter-select">{l.starter.label}</label>
+                <select class="input" id="lab-starter-select" data-lab-starter>
+                  <option value="">{l.starter.blankOption}</option>
+                  {
+                    templates.map((item) => (
+                      <option value={item.key}>{item.title}</option>
+                    ))
+                  }
+                </select>
+              </div>
+              <div class="cluster lab-starter__actions">
+                <button type="button" class="btn btn--primary btn--sm" data-lab-load>
+                  {l.starter.loadButton}
+                </button>
+              </div>
             </div>
 
-            <pre class="lab-output-card__pre" id="lab-assembled-prompt" data-lab-output>{l.output.empty}</pre>
+            <div class="lab-grid">
+              <form class="lab-form" aria-labelledby="lab-parts-heading" data-lab-form novalidate>
+                <h2 id="lab-parts-heading">{l.fields.heading}</h2>
 
-            <div class="lab-output-card__actions">
-              <CopyButton
-                text=""
-                label={l.output.copy}
-                copiedLabel={l.output.copied}
-                failedLabel={l.output.copyFailed}
-                variant="on-dark"
-                size="sm"
-              />
-              <button type="button" class="btn btn--on-dark btn--sm" data-lab-download disabled>
-                {l.output.download}
-              </button>
+                <div class="field">
+                  <label class="field__label" for="lab-title">{l.fields.title.label}</label>
+                  <p class="field__hint" id="lab-title-hint">{l.fields.title.hint}</p>
+                  <input
+                    class="input"
+                    type="text"
+                    id="lab-title"
+                    maxlength="120"
+                    autocomplete="off"
+                    placeholder={l.fields.title.placeholder}
+                    aria-describedby="lab-title-hint"
+                    data-lab-field="title"
+                  />
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="lab-role">{l.fields.role.label}</label>
+                  <p class="field__hint" id="lab-role-hint">{l.fields.role.hint}</p>
+                  <textarea
+                    class="input"
+                    id="lab-role"
+                    rows="2"
+                    maxlength="3000"
+                    placeholder={l.fields.role.placeholder}
+                    aria-describedby="lab-role-hint"
+                    data-char-limit="3000"
+                    data-lab-field="role"
+                  ></textarea>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="lab-context">{l.fields.context.label}</label>
+                  <p class="field__hint" id="lab-context-hint">{l.fields.context.hint}</p>
+                  <textarea
+                    class="input"
+                    id="lab-context"
+                    rows="3"
+                    maxlength="3000"
+                    placeholder={l.fields.context.placeholder}
+                    aria-describedby="lab-context-hint"
+                    data-char-limit="3000"
+                    data-lab-field="context"
+                  ></textarea>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="lab-instructions">{l.fields.instructions.label}</label>
+                  <p class="field__hint" id="lab-instructions-hint">{l.fields.instructions.hint}</p>
+                  <textarea
+                    class="input"
+                    id="lab-instructions"
+                    rows="4"
+                    maxlength="3000"
+                    placeholder={l.fields.instructions.placeholder}
+                    aria-describedby="lab-instructions-hint"
+                    data-char-limit="3000"
+                    data-lab-field="instructions"
+                  ></textarea>
+                </div>
+
+                <fieldset class="lab-examples-group">
+                  <legend class="field__label">{l.fields.examples.heading}</legend>
+                  <p class="field__hint">{l.fields.examples.hint}</p>
+                  <div class="lab-examples" data-lab-examples></div>
+                  <div>
+                    <button type="button" class="btn btn--secondary btn--sm" data-lab-add-example>
+                      <Icon name="plus" size={15} />
+                      {l.fields.examples.add}
+                    </button>
+                  </div>
+                </fieldset>
+
+                <div class="field">
+                  <label class="field__label" for="lab-constraints">{l.fields.constraints.label}</label>
+                  <p class="field__hint" id="lab-constraints-hint">{l.fields.constraints.hint}</p>
+                  <textarea
+                    class="input"
+                    id="lab-constraints"
+                    rows="3"
+                    maxlength="3000"
+                    placeholder={l.fields.constraints.placeholder}
+                    aria-describedby="lab-constraints-hint"
+                    data-char-limit="3000"
+                    data-lab-field="constraints"
+                  ></textarea>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="lab-output-format">{l.fields.outputFormat.label}</label>
+                  <p class="field__hint" id="lab-output-format-hint">{l.fields.outputFormat.hint}</p>
+                  <textarea
+                    class="input"
+                    id="lab-output-format"
+                    rows="3"
+                    maxlength="3000"
+                    placeholder={l.fields.outputFormat.placeholder}
+                    aria-describedby="lab-output-format-hint"
+                    data-char-limit="3000"
+                    data-lab-field="outputFormat"
+                  ></textarea>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="lab-exit-path">{l.fields.exitPath.label}</label>
+                  <p class="field__hint" id="lab-exit-path-hint">{l.fields.exitPath.hint}</p>
+                  <textarea
+                    class="input"
+                    id="lab-exit-path"
+                    rows="2"
+                    maxlength="3000"
+                    placeholder={l.fields.exitPath.placeholder}
+                    aria-describedby="lab-exit-path-hint"
+                    data-char-limit="3000"
+                    data-lab-field="exitPath"
+                  ></textarea>
+                </div>
+
+                <div class="field">
+                  <div class="lab-input-head">
+                    <label class="field__label" for="lab-input">{l.fields.input.label}</label>
+                    <button type="button" class="btn btn--secondary btn--sm" data-lab-wrap-input>
+                      {l.fields.input.wrapButton}
+                    </button>
+                  </div>
+                  <p class="field__hint" id="lab-input-hint">{l.fields.input.hint}</p>
+                  <textarea
+                    class="input lab-mono-input"
+                    id="lab-input"
+                    rows="3"
+                    maxlength="3000"
+                    placeholder={l.fields.input.placeholder}
+                    aria-describedby="lab-input-hint"
+                    data-char-limit="3000"
+                    data-lab-field="input"
+                  ></textarea>
+                </div>
+              </form>
+
+              <div class="lab-sidebar">
+                <section class="lab-output-card" aria-labelledby="lab-output-heading">
+                  <div class="lab-output-card__bar">
+                    <h2 id="lab-output-heading">{l.output.heading}</h2>
+                    <span class="lab-output-card__stats" data-lab-stats></span>
+                  </div>
+
+                  <pre class="lab-output-card__pre" id="lab-assembled-prompt" data-lab-output>{l.output.empty}</pre>
+
+                  <div class="lab-output-card__actions">
+                    <CopyButton
+                      text=""
+                      label={l.output.copy}
+                      copiedLabel={l.output.copied}
+                      failedLabel={l.output.copyFailed}
+                      variant="on-dark"
+                      size="sm"
+                    />
+                    <button type="button" class="btn btn--on-dark btn--sm" data-lab-download disabled>
+                      {l.output.download}
+                    </button>
+                  </div>
+                </section>
+                <p class="lab-token-note">{l.output.tokenNote}</p>
+
+                <section class="lab-side-box" aria-labelledby="lab-vars-heading">
+                  <h3 id="lab-vars-heading">{l.output.variablesHeading}</h3>
+                  <p class="muted" data-lab-no-variables>{l.output.noVariables}</p>
+                  <ul class="lab-vars" data-lab-variables hidden></ul>
+                </section>
+
+                <section class="lab-side-box" aria-labelledby="lab-checklist-heading">
+                  <h3 id="lab-checklist-heading">{l.checklist.heading}</h3>
+                  <p class="muted">{l.checklist.intro}</p>
+                  <ul class="lab-checklist" data-lab-checklist></ul>
+                </section>
+              </div>
             </div>
           </section>
-          <p class="lab-token-note">{l.output.tokenNote}</p>
 
-          <section class="lab-side-box" aria-labelledby="lab-vars-heading">
-            <h3 id="lab-vars-heading">{l.output.variablesHeading}</h3>
-            <p class="muted" data-lab-no-variables>{l.output.noVariables}</p>
-            <ul class="lab-vars" data-lab-variables hidden></ul>
-          </section>
-
-          <section class="lab-side-box" aria-labelledby="lab-checklist-heading">
-            <h3 id="lab-checklist-heading">{l.checklist.heading}</h3>
-            <p class="muted">{l.checklist.intro}</p>
-            <ul class="lab-checklist" data-lab-checklist></ul>
-          </section>
+          <LabPaste />
+          <LabExtras />
         </div>
-      </div>
-
-      </section>
-
-      <LabPaste />
-      <LabExtras />
       </div>
     </div>
   </div>
@@ -296,18 +320,12 @@ const clientStrings: LabClientStrings = {
 
 <style>
   .lab {
-    --lab-input-bg: light-dark(var(--color-page), var(--color-code-bg));
     display: grid;
-    gap: var(--space-l);
+    gap: var(--space-m);
   }
 
   .lab > * {
     min-width: 0;
-  }
-
-  /* High-contrast input background in both themes (>= 5.7:1 placeholder, >= 12:1 text). */
-  .lab :global(.input) {
-    background-color: var(--lab-input-bg);
   }
 
   .lab-nojs {
@@ -317,10 +335,11 @@ const clientStrings: LabClientStrings = {
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
     max-width: var(--measure);
   }
 
-  /* Left: the section list (LabNav); right: one section at a time (src/scripts/lab-nav.ts). */
+  /* Workspace grid: 256px (16rem) left sidebar, collapsing to 68px (4.25rem) icon rail on desktop. */
   .lab-workspace {
     display: grid;
     gap: var(--space-l);
@@ -329,18 +348,132 @@ const clientStrings: LabClientStrings = {
 
   @media (min-width: 64rem) {
     .lab-workspace {
-      grid-template-columns: 15rem minmax(0, 1fr);
+      grid-template-columns: 16rem minmax(0, 1fr);
     }
 
     :global(.lab-workspace[data-nav-collapsed]) {
-      grid-template-columns: 3rem minmax(0, 1fr);
+      grid-template-columns: 4.25rem minmax(0, 1fr);
     }
+  }
+
+  .lab-main {
+    display: grid;
+    gap: var(--space-m);
+    min-width: 0;
+  }
+
+  .lab-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: 0.875rem 1.25rem;
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .lab-topbar__start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    min-width: 0;
+  }
+
+  .lab-topbar__drawer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.875rem;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .lab-topbar__drawer-btn:hover {
+    background-color: var(--color-hover-surface);
+    border-color: var(--color-ink-soft);
+  }
+
+  @media (min-width: 64rem) {
+    .lab-topbar__drawer-btn {
+      display: none;
+    }
+  }
+
+  .lab-topbar__heading {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .lab-topbar__title {
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+  }
+
+  .lab-topbar__hint {
+    font-size: 0.8125rem;
+    color: var(--color-ink-soft);
+  }
+
+  @media (max-width: 63.99rem) {
+    .lab-topbar__heading {
+      display: none;
+    }
+
+    /* Single compact row on phones/tablets: section drawer button + clear action. */
+    .lab-topbar {
+      flex-wrap: nowrap;
+      gap: 0.375rem;
+      padding: 0.5625rem 0.6875rem;
+    }
+
+    .lab-topbar__start {
+      flex: 1 1 auto;
+      flex-wrap: nowrap;
+    }
+
+    .lab-topbar__drawer-btn {
+      gap: 0.375rem;
+      min-width: 0;
+      max-width: 100%;
+      padding-inline: 0.6875rem;
+    }
+
+    .lab-topbar__drawer-btn > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lab-topbar__actions {
+      flex: none;
+    }
+
+    .lab-topbar__actions :global(.btn) {
+      padding-inline: 0.5625rem;
+    }
+  }
+
+  .lab-main :global(.lab-notice) {
+    max-width: none;
   }
 
   .lab-panels,
   .lab-panel {
     display: grid;
-    gap: var(--space-l);
+    gap: var(--space-m);
     min-width: 0;
   }
 
@@ -353,10 +486,11 @@ const clientStrings: LabClientStrings = {
     flex-wrap: wrap;
     align-items: flex-end;
     gap: var(--space-s) var(--space-m);
-    padding: var(--space-m);
+    padding: 1.125rem 1.375rem;
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 
   .lab-starter__select {
@@ -370,13 +504,13 @@ const clientStrings: LabClientStrings = {
 
   .lab-grid {
     display: grid;
-    gap: var(--space-xl);
+    gap: var(--space-l);
     align-items: start;
   }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 68rem) {
     .lab-grid {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.95fr);
     }
   }
 
@@ -387,14 +521,16 @@ const clientStrings: LabClientStrings = {
   .lab-form {
     display: grid;
     gap: var(--space-m);
-    padding: clamp(var(--space-m), 4vw, var(--space-l));
+    padding: clamp(1.25rem, 3vw, 1.75rem);
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 
   .lab-form h2 {
     font-size: var(--step-2);
+    letter-spacing: -0.02em;
   }
 
   .lab-form textarea.input {
@@ -403,7 +539,7 @@ const clientStrings: LabClientStrings = {
 
   .lab-mono-input {
     font-family: var(--font-mono);
-    font-size: var(--step--1);
+    font-size: 0.84375rem;
   }
 
   .lab-examples-group {
@@ -413,6 +549,7 @@ const clientStrings: LabClientStrings = {
     padding: var(--space-m);
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
+    background-color: var(--color-page);
     min-width: 0;
   }
 
@@ -428,8 +565,10 @@ const clientStrings: LabClientStrings = {
   .lab-examples :global(.lab-example) {
     display: grid;
     gap: var(--space-xs);
-    padding-block-end: var(--space-s);
-    border-block-end: var(--border-width) solid var(--color-rule);
+    padding: var(--space-s);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
   }
 
   .lab-examples :global(.lab-example__actions) {
@@ -450,7 +589,7 @@ const clientStrings: LabClientStrings = {
     gap: var(--space-m);
   }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 68rem) {
     .lab-sidebar {
       position: sticky;
       inset-block-start: calc(var(--header-height) + var(--space-m));
@@ -459,8 +598,10 @@ const clientStrings: LabClientStrings = {
 
   .lab-output-card {
     border-radius: var(--radius-panel);
-    background-color: var(--color-code-bg);
-    color: var(--color-code-text);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
   }
 
   .lab-output-card :focus-visible {
@@ -473,28 +614,32 @@ const clientStrings: LabClientStrings = {
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2xs) var(--space-s);
-    padding: var(--space-xs) calc(var(--bevel) + var(--space-s)) var(--space-xs) var(--space-m);
-    border-block-end: var(--border-width) solid var(--color-code-rule);
+    padding: 0.875rem 1.25rem;
+    border-block-end: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
   }
 
   .lab-output-card__bar h2 {
-    font-size: var(--step-0);
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--color-code-text);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
   }
 
   .lab-output-card__stats {
-    font-size: var(--step--1);
-    color: var(--color-code-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-soft);
   }
 
   .lab-output-card__pre {
-    max-height: 26rem;
+    max-height: 25rem;
     overflow-y: auto;
-    padding: var(--space-m);
-    font-size: var(--step--1);
-    line-height: 1.55;
+    padding: 1.125rem 1.25rem;
+    background-color: var(--color-code-bg);
+    color: var(--color-code-text);
+    font-size: 0.84375rem;
+    line-height: 1.6;
   }
 
   .lab-output-card__pre[data-empty] {
@@ -507,81 +652,96 @@ const clientStrings: LabClientStrings = {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs);
-    padding: var(--space-xs) var(--space-m) var(--space-s);
-    border-block-start: var(--border-width) solid var(--color-code-rule);
+    padding: 0.75rem 1.25rem;
+    border-block-start: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
   }
 
   .lab-token-note {
-    font-size: var(--step--1);
+    font-size: 0.8125rem;
     color: var(--color-ink-soft);
+    padding-inline: 0.25rem;
   }
 
   .lab-side-box {
     display: grid;
     gap: var(--space-xs);
-    padding: var(--space-m);
+    padding: 1.25rem;
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    font-size: var(--step--1);
   }
 
   .lab-side-box h3 {
-    font-size: var(--step-1);
+    font-size: 1rem;
+    font-weight: 650;
   }
 
   .lab-vars {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2xs);
+    gap: 0.375rem;
     list-style: none;
     padding: 0;
   }
 
   .lab-vars :global(.lab-var) {
-    padding: 0.125rem 0.5rem;
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-tag);
+    padding: 0.1875rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-soft);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-accent-line) 28%, transparent);
+    color: var(--color-on-accent-soft);
     font-family: var(--font-mono);
-    font-size: var(--step--1);
+    font-size: 0.8125rem;
     font-weight: 600;
   }
 
   .lab-checklist {
     display: grid;
-    gap: var(--space-xs);
+    gap: 0.5rem;
     list-style: none;
     padding: 0;
-    margin-block-start: var(--space-2xs);
+    margin-block-start: var(--space-3xs);
   }
 
   .lab-checklist :global(.lab-check) {
     display: flex;
     align-items: flex-start;
     gap: var(--space-xs);
-    padding-block-start: var(--space-xs);
+    padding-block-start: 0.5rem;
     border-block-start: var(--border-width) solid var(--color-rule);
-    font-size: var(--step--1);
+    font-size: 0.84375rem;
+    line-height: 1.45;
   }
 
   .lab-checklist :global(.lab-check__badge) {
     flex: none;
-    padding: 0.0625rem 0.45rem;
-    border: var(--border-width) solid currentColor;
-    border-radius: var(--radius-tag);
-    font-weight: 700;
+    padding: 0.125rem 0.5rem;
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 650;
     line-height: 1.4;
     white-space: nowrap;
   }
 
   .lab-checklist :global(.lab-check__badge--pass) {
+    background-color: var(--color-success-soft);
+    border-color: color-mix(in srgb, var(--color-success) 32%, transparent);
     color: var(--color-success);
   }
 
   .lab-checklist :global(.lab-check__badge--tip) {
+    background-color: var(--color-code-bg);
+    border-color: var(--color-rule-strong);
     color: var(--color-ink-soft);
   }
 
   .lab-checklist :global(.lab-check__badge--warn) {
+    background-color: var(--color-error-soft);
+    border-color: color-mix(in srgb, var(--color-error) 32%, transparent);
     color: var(--color-error);
   }
 </style>

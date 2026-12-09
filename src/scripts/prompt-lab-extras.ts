@@ -180,13 +180,13 @@ function setup(lab: HTMLElement, box: HTMLElement) {
   async function renderBudget() {
     const body = q('[data-lab-x-levels]');
     const text = q('[data-lab-x-budget]');
-    const meter = q('[data-lab-x-meter]');
+    const meter = q<HTMLProgressElement>('[data-lab-x-meter]');
     const ir = module;
     if (!ir || !compiled) {
       body.replaceChildren();
       text.textContent = '';
       q('[data-lab-x-token-note]').textContent = '';
-      meter.style.inlineSize = '0';
+      meter.value = 0;
       return;
     }
     tokens ??= await import('../lib/syntaprompt/compiler/tokens');
@@ -215,7 +215,7 @@ function setup(lab: HTMLElement, box: HTMLElement) {
       ...(pin !== undefined ? { priceIn: pin } : {}),
       ...(pout !== undefined ? { priceOut: pout } : {}),
     });
-    meter.style.inlineSize = `${Math.min(100, b.share * 100)}%`;
+    meter.value = Math.min(100, Math.max(0, b.share * 100));
     meter.classList.toggle('is-warm', b.fits && b.share > 0.75);
     meter.classList.toggle('is-over', !b.fits);
     const pct = fmt(b.share * 100, 1);

@@ -1,8 +1,9 @@
 ---
 /**
- * SyntaPrompt add-ons under the Lab form: "Adapt to a model" (the form compiled into a model's layout, with variable
- * values), "Tokens and cost", and "My saved prompts" (Supabase, signed-in visitors only).
- * Behaviour: src/scripts/prompt-lab-extras.ts. Strings go to the script in data-x-strings.
+ * SyntaPrompt add-ons in the Prompt Lab Workspace:
+ * - #adapt: Adapt to a model
+ * - #cost: Tokens and cost (using CSP-clean native <progress>)
+ * - #saved: My saved prompts (Supabase, signed-in visitors only)
  */
 import { getDictionary, getLocale, intlLocale, pathTo } from '../../i18n';
 import { supabaseConfig } from '../../lib/auth-config';
@@ -25,8 +26,11 @@ const profiles = listProfiles();
   data-x-saving={supabaseConfig ? 'on' : 'off'}
 >
   <section class="lab-panel lab-x-card lab-x-adapt" id="adapt" data-lab-panel="adapt" aria-labelledby="lab-x-adapt-heading">
-    <h2 id="lab-x-adapt-heading">{x.adapt.heading}</h2>
-    <p class="field__hint">{x.adapt.lead}</p>
+    <div class="lab-x-card__head">
+      <h2 id="lab-x-adapt-heading">{x.adapt.heading}</h2>
+      <p class="field__hint">{x.adapt.lead}</p>
+    </div>
+
     <div class="lab-x-controls">
       <div class="field">
         <label class="field__label" for="lab-x-target">{x.adapt.target}</label>
@@ -48,8 +52,16 @@ const profiles = listProfiles();
       </div>
       <fieldset class="lab-x-view">
         <legend class="field__label">{x.adapt.view}</legend>
-        <label><input type="radio" name="lab-x-view" value="text" checked data-lab-x-view /> {x.adapt.viewText}</label>
-        <label><input type="radio" name="lab-x-view" value="messages" data-lab-x-view /> {x.adapt.viewMessages}</label>
+        <div class="lab-x-view__pills">
+          <label class="lab-x-view__pill">
+            <input type="radio" name="lab-x-view" value="text" checked data-lab-x-view />
+            <span>{x.adapt.viewText}</span>
+          </label>
+          <label class="lab-x-view__pill">
+            <input type="radio" name="lab-x-view" value="messages" data-lab-x-view />
+            <span>{x.adapt.viewMessages}</span>
+          </label>
+        </div>
       </fieldset>
     </div>
     <p class="field__hint" id="lab-x-compression-help">{x.adapt.compressionHelp}</p>
@@ -73,13 +85,19 @@ const profiles = listProfiles();
   </section>
 
   <section class="lab-panel lab-x-card lab-x-budget" id="cost" data-lab-panel="cost" aria-labelledby="lab-x-budget-heading">
-    <h2 id="lab-x-budget-heading">{x.budget.heading}</h2>
-    <p class="field__hint">{x.budget.lead}</p>
-    <table class="lab-x-levels">
-      <thead><tr><th scope="col">{x.budget.level}</th><th scope="col">{x.budget.tokens}</th></tr></thead>
-      <tbody data-lab-x-levels></tbody>
-    </table>
+    <div class="lab-x-card__head">
+      <h2 id="lab-x-budget-heading">{x.budget.heading}</h2>
+      <p class="field__hint">{x.budget.lead}</p>
+    </div>
+
+    <div class="lab-x-table-wrap">
+      <table class="lab-x-levels">
+        <thead><tr><th scope="col">{x.budget.level}</th><th scope="col">{x.budget.tokens}</th></tr></thead>
+        <tbody data-lab-x-levels></tbody>
+      </table>
+    </div>
     <p class="field__hint" data-lab-x-token-note></p>
+
     <div class="lab-x-fields lab-x-fields--budget">
       <div class="field">
         <label class="field__label" for="lab-x-ctx">{x.budget.contextWindow}</label>
@@ -103,13 +121,14 @@ const profiles = listProfiles();
       </div>
     </div>
     <p class="field__hint" id="lab-x-ctx-help">{x.budget.contextHelp}</p>
-    <div class="lab-x-meter" aria-hidden="true"><div class="lab-x-meter__fill" data-lab-x-meter></div></div>
-    <p aria-live="polite" data-lab-x-budget></p>
+
+    <progress class="lab-x-meter" max="100" value="0" aria-hidden="true" data-lab-x-meter></progress>
+    <p class="lab-x-budget-summary" aria-live="polite" data-lab-x-budget></p>
   </section>
 
   <section class="lab-panel lab-x-card lab-x-saved" id="saved" data-lab-panel="saved" aria-labelledby="lab-x-saved-heading">
     <h2 id="lab-x-saved-heading">{x.saved.heading}</h2>
-    <div data-lab-x-saved-off hidden>
+    <div class="lab-x-saved__off" data-lab-x-saved-off hidden>
       <p>{supabaseConfig ? x.saved.signedOut : x.saved.notConfigured}</p>
       {supabaseConfig && <p><a class="btn btn--primary btn--sm" href={pathTo('login', locale)}>{x.saved.login}</a></p>}
     </div>
@@ -121,16 +140,18 @@ const profiles = listProfiles();
           <p class="field__hint" id="lab-x-title-hint">{x.saved.titleHint}</p>
           <input class="input" id="lab-x-title" maxlength="120" autocomplete="off" aria-describedby="lab-x-title-hint" data-lab-x-title />
         </div>
-        <div class="lab-x-row">
+        <div class="lab-x-row lab-x-save__actions">
           <button type="submit" class="btn btn--primary btn--sm" data-lab-x-save-button>{x.saved.save}</button>
           <button type="button" class="btn btn--secondary btn--sm" data-lab-x-save-new hidden>{x.saved.saveAsNew}</button>
         </div>
         <p class="field__hint" data-lab-x-editing></p>
       </form>
       <p class="lab-x-status" role="status" data-lab-x-save-status></p>
-      <h3>{x.saved.list}</h3>
-      <p class="field__hint">{x.saved.shareNote}</p>
-      <ul class="lab-x-saved__list" data-lab-x-saved-list></ul>
+      <div class="lab-x-saved__section">
+        <h3>{x.saved.list}</h3>
+        <p class="field__hint">{x.saved.shareNote}</p>
+        <ul class="lab-x-saved__list" data-lab-x-saved-list></ul>
+      </div>
     </div>
   </section>
 </div>
@@ -142,8 +163,6 @@ const profiles = listProfiles();
 </script>
 
 <style is:global>
-  /* Global: rows, fields and table cells are built by the script. Every class starts with lab-x-. */
-  /* Each card is a Lab section (LabNav); the wrapper only carries data for the script. */
   .lab-x {
     display: contents;
   }
@@ -154,21 +173,28 @@ const profiles = listProfiles();
 
   .lab-x-card {
     display: grid;
-    gap: var(--space-xs);
-    padding: clamp(var(--space-m), 4vw, var(--space-l));
+    gap: var(--space-m);
+    padding: clamp(1.25rem, 3vw, 1.75rem);
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
     min-width: 0;
+  }
+
+  .lab-x-card__head {
+    display: grid;
+    gap: 0.25rem;
   }
 
   .lab-x-card h2 {
     font-size: var(--step-2);
+    letter-spacing: -0.02em;
   }
 
   .lab-x-card h3 {
-    font-size: var(--step-0);
-    margin-block-start: var(--space-xs);
+    font-size: 1rem;
+    font-weight: 650;
   }
 
   .lab-x-controls {
@@ -179,51 +205,93 @@ const profiles = listProfiles();
   }
 
   .lab-x-controls > .field {
-    flex: 1 1 12rem;
+    flex: 1 1 13rem;
     min-width: 0;
   }
 
   .lab-x-view {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    align-items: center;
+    display: grid;
+    gap: 0.375rem;
     padding: 0;
     margin: 0;
     border: 0;
-    font-size: var(--step--1);
   }
 
-  .lab-x-view legend {
-    float: left;
-    margin-inline-end: var(--space-2xs);
+  .lab-x-view__pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule-strong);
+    background-color: var(--color-code-bg);
+  }
+
+  .lab-x-view__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lab-x-view__pill input {
+    accent-color: var(--color-accent);
+  }
+
+  @supports selector(:has(*)) {
+    .lab-x-view__pill:has(input:checked) {
+      background-color: var(--color-surface);
+      box-shadow: var(--shadow-card);
+    }
+  }
+
+  .lab-x-values {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
   }
 
   .lab-x-fields {
     display: grid;
-    gap: var(--space-xs);
+    gap: var(--space-s);
   }
 
   .lab-x-fields--budget {
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
   }
 
   .lab-x-var-name {
     font-family: var(--font-mono);
+    color: var(--color-on-accent-soft);
   }
 
   .lab-x-check {
-    display: flex;
+    display: inline-flex;
     gap: var(--space-2xs);
     align-items: center;
     font-size: var(--step--1);
     color: var(--color-ink-soft);
+    cursor: pointer;
+  }
+
+  .lab-x-check input {
+    accent-color: var(--color-accent);
   }
 
   .lab-x-out {
     border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
     background-color: var(--color-code-bg);
     color: var(--color-code-text);
+    overflow: hidden;
   }
 
   .lab-x-out :focus-visible {
@@ -232,12 +300,12 @@ const profiles = listProfiles();
 
   .lab-x-out__pre {
     margin: 0;
-    max-height: 30rem;
+    max-height: 28rem;
     overflow: auto;
-    padding: var(--space-m);
+    padding: 1.125rem 1.25rem;
     font-family: var(--font-mono);
-    font-size: var(--step--1);
-    line-height: 1.55;
+    font-size: 0.84375rem;
+    line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -252,16 +320,27 @@ const profiles = listProfiles();
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs);
-    padding: var(--space-xs) var(--space-m) var(--space-s);
-    border-block-start: var(--border-width) solid var(--color-code-rule);
+    padding: 0.75rem 1.25rem;
+    border-block-start: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
   }
 
   .lab-x-out__status {
     font-size: var(--step--1);
-    color: var(--color-code-muted);
+    font-weight: 600;
+    color: var(--color-success);
+  }
+
+  .lab-x-table-wrap {
+    max-width: 28rem;
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+    padding: 0.5rem 1rem;
   }
 
   .lab-x-levels {
+    width: 100%;
     border-collapse: collapse;
     font-size: var(--step--1);
     font-variant-numeric: tabular-nums;
@@ -269,55 +348,110 @@ const profiles = listProfiles();
 
   .lab-x-levels th,
   .lab-x-levels td {
-    padding: var(--space-3xs) var(--space-l) var(--space-3xs) 0;
+    padding: 0.4375rem 0;
     text-align: start;
-    font-weight: 400;
+    font-weight: 500;
     border-block-end: var(--border-width) solid var(--color-rule);
   }
 
+  .lab-x-levels tbody tr:last-child th,
+  .lab-x-levels tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
   .lab-x-levels thead th {
+    font-size: 0.75rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
     color: var(--color-ink-soft);
   }
 
   .lab-x-levels td {
     text-align: end;
+    font-family: var(--font-mono);
   }
 
   .lab-x-levels tr.is-current th,
   .lab-x-levels tr.is-current td {
     font-weight: 700;
+    color: var(--color-link);
   }
 
+  /* CSP-safe native progress bar without inline style mutations */
   .lab-x-meter {
-    block-size: 0.5rem;
-    background-color: var(--color-page);
-    border-radius: var(--radius-control);
+    appearance: none;
+    -webkit-appearance: none;
+    inline-size: 100%;
+    block-size: 0.625rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-code-bg);
     overflow: hidden;
   }
 
-  .lab-x-meter__fill {
-    block-size: 100%;
-    inline-size: 0;
-    background-color: var(--color-success);
-    transition: inline-size var(--duration-base) var(--ease-out);
+  .lab-x-meter::-webkit-progress-bar {
+    background-color: var(--color-code-bg);
+    border-radius: var(--radius-pill);
   }
 
-  .lab-x-meter__fill.is-warm {
+  .lab-x-meter::-webkit-progress-value {
+    background-color: var(--color-success);
+    border-radius: var(--radius-pill);
+    transition: width var(--duration-base) var(--ease-out);
+  }
+
+  .lab-x-meter::-moz-progress-bar {
+    background-color: var(--color-success);
+    border-radius: var(--radius-pill);
+  }
+
+  .lab-x-meter.is-warm::-webkit-progress-value {
     background-color: var(--color-warning);
   }
 
-  .lab-x-meter__fill.is-over {
+  .lab-x-meter.is-warm::-moz-progress-bar {
+    background-color: var(--color-warning);
+  }
+
+  .lab-x-meter.is-over::-webkit-progress-value {
     background-color: var(--color-error);
   }
 
-  .lab-x-saved__on,
-  .lab-x-save {
+  .lab-x-meter.is-over::-moz-progress-bar {
+    background-color: var(--color-error);
+  }
+
+  .lab-x-budget-summary {
+    font-size: var(--step--1);
+    font-weight: 550;
+    color: var(--color-ink);
+  }
+
+  .lab-x-saved__off {
     display: grid;
-    gap: var(--space-xs);
+    gap: var(--space-s);
+    justify-items: start;
+    padding: var(--space-m);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+  }
+
+  .lab-x-saved__on,
+  .lab-x-save,
+  .lab-x-saved__section {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .lab-x-save__actions {
+    justify-content: flex-start;
   }
 
   .lab-x-status {
     font-size: var(--step--1);
+    font-weight: 600;
     color: var(--color-success);
   }
 
@@ -331,7 +465,7 @@ const profiles = listProfiles();
 
   .lab-x-saved__list {
     display: grid;
-    gap: var(--space-2xs);
+    gap: 0.5rem;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -342,27 +476,29 @@ const profiles = listProfiles();
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs) var(--space-s);
-    padding-block: var(--space-2xs);
-    border-block-end: var(--border-width) solid var(--color-rule);
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
   }
 
   .lab-x-saved__title {
     flex: 1 1 12rem;
-    font-weight: 600;
+    font-weight: 650;
   }
 
   .lab-x-saved__status {
-    padding: 0.1rem 0.5rem;
-    font-size: var(--step--1);
+    padding: 0.15rem 0.625rem;
+    font-size: 0.78125rem;
     font-weight: 600;
-    color: var(--color-on-highlight);
-    background-color: var(--color-highlight);
-    border-radius: var(--radius-tag);
+    color: var(--color-on-accent-soft);
+    background-color: var(--color-accent-soft);
+    border-radius: var(--radius-pill);
   }
 
   .lab-x-saved__status--rejected {
-    color: var(--color-ink);
-    background-color: var(--color-accent-soft);
+    color: var(--color-error);
+    background-color: var(--color-error-soft);
   }
 
   .lab-x-saved__note {
@@ -372,17 +508,11 @@ const profiles = listProfiles();
   }
 
   .lab-x-saved__date {
-    font-size: var(--step--1);
+    font-size: 0.8125rem;
     color: var(--color-ink-soft);
   }
 
   .lab-x .field__hint:empty {
     display: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lab-x-meter__fill {
-      transition: none;
-    }
   }
 </style>
