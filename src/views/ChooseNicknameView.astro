@@ -2,7 +2,6 @@
 /**
  * "Choose your nickname": for signed-in accounts without a reserved nickname (Google/GitHub sign-ins,
  * accounts made before nicknames). AuthNav sends such users here from the other pages.
- * The name is reserved with the database function public.claim_nickname (supabase/migrations/).
  */
 import AuthField from '../components/auth/AuthField.astro';
 import Button from '../components/ui/Button.astro';
@@ -36,8 +35,10 @@ const strings: ChooseNicknameStrings = {
 <section class="choose" aria-labelledby="choose-title">
   <div class="container">
     <div class="choose-card">
-      <h1 class="choose-card__title" id="choose-title">{c.title}</h1>
-      <p class="choose-card__lead">{c.lead}</p>
+      <div class="choose-card__header">
+        <h1 class="choose-card__title" id="choose-title">{c.title}</h1>
+        <p class="choose-card__lead">{c.lead}</p>
+      </div>
 
       <div
         class="choose__body"
@@ -54,7 +55,7 @@ const strings: ChooseNicknameStrings = {
         <p class="choose__note" data-choose-checking hidden>{t.account.checking}</p>
         <p class="choose__note" data-choose-nojs>{t.auth.noScript}</p>
 
-        <div data-choose-signed-out hidden>
+        <div class="choose__signed-out" data-choose-signed-out hidden>
           <p>{c.signedOut}</p>
           <p><Button href={pathTo('login', locale)} variant="primary">{t.account.signedOut.login}</Button></p>
         </div>
@@ -87,19 +88,20 @@ const strings: ChooseNicknameStrings = {
 
 <style>
   .choose {
-    padding-block: var(--space-xl) var(--space-section);
+    padding-block: clamp(2.5rem, 6vw, 5rem) var(--space-section);
   }
 
   .choose-card {
     display: grid;
     gap: var(--space-m);
     width: 100%;
-    max-width: 28rem;
+    max-width: 28.75rem;
     margin-inline: auto;
-    padding: clamp(var(--space-s), 5vw, var(--space-l));
+    padding: clamp(1.5rem, 5vw, 2.25rem);
     border: var(--border-width) solid var(--color-rule);
-    border-radius: var(--radius-panel);
+    border-radius: 1.375rem;
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-hero);
   }
 
   .choose-card > *,
@@ -108,13 +110,26 @@ const strings: ChooseNicknameStrings = {
     min-width: 0;
   }
 
+  .choose-card__header {
+    display: grid;
+    gap: 0.375rem;
+    text-align: center;
+  }
+
   .choose-card__title {
-    font-size: var(--step-3);
+    font-size: clamp(1.625rem, 3vw, 2rem);
+    letter-spacing: -0.03em;
   }
 
   .choose-card__lead,
   .choose__note {
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
+  }
+
+  .choose__signed-out {
+    display: grid;
+    gap: var(--space-s);
   }
 
   .choose__body,
@@ -140,9 +155,10 @@ const strings: ChooseNicknameStrings = {
     align-items: flex-start;
     gap: var(--space-xs);
     padding: var(--space-s) var(--space-m);
-    border: 2px solid var(--color-error);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-field);
+    border: 1.5px solid var(--color-error);
+    border-radius: var(--radius-control);
+    background-color: var(--color-error-soft);
+    font-size: var(--step--1);
     font-weight: 600;
   }
 
@@ -162,21 +178,24 @@ const strings: ChooseNicknameStrings = {
 
   .choose-status {
     padding: var(--space-s) var(--space-m);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-success) 35%, transparent);
     border-inline-start: 4px solid var(--color-success);
-    border-radius: 0 var(--radius-control) var(--radius-control) 0;
-    background-color: var(--color-field);
-    font-weight: 650;
+    border-radius: var(--radius-control);
+    background-color: var(--color-success-soft);
+    font-size: var(--step--1);
+    font-weight: 600;
   }
 
   .error-summary {
     padding: var(--space-s) var(--space-m);
-    border: 2px solid var(--color-error);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-field);
+    border: 1.5px solid var(--color-error);
+    border-radius: var(--radius-control);
+    background-color: var(--color-error-soft);
+    font-size: var(--step--1);
   }
 
   .error-summary__title {
-    font-weight: 700;
+    font-weight: 650;
   }
 
   .error-summary__list {
@@ -184,14 +203,14 @@ const strings: ChooseNicknameStrings = {
     padding-inline-start: 1.2em;
   }
 
-  /* Ink, bold: red on the field fill is only 3.7:1 in the light theme (CLAUDE.md). */
   .error-summary__list :global(a) {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
+    min-height: 2.25rem;
     color: var(--color-ink);
-    font-weight: 700;
-    text-decoration: none;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .error-summary__list :global(a:hover) {

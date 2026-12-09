@@ -27,8 +27,6 @@ const data = entry.data;
 const libraryPath = pathTo('library', locale);
 const sources = sourcesFor(data.techniques, data.sources);
 
-// Related prompts share at least one technique; more shared techniques rank higher,
-// then the same use case and level.
 const related = (await getPrompts(locale))
   .filter((other) => other.id !== entry.id)
   .filter((other) => other.data.techniques.some((id) => data.techniques.includes(id)))
@@ -51,14 +49,14 @@ const related = (await getPrompts(locale))
     <PromptTags entry={entry} />
     <div class="detail-meta__status">
       <TestStatus entry={entry} />
-      <p class="muted">
+      <p class="detail-meta__date">
         {d.updated}: <time datetime={isoDate(data.updated)}>{formatDate(data.updated, locale)}</time>
       </p>
     </div>
   </div>
 </PageHeader>
 
-<Section tone="surface" labelledBy="workbench-heading">
+<Section tone="page" labelledBy="workbench-heading">
   <div class="detail-block">
     <h2 id="workbench-heading">{d.workbench.heading}</h2>
     <p class="detail-intro js-only">{d.workbench.intro}</p>
@@ -67,7 +65,7 @@ const related = (await getPrompts(locale))
   </div>
 </Section>
 
-<Section labelledBy="why-heading">
+<Section tone="surface" labelledBy="why-heading">
   <div class="detail-columns">
     <div class="detail-block">
       <h2 id="why-heading">{d.why.heading}</h2>
@@ -76,7 +74,7 @@ const related = (await getPrompts(locale))
         {data.whyItWorks.points.map((point) => <li>{point}</li>)}
       </ul>
     </div>
-    <div class="detail-block">
+    <div class="detail-card">
       <h3>{d.why.techniquesHeading}</h3>
       <dl class="technique-list">
         {
@@ -89,7 +87,7 @@ const related = (await getPrompts(locale))
         }
       </dl>
       <h3 class="sources-heading">{d.sources.heading}</h3>
-      <p class="muted">{d.sources.intro}</p>
+      <p class="muted sources-intro">{d.sources.intro}</p>
       <ul class="source-list">
         {
           sources.map((source) => {
@@ -111,7 +109,7 @@ const related = (await getPrompts(locale))
   </div>
 </Section>
 
-<Section tone="surface" labelledBy="anatomy-heading">
+<Section tone="page" labelledBy="anatomy-heading">
   <div class="detail-block">
     <h2 id="anatomy-heading">{d.anatomy.heading}</h2>
     <p class="detail-intro">{d.anatomy.intro}</p>
@@ -119,14 +117,14 @@ const related = (await getPrompts(locale))
   </div>
 </Section>
 
-<Section labelledBy="tests-heading">
+<Section tone="surface" labelledBy="tests-heading">
   <div class="detail-columns">
     <div class="detail-block">
       <h2 id="tests-heading">{d.tests.heading}</h2>
       <TestRecords records={await getTestRecords(entry)} />
       {
         data.modelNotes.length > 0 && (
-          <div class="detail-block model-notes">
+          <div class="detail-card model-notes">
             <h3>{d.modelNotes.heading}</h3>
             <p class="muted">{d.modelNotes.intro}</p>
             <dl class="technique-list">
@@ -160,7 +158,7 @@ const related = (await getPrompts(locale))
 
 {
   related.length > 0 && (
-    <Section tone="surface" labelledBy="related-heading">
+    <Section tone="page" labelledBy="related-heading">
       <div class="detail-block">
         <h2 id="related-heading">{d.related.heading}</h2>
         <ul class="related-grid">
@@ -171,7 +169,7 @@ const related = (await getPrompts(locale))
           ))}
         </ul>
         <p>
-          <Button href={libraryPath} variant="secondary">
+          <Button href={libraryPath} variant="secondary" pill>
             {d.backToLibrary}
           </Button>
         </p>
@@ -186,7 +184,6 @@ const related = (await getPrompts(locale))
     gap: var(--space-s);
   }
 
-  /* Must beat PageHeader's `* + *` spacing rule. */
   :global(.page-header__inner) > .detail-meta {
     margin-block-start: var(--space-m);
   }
@@ -198,13 +195,27 @@ const related = (await getPrompts(locale))
     gap: var(--space-2xs) var(--space-m);
   }
 
+  .detail-meta__date {
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
   .detail-block {
     min-width: 0;
   }
 
-  /* :global so the spacing also reaches child components' root elements. */
   .detail-block > :global(* + *) {
     margin-block-start: var(--space-s);
+  }
+
+  .detail-card {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+    min-width: 0;
   }
 
   .detail-intro {
@@ -222,15 +233,15 @@ const related = (await getPrompts(locale))
     gap: var(--space-xl);
   }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 62rem) {
     .detail-columns {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
       align-items: start;
     }
   }
 
   .detail-points {
-    padding-inline-start: 1.4em;
+    padding-inline-start: 1.35em;
     max-width: var(--measure);
   }
 
@@ -241,41 +252,48 @@ const related = (await getPrompts(locale))
   .technique-list {
     display: grid;
     gap: var(--space-s);
+    font-size: var(--step--1);
+  }
+
+  .technique-list dt {
+    font-weight: 650;
+  }
+
+  .technique-list dd {
+    margin: 0.15rem 0 0;
+    color: var(--color-ink-soft);
   }
 
   .sources-heading {
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--space-s);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    font-size: var(--step-1);
+  }
+
+  .sources-intro {
+    font-size: var(--step--1);
   }
 
   .source-list {
     display: grid;
     gap: var(--space-2xs);
-    margin-block-start: var(--space-xs);
-    padding-inline-start: 1.4em;
-    max-width: var(--measure);
+    padding-inline-start: 1.35em;
+    font-size: var(--step--1);
     overflow-wrap: anywhere;
   }
 
   .source-list a {
     color: var(--color-link);
-  }
-
-  .technique-list dt {
-    font-weight: 700;
-  }
-
-  .technique-list dd {
-    margin: 0;
-    color: var(--color-ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .model-notes {
     margin-block-start: var(--space-l);
   }
 
-  /* The related cards sit on a surface section. */
   .related-grid {
-    --card-bg: var(--color-page);
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
     gap: var(--space-m);

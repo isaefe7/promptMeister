@@ -13,8 +13,11 @@ const segments = splitTemplate(Astro.props.text.trim());
 
 <style>
   .inline-var {
-    color: var(--color-ink);
+    padding: 0.1em 0.4em;
+    border-radius: 0.35rem;
+    color: var(--color-on-accent-soft);
     background-color: var(--color-accent-soft);
-    border: var(--border-width) solid var(--color-rule);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-accent-line) 24%, transparent);
+    font-weight: 600;
   }
 </style>

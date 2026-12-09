@@ -7,7 +7,6 @@ import { getDictionary, getLocale } from '../i18n';
 import type { Locale } from '../i18n/config';
 import { formatDate, isoDate } from '../lib/format';
 
-/** File name (without extension) of the privacy policy in src/content/legal/<locale>/. */
 const privacyEntryNames: Record<Locale, string> = {
   tr: 'gizlilik',
   en: 'privacy',
@@ -20,7 +19,6 @@ if (!entry) throw new Error(`Missing privacy policy for locale "${locale}".`);
 const { Content, headings } = await render(entry);
 const updated = entry.data.updated;
 
-// The Markdown processor gives every heading an id (github-slugger), returned here as `slug`.
 const tocItems = headings
   .filter((heading) => heading.depth === 2)
   .map((heading) => ({ id: heading.slug, label: heading.text }));
@@ -43,6 +41,7 @@ const tocItems = headings
 
 <style>
   .privacy-updated {
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
   }
 
@@ -63,7 +62,6 @@ const tocItems = headings
     }
   }
 
-  /* The first heading starts at the top of the column. */
   .privacy-content > :global(:first-child) {
     margin-block-start: 0;
   }

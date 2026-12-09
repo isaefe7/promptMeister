@@ -2,7 +2,6 @@
 import Icon from '../ui/Icon.astro';
 
 interface Step {
-  /** In-page link to the section that describes this step. */
   href: string;
   name: string;
   text: string;
@@ -10,12 +9,10 @@ interface Step {
 
 interface Props {
   steps: Step[];
-  /** Note that the loop starts again from the first step. */
   closing: string;
 }
 
 const { steps, closing } = Astro.props;
-// role="list" on the <ol> keeps list semantics in Safari, which drops them when list-style is none.
 ---
 
 <div class="loop">
@@ -32,14 +29,14 @@ const { steps, closing } = Astro.props;
     }
   </ol>
   <p class="loop__return">
-    <span class="loop__return-icon"><Icon name="reset" size={20} /></span>
+    <span class="loop__return-icon"><Icon name="reset" size={18} /></span>
     <span>{closing}</span>
   </p>
 </div>
 
 <style>
   .loop {
-    --loop-marker: var(--touch-target);
+    --loop-marker: 2.375rem;
     max-width: var(--measure);
   }
 
@@ -58,7 +55,6 @@ const { steps, closing } = Astro.props;
     counter-increment: loop-step;
   }
 
-  /* Step number: the order is a real sequence, so it is shown. */
   .loop__step::before {
     content: counter(loop-step);
     grid-column: 1;
@@ -68,20 +64,21 @@ const { steps, closing } = Astro.props;
     place-items: center;
     width: var(--loop-marker);
     height: var(--loop-marker);
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-tag);
-    background-color: var(--color-page);
-    color: var(--color-ink);
-    font-weight: 750;
+    border: var(--border-width) solid color-mix(in srgb, var(--color-accent-line) 28%, transparent);
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-on-accent-soft);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
   }
 
-  /* Decorative connector between the numbers. */
   .loop__step:not(:last-child)::after {
     content: '';
     position: absolute;
     inset-block: var(--loop-marker) 0;
     inset-inline-start: calc(var(--loop-marker) / 2);
-    border-inline-start: var(--border-width) solid var(--color-rule);
+    border-inline-start: var(--border-width) solid var(--color-rule-strong);
   }
 
   .loop__name {
@@ -89,12 +86,13 @@ const { steps, closing } = Astro.props;
     display: inline-flex;
     align-items: center;
     justify-self: start;
-    min-height: var(--touch-target);
-    font-weight: 700;
+    min-height: var(--loop-marker);
+    font-weight: 650;
   }
 
   .loop__text {
     grid-column: 2;
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
   }
 
@@ -104,12 +102,14 @@ const { steps, closing } = Astro.props;
     align-items: flex-start;
     padding-block-start: var(--space-s);
     border-block-start: var(--border-width) solid var(--color-rule);
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
   }
 
   .loop__return-icon {
     flex: none;
     display: inline-flex;
-    padding-block-start: 0.2em;
+    padding-block-start: 0.15em;
     color: var(--color-link);
   }
 </style>

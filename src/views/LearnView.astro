@@ -34,7 +34,7 @@ const lessons = await getLessons(locale);
           const href = lessonPath(locale, slug);
           const orderText = formatNumber(entry.data.order, locale);
           return (
-            <li class="package-card bevel">
+            <li class="package-card">
               <div class="package-card__meta">
                 <span class="package-chip package-chip--number">{l.list.packageNumber(orderText)}</span>
                 <span class="package-chip package-chip--level">
@@ -65,7 +65,7 @@ const lessons = await getLessons(locale);
                   ))}
                 </ul>
                 <p class="package-card__action">
-                  <Button href={href} variant="primary">
+                  <Button href={href} variant="primary" icon="arrow-right" iconPosition="end">
                     {l.list.openCta}
                   </Button>
                 </p>
@@ -85,7 +85,7 @@ const lessons = await getLessons(locale);
       {
         l.howToUse.steps.map((step, index) => (
           <li class="howto-step">
-            <span class="howto-step__num" aria-hidden="true">{formatNumber(index + 1, locale)}</span>
+            <span class="howto-step__num" aria-hidden="true">{`0${formatNumber(index + 1, locale)}`}</span>
             <h3>{step.title}</h3>
             <p>{step.body}</p>
           </li>
@@ -119,11 +119,19 @@ const lessons = await getLessons(locale);
   .package-card {
     display: grid;
     gap: var(--space-m);
-    padding: clamp(var(--space-m), 4vw, var(--space-xl));
+    padding: clamp(1.375rem, 3.5vw, 2.25rem);
     border: var(--border-width) solid var(--color-rule);
-    border-inline-start: 4px solid var(--color-accent-line);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .package-card:hover {
+    border-color: var(--color-rule-strong);
+    box-shadow: var(--shadow-card-hover);
   }
 
   .package-card > * {
@@ -134,32 +142,35 @@ const lessons = await getLessons(locale);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2xs);
+    gap: 0.4375rem;
   }
 
   .package-chip {
-    display: inline-block;
-    padding: 0.125rem 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.6875rem;
     border: var(--border-width) solid transparent;
-    border-radius: var(--radius-tag);
-    font-size: var(--step--1);
-    font-weight: 700;
-    line-height: 1.45;
+    border-radius: var(--radius-pill);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   .package-chip--number {
-    border-color: var(--color-ink-soft);
+    background-color: var(--color-code-bg);
+    border-color: var(--color-rule-strong);
     color: var(--color-ink);
   }
 
   .package-chip--level {
     background-color: var(--color-accent-soft);
-    border-color: var(--color-accent-line);
-    color: var(--color-ink);
+    border-color: color-mix(in srgb, var(--color-accent-line) 28%, transparent);
+    color: var(--color-on-accent-soft);
   }
 
   .package-card__title {
     font-size: var(--step-3);
+    letter-spacing: -0.025em;
     max-width: var(--measure);
   }
 
@@ -170,12 +181,11 @@ const lessons = await getLessons(locale);
 
   .package-card__title a:hover {
     color: var(--color-link);
-    text-decoration: none;
   }
 
   .package-card__summary {
     max-width: var(--measure);
-    font-size: var(--step-1);
+    font-size: var(--step-0);
     color: var(--color-ink-soft);
   }
 
@@ -183,12 +193,19 @@ const lessons = await getLessons(locale);
     display: grid;
     gap: var(--space-2xs);
     max-width: var(--measure);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+    font-size: var(--step--1);
   }
 
   .package-card__label {
-    font-size: var(--step--1);
-    font-weight: 700;
-    color: var(--color-ink);
+    font-size: 0.78125rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-ink-soft);
   }
 
   .package-card__objectives ul {
@@ -202,7 +219,7 @@ const lessons = await getLessons(locale);
   .package-card__footer {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-m);
     padding-block-start: var(--space-s);
@@ -212,19 +229,20 @@ const lessons = await getLessons(locale);
   .package-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2xs);
+    gap: 0.375rem;
     list-style: none;
     padding: 0;
   }
 
   .package-tag {
     display: inline-block;
-    padding: 0.125rem 0.5rem;
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-tag);
-    font-size: var(--step--1);
-    font-weight: 600;
-    line-height: 1.45;
+    padding: 0.1875rem 0.625rem;
+    border: var(--border-width) solid var(--color-rule-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-code-bg);
+    font-size: 0.78125rem;
+    font-weight: 550;
+    line-height: 1.4;
   }
 
   .package-card__action {
@@ -233,37 +251,48 @@ const lessons = await getLessons(locale);
 
   .learn-howto {
     display: grid;
-    gap: var(--space-l);
+    gap: var(--space-xl);
   }
 
   .howto-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: var(--space-l);
+    gap: var(--space-m);
     list-style: none;
     padding: 0;
   }
 
   .howto-step {
-    display: grid;
-    align-content: start;
-    gap: var(--space-2xs);
-    padding-block-start: var(--space-s);
-    border-block-start: 2px solid var(--color-accent-line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
   }
 
   .howto-step__num {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 0.1875rem 0.5625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule);
     font-family: var(--font-mono);
-    font-size: var(--step--1);
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 650;
     color: var(--color-ink-soft);
   }
 
   .howto-step h3 {
     font-size: var(--step-1);
+    font-weight: 650;
   }
 
   .howto-step p {
+    font-size: var(--step--1);
+    line-height: 1.55;
     color: var(--color-ink-soft);
   }
 </style>

@@ -1,8 +1,7 @@
 ---
 /**
- * Community moderation (noindex). Only accounts listed in public.admins can use it: the page asks
- * public.is_admin() and the database refuses everything else anyway (RLS and the review function).
- * Without a stored session the Supabase SDK is not loaded. Logic: src/scripts/admin.ts.
+ * Community moderation Workspace (noindex). Only accounts in public.admins can operate it.
+ * Without a stored session the Supabase SDK is never loaded. Logic: src/scripts/admin.ts.
  */
 import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
@@ -16,9 +15,9 @@ const a = t.community.admin;
 const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'generic' ? t.lab.extras.adapt.genericTarget : p.name]));
 ---
 
-<PageHeader title={a.title} lead={a.lead} />
+<PageHeader title={a.title} lead={a.lead} workspace />
 
-<Section>
+<Section workspace>
   <div
     class="admin"
     data-admin
@@ -28,23 +27,28 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
     data-date-locale={intlLocale[locale]}
     data-configured={supabaseConfig ? 'on' : 'off'}
   >
-    <p class="nojs-only">{t.auth.noScript}</p>
-    <p class="admin__note js-only" data-admin-checking>{a.checking}</p>
-    <div data-admin-signed-out hidden>
+    <p class="admin__state-card nojs-only">{t.auth.noScript}</p>
+    <p class="admin__state-card js-only" data-admin-checking>{a.checking}</p>
+
+    <div class="admin__state-card" data-admin-signed-out hidden>
       <p>{a.signedOut}</p>
-      <p><a class="btn btn--primary" href={pathTo('login', locale)}>{a.login}</a></p>
+      <p><a class="btn btn--primary btn--sm" href={pathTo('login', locale)}>{a.login}</a></p>
     </div>
-    <p data-admin-denied hidden>{a.notAdmin}</p>
+
+    <p class="admin__state-card admin__state-card--denied" data-admin-denied hidden>{a.notAdmin}</p>
+
     <div class="admin__body" data-admin-body hidden>
-      <div class="field admin__filter">
-        <label class="field__label" for="admin-filter">{a.filter}</label>
-        <select class="input" id="admin-filter" data-admin-filter>
-          <option value="pending">{a.filters.pending}</option>
-          <option value="approved">{a.filters.approved}</option>
-          <option value="rejected">{a.filters.rejected}</option>
-        </select>
+      <div class="admin__toolbar">
+        <div class="field admin__filter">
+          <label class="field__label" for="admin-filter">{a.filter}</label>
+          <select class="input" id="admin-filter" data-admin-filter>
+            <option value="pending">{a.filters.pending}</option>
+            <option value="approved">{a.filters.approved}</option>
+            <option value="rejected">{a.filters.rejected}</option>
+          </select>
+        </div>
+        <p class="admin__status" role="status" data-admin-status></p>
       </div>
-      <p class="admin__status" role="status" data-admin-status></p>
       <ol class="admin__list" data-admin-list></ol>
     </div>
   </div>
@@ -57,15 +61,52 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
 </script>
 
 <style is:global>
-  /* Global: the review cards are built by src/scripts/admin.ts. Classes start with admin. */
   .admin,
   .admin__body {
     display: grid;
     gap: var(--space-m);
   }
 
+  .admin__state-card {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    max-width: 36rem;
+  }
+
+  .admin__state-card--denied {
+    border-color: color-mix(in srgb, var(--color-error) 35%, var(--color-rule));
+    background-color: var(--color-error-soft);
+    font-weight: 600;
+  }
+
+  .admin__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: 1.125rem 1.375rem;
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
   .admin__filter {
-    max-width: 20rem;
+    flex: 1 1 16rem;
+    max-width: 22rem;
+  }
+
+  .admin__status {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-success);
   }
 
   .admin__status:empty {
@@ -84,27 +125,38 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
     list-style: none;
   }
 
+  .admin__list > li:not(.admin-card) {
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    color: var(--color-ink-soft);
+  }
+
   .admin-card {
     display: grid;
-    gap: var(--space-xs);
-    padding: var(--space-m);
+    gap: var(--space-s);
+    padding: 1.375rem 1.5rem;
     background-color: var(--color-surface);
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-card);
   }
 
   .admin-card h2 {
-    font-size: var(--step-1);
+    font-size: 1.1875rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
   .admin-card__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-m);
+    gap: 0.25rem var(--space-m);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--step--1);
+    font-size: 0.8125rem;
     color: var(--color-ink-soft);
   }
 
@@ -112,13 +164,15 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
     margin: 0;
     max-height: 24rem;
     overflow: auto;
-    padding: var(--space-s);
+    padding: 1rem 1.125rem;
     font-family: var(--font-mono);
-    font-size: var(--step--1);
+    font-size: 0.84375rem;
+    line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     color: var(--color-code-text);
     background-color: var(--color-code-bg);
+    border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-control);
   }
 

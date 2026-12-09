@@ -17,17 +17,13 @@ const r = t.library.results;
 const taxonomy = t.common.taxonomy;
 const { entries } = Astro.props;
 
-// Offer only the values that at least one prompt uses, in taxonomy order.
 const techniques = TECHNIQUES.filter((id) => entries.some((entry) => entry.data.techniques.includes(id)));
 const useCases = USE_CASES.filter((id) => entries.some((entry) => entry.data.useCase === id));
 const levels = LEVELS.filter((id) => entries.some((entry) => entry.data.level === id));
 const summary = formatCount(r.summaryAll, { total: entries.length });
 
-// Option labels carry the number of prompts with that value (across the whole library).
 const count = (test: (entry: PromptEntry) => boolean) => entries.filter(test).length;
 const withCount = (label: string, n: number) => `${label} (${n})`;
-// The tested filter is offered only once at least one prompt has a recorded test; before that it
-// could only ever show an empty list.
 const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).length;
 ---
 
@@ -39,24 +35,48 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
   data-summary-filtered={r.summaryFiltered}
 >
   <form class="library__filters" role="search" aria-label={f.formLabel} data-library-form hidden>
-    <div class="field library__search">
-      <label class="field__label" for="library-q">{f.search}</label>
-      <p class="field__hint" id="library-q-hint">{f.searchHint}</p>
-      <div class="library__search-box">
-        <span class="library__search-icon"><Icon name="search" size={18} /></span>
-        <input
-          class="input library__search-input"
-          type="search"
-          id="library-q"
-          name="q"
-          maxlength={QUERY_MAX_LENGTH}
-          autocomplete="off"
-          spellcheck="false"
-          placeholder={f.searchPlaceholder}
-          aria-describedby="library-q-hint"
-          data-filter="q"
-        />
+    <div class="library__search-row">
+      <div class="field library__search">
+        <label class="field__label" for="library-q">{f.search}</label>
+        <p class="field__hint" id="library-q-hint">{f.searchHint}</p>
+        <div class="library__search-box">
+          <span class="library__search-icon"><Icon name="search" size={18} /></span>
+          <input
+            class="input library__search-input"
+            type="search"
+            id="library-q"
+            name="q"
+            maxlength={QUERY_MAX_LENGTH}
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={f.searchPlaceholder}
+            aria-describedby="library-q-hint"
+            data-filter="q"
+          />
+        </div>
       </div>
+
+      <div class="library__actions">
+        <button type="button" class="btn btn--ghost btn--sm" data-library-clear>
+          <Icon name="reset" size={15} />
+          {f.clear}
+        </button>
+      </div>
+    </div>
+
+    {/* Category / use-case pills synchronized bidirectionally with the useCase select & URL query */}
+    <div class="library__pills" role="group" aria-label={f.useCase}>
+      <button type="button" class="library__pill" data-use-case-pill="" aria-pressed="true">
+        {f.allUseCases}
+      </button>
+      {
+        useCases.map((id) => (
+          <button type="button" class="library__pill" data-use-case-pill={id} aria-pressed="false">
+            <span>{taxonomy.useCases[id].label}</span>
+            <span class="library__pill-count">{count((entry) => entry.data.useCase === id)}</span>
+          </button>
+        ))
+      }
     </div>
 
     <div class="library__selects">
@@ -104,20 +124,15 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
       testedCount > 0 && (
         <label class="library__check">
           <input type="checkbox" name="test" value="1" data-filter="tested" />
-          {withCount(f.testedOnly, testedCount)}
+          <span>{withCount(f.testedOnly, testedCount)}</span>
         </label>
       )
     }
-
-    <div class="library__actions">
-      <button type="button" class="btn btn--ghost btn--sm" data-library-clear>
-        <Icon name="reset" size={16} />
-        {f.clear}
-      </button>
-    </div>
   </form>
 
-  <p class="library__summary" role="status" data-library-summary>{summary}</p>
+  <div class="library__bar">
+    <p class="library__summary" role="status" data-library-summary>{summary}</p>
+  </div>
 
   <h2 class="visually-hidden" id="library-results-heading">{r.heading}</h2>
   <ul class="library__grid" aria-labelledby="library-results-heading" data-library-list>
@@ -132,8 +147,8 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
 
   <div class="library__empty" data-library-empty hidden>
     <p class="library__empty-title">{r.emptyTitle}</p>
-    <p>{r.emptyBody}</p>
-    <button type="button" class="btn btn--secondary" data-library-clear>{f.clear}</button>
+    <p class="muted">{r.emptyBody}</p>
+    <button type="button" class="btn btn--primary btn--sm" data-library-clear>{f.clear}</button>
   </div>
 </div>
 
@@ -150,10 +165,24 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
   .library__filters {
     display: grid;
     gap: var(--space-m);
-    padding: var(--space-m);
+    padding: clamp(1.125rem, 2.5vw, 1.5rem);
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .library__search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .library__search {
+    flex: 1 1 22rem;
+    min-width: 0;
   }
 
   .library__search-box {
@@ -163,7 +192,7 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
   .library__search-icon {
     position: absolute;
     inset-block: 0;
-    inset-inline-start: 0.75rem;
+    inset-inline-start: 0.875rem;
     display: flex;
     align-items: center;
     color: var(--color-ink-soft);
@@ -171,8 +200,52 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
   }
 
   .library__search-input {
-    padding-inline-start: 2.5rem;
-    font-size: var(--step-1);
+    padding-inline-start: 2.625rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--step-0);
+  }
+
+  .library__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4375rem;
+  }
+
+  .library__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0.3125rem 0.8125rem;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    font-weight: 550;
+    line-height: 1.2;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .library__pill:hover {
+    background-color: var(--color-hover-surface);
+    border-color: var(--color-ink-soft);
+  }
+
+  .library__pill[aria-pressed='true'] {
+    background-color: var(--color-button-bg);
+    border-color: var(--color-cta-border);
+    color: var(--color-button-text);
+    font-weight: 600;
+  }
+
+  .library__pill-count {
+    font-size: 0.75rem;
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
   }
 
   .library__selects {
@@ -194,46 +267,71 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
-    min-height: var(--touch-target);
+    min-height: 2.5rem;
+    font-size: var(--step--1);
     font-weight: 600;
     cursor: pointer;
   }
 
   .library__check input {
-    width: 1.125rem;
-    height: 1.125rem;
-    accent-color: var(--color-accent-line);
+    width: 1.0625rem;
+    height: 1.0625rem;
+    accent-color: var(--color-accent);
+  }
+
+  .library__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .library__summary {
+    font-size: var(--step--1);
     font-weight: 600;
     color: var(--color-ink-soft);
   }
 
+  /* Responsive 1 -> 2 -> 3 column Studio card grid */
   .library__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-m);
     list-style: none;
     padding: 0;
   }
 
+  @media (min-width: 46rem) {
+    .library__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .library__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   .library__item {
+    display: grid;
     min-width: 0;
   }
 
   .library__empty {
     display: grid;
-    justify-items: start;
+    justify-items: center;
+    text-align: center;
     gap: var(--space-xs);
-    padding: var(--space-l);
-    border: var(--border-width) dashed var(--color-ink-soft);
+    padding: var(--space-2xl) var(--space-l);
+    border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 
   .library__empty-title {
     font-size: var(--step-1);
-    font-weight: 700;
+    font-weight: 650;
   }
 </style>
 
@@ -268,8 +366,8 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
     const level = form?.querySelector<HTMLSelectElement>('[data-filter="level"]');
     const sort = form?.querySelector<HTMLSelectElement>('[data-filter="sort"]');
     if (!form || !list || !summary || !empty || !query || !technique || !useCase || !level || !sort) return;
-    // Present only when at least one prompt has a test record.
     const tested = form.querySelector<HTMLInputElement>('[data-filter="tested"]');
+    const pills = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-use-case-pill]'));
 
     const allowed = {
       tested: tested !== null,
@@ -298,6 +396,13 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
     const total = cards.length;
     let announceTimer: number | undefined;
 
+    const syncPills = (selectedUseCase: string) => {
+      for (const pill of pills) {
+        const active = (pill.dataset.useCasePill ?? '') === selectedUseCase;
+        pill.setAttribute('aria-pressed', String(active));
+      }
+    };
+
     const readForm = (): LibraryState => ({
       q: query.value.trim().slice(0, QUERY_MAX_LENGTH),
       technique: technique.value,
@@ -314,9 +419,11 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
       level.value = state.level;
       if (tested) tested.checked = state.tested;
       sort.value = state.sort;
+      syncPills(state.useCase);
     };
 
     const render = (state: LibraryState, announceNow: boolean) => {
+      syncPills(state.useCase);
       const visible = filterAndSort(
         cards.map(({ item }) => item),
         state,
@@ -343,7 +450,6 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
       const url = `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`;
       window.history.replaceState(window.history.state, '', url);
 
-      // The language switcher keeps the filters, which mean the same in every locale. Free text does not.
       const shared = serializeLibraryState({ ...state, q: '' });
       document.querySelectorAll<HTMLAnchorElement>('[data-lang-switcher] a[hreflang]').forEach((link) => {
         const target = new URL(link.href);
@@ -357,8 +463,15 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
       render(readForm(), true);
     });
 
-    // Typing waits a moment before the result count is announced; selects announce at once.
     form.addEventListener('input', (event) => render(readForm(), event.target !== query));
+
+    for (const pill of pills) {
+      pill.addEventListener('click', () => {
+        const value = pill.dataset.useCasePill ?? '';
+        useCase.value = useCase.value === value && value !== '' ? '' : value;
+        render(readForm(), true);
+      });
+    }
 
     root.querySelectorAll('[data-library-clear]').forEach((button) =>
       button.addEventListener('click', () => {
@@ -368,7 +481,6 @@ const testedCount = (await Promise.all(entries.map(isTested))).filter(Boolean).l
       }),
     );
 
-    // Unknown or hostile URL values are dropped here and removed from the address bar.
     const initial = parseLibraryState(new URLSearchParams(window.location.search), allowed);
     writeForm(initial);
     form.hidden = false;

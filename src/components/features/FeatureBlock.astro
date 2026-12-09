@@ -13,44 +13,44 @@ const { id, title, status } = Astro.props;
 const headingId = `${id}-heading`;
 ---
 
-<section id={id} class="block" aria-labelledby={headingId}>
-  <h2 id={headingId} class="block__title">
-    {title}
-    {
-      status && (
-        <>
-          {' '}
-          <Badge status={status} class="block__badge" />
-        </>
-      )
-    }
+<section id={id} class="feature-card" aria-labelledby={headingId}>
+  <h2 id={headingId} class="feature-card__title">
+    <span>{title}</span>
+    {status && <Badge status={status} class="feature-card__badge" />}
   </h2>
-  <div class="block__body">
+  <div class="feature-card__body">
     <slot />
   </div>
 </section>
 
 <style>
-  .block {
+  .feature-card {
     min-width: 0;
+    padding: clamp(1.375rem, 3.5vw, 2rem);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 
-  .block__title {
+  .feature-card__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
     font-size: var(--step-3);
+    letter-spacing: -0.025em;
   }
 
-  /* The badge sits in the heading's text flow so the status is part of its name. */
-  .block__title :global(.block__badge) {
-    margin-inline-start: var(--space-3xs);
-    vertical-align: middle;
+  .feature-card__title :global(.feature-card__badge) {
     letter-spacing: normal;
   }
 
-  .block__body {
+  .feature-card__body {
     margin-block-start: var(--space-s);
   }
 
-  .block__body > :global(* + *) {
+  .feature-card__body > :global(* + *) {
     margin-block-start: var(--space-s);
   }
 </style>

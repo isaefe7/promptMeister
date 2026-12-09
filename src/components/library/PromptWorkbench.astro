@@ -95,7 +95,7 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
   }
 
   <div class="workbench__output">
-    <div class="workbench__panel bevel" role="group" aria-labelledby="workbench-prompt-heading">
+    <div class="workbench__panel" role="group" aria-labelledby="workbench-prompt-heading">
       <div class="workbench__bar">
         <h3 class="workbench__panel-title" id="workbench-prompt-heading">{w.promptHeading}</h3>
         <span class="workbench__count" data-workbench-count>{charCount}</span>
@@ -115,12 +115,14 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
         interactive
       />
     </div>
-    {variables.length > 0 && <p class="workbench__note">{w.placeholderNote}</p>}
-    <p class="workbench__lab js-only">
-      <Button href={labUrl} variant="secondary" size="sm">
-        {w.openInLab}
-      </Button>
-    </p>
+    <div class="workbench__footer">
+      {variables.length > 0 && <p class="workbench__note">{w.placeholderNote}</p>}
+      <p class="workbench__lab js-only">
+        <Button href={labUrl} variant="primary" size="sm" icon="arrow-right" iconPosition="end">
+          {w.openInLab}
+        </Button>
+      </p>
+    </div>
   </div>
 </div>
 
@@ -133,7 +135,7 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
 
   @media (min-width: 60rem) {
     .workbench:not(.workbench--static) {
-      grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+      grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
     }
   }
 
@@ -144,10 +146,16 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
   .workbench__form {
     display: grid;
     gap: var(--space-m);
+    padding: 1.375rem;
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 
   .workbench__subheading {
-    font-size: var(--step-1);
+    font-size: 1.0625rem;
+    font-weight: 650;
   }
 
   .workbench__example {
@@ -165,13 +173,21 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
     gap: var(--space-xs);
   }
 
-  .workbench__panel {
-    border-radius: var(--radius-panel);
-    background-color: var(--color-code-bg);
-    color: var(--color-code-text);
+  @media (min-width: 60rem) {
+    .workbench:not(.workbench--static) .workbench__output {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + var(--space-m));
+    }
   }
 
-  /* The panel is dark in both themes; the page focus colour is too dark on it in the light theme. */
+  .workbench__panel {
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
   .workbench__panel :focus-visible {
     outline-color: var(--color-code-focus);
   }
@@ -181,20 +197,22 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs) var(--space-s);
-    padding: var(--space-xs) calc(var(--bevel) + var(--space-s)) var(--space-xs) var(--space-m);
-    border-block-end: var(--border-width) solid var(--color-code-rule);
+    padding: 0.75rem 1.25rem;
+    border-block-end: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
   }
 
   .workbench__panel-title {
-    font-size: var(--step-0);
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--color-code-text);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
   }
 
   .workbench__count {
-    font-size: var(--step--1);
-    color: var(--color-code-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-soft);
   }
 
   .workbench__bar :global(.workbench__copy) {
@@ -202,7 +220,9 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
   }
 
   .workbench__panel :global(.workbench__text) {
-    padding: var(--space-m);
+    padding: 1.25rem;
+    background-color: var(--color-code-bg);
+    color: var(--color-code-text);
   }
 
   .workbench__panel :global(.prompt-text__line--heading) {
@@ -210,30 +230,42 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
   }
 
   .workbench__panel :global(.prompt-text__var) {
-    padding-inline: 0.2em;
-    border-radius: var(--radius-tag);
-    background-color: color-mix(in srgb, var(--color-code-bar) 22%, transparent);
+    padding-inline: 0.3em;
+    border-radius: 0.3rem;
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule-strong);
     color: var(--color-code-text);
-    text-decoration: none;
+    font-weight: 600;
   }
 
   .workbench__panel :global(.prompt-text__var[data-empty]) {
-    background-color: color-mix(in srgb, var(--color-code-accent) 16%, transparent);
-    color: var(--color-code-accent);
+    background-color: var(--color-accent-soft);
+    border-color: transparent;
+    color: var(--color-on-accent-soft);
+  }
+
+  .workbench__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    padding-block-start: var(--space-3xs);
   }
 
   .workbench__note {
-    font-size: var(--step--1);
+    font-size: 0.8125rem;
     color: var(--color-ink-soft);
   }
 
   .workbench__example--block {
     display: block;
     margin-block-start: var(--space-3xs);
-    padding: var(--space-2xs) var(--space-xs);
-    border-inline-start: 3px solid var(--color-rule);
-    background-color: var(--color-field);
-    font-size: var(--step--1);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-tag);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-code-bg);
+    font-size: 0.8125rem;
     font-weight: 500;
     white-space: pre-wrap;
   }
@@ -259,7 +291,6 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
       count.textContent = formatCount(countTemplate, { count: numbers.format(length) });
     };
 
-    // Values are written with textContent, so they always stay literal text.
     const fill = (name: string, value: string) => {
       const filled = value.trim() !== '';
       for (const span of spans) {
@@ -305,7 +336,6 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
       inputs[0]?.focus();
     });
 
-    // Browsers may restore field values when the visitor comes back to the page.
     sync();
   }
 

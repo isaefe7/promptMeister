@@ -1,6 +1,7 @@
 ---
 import { TOPIC_QUERY_PARAM } from '../components/contact/topics';
 import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
 import Section from '../components/ui/Section.astro';
 import { getDictionary, getLocale, pathTo, type Locale } from '../i18n';
@@ -17,7 +18,6 @@ const n = t.notFound;
 const links = [
   { href: pathTo('library', locale), label: t.common.nav.library, description: n.links.library.description },
   {
-    // Opens the contact form with "Hata bildirimi" preselected.
     href: `${pathTo('contact', locale)}?${TOPIC_QUERY_PARAM}=hata-bildirimi`,
     label: t.common.nav.contact,
     description: n.links.contact.description,
@@ -36,11 +36,12 @@ const links = [
   <ul class="notfound-links">
     {
       links.map((link) => (
-        <li class="notfound-link">
-          <a class="notfound-link__title" href={link.href}>
-            {link.label}
+        <li class="notfound-card">
+          <a class="notfound-card__title" href={link.href}>
+            <span>{link.label}</span>
+            <Icon name="arrow-right" size={16} />
           </a>
-          <p class="notfound-link__text">{link.description}</p>
+          <p class="notfound-card__text">{link.description}</p>
         </li>
       ))
     }
@@ -49,7 +50,7 @@ const links = [
 
 <style>
   .notfound-actions {
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--space-m);
   }
 
   .notfound-heading {
@@ -59,26 +60,56 @@ const links = [
   .notfound-links {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: var(--space-l) var(--space-xl);
+    gap: var(--space-m);
     margin-block-start: var(--space-l);
     padding: 0;
     list-style: none;
   }
 
-  .notfound-link {
+  .notfound-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-2xs);
     min-width: 0;
-    max-width: var(--measure);
+    padding: 1.375rem 1.5rem;
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
   }
 
-  .notfound-link__title {
+  .notfound-card:hover {
+    border-color: var(--color-rule-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .notfound-card__title {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
-    font-size: var(--step-1);
-    font-weight: 700;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    font-size: 1.125rem;
+    font-weight: 650;
+    color: var(--color-ink);
+    text-decoration: none;
   }
 
-  .notfound-link__text {
+  .notfound-card__title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .notfound-card:hover .notfound-card__title {
+    color: var(--color-link);
+  }
+
+  .notfound-card__text {
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
   }
 </style>

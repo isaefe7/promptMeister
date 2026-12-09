@@ -28,7 +28,7 @@ const contactPath = pathTo('contact', locale);
     <h2 id="about-problems-heading">{a.problems.heading}</h2>
     <p>{a.problems.intro}</p>
     <div class="about-pairs">
-      <div class="about-pairs__column">
+      <div class="about-pairs__card">
         <h3>{a.problems.problemsHeading}</h3>
         <dl class="term-list">
           {
@@ -41,7 +41,7 @@ const contactPath = pathTo('contact', locale);
           }
         </dl>
       </div>
-      <div class="about-pairs__column">
+      <div class="about-pairs__card">
         <h3>{a.problems.solutionsHeading}</h3>
         <dl class="term-list">
           {
@@ -75,10 +75,10 @@ const contactPath = pathTo('contact', locale);
 <Section tone="surface" labelledBy="about-principles-heading">
   <div class="about-block">
     <h2 id="about-principles-heading">{a.principles.heading}</h2>
-    <dl class="term-list term-list--grid">
+    <dl class="card-grid">
       {
         a.principles.items.map((item) => (
-          <div>
+          <div class="card-grid__item">
             <dt>{item.term}</dt>
             <dd>{item.description}</dd>
           </div>
@@ -117,10 +117,10 @@ const contactPath = pathTo('contact', locale);
   <div class="about-block">
     <h2 id="about-team-heading">{a.team.heading}</h2>
     <p>{a.team.intro}</p>
-    <dl class="term-list term-list--grid">
+    <dl class="card-grid">
       {
         a.team.roles.map((item) => (
-          <div>
+          <div class="card-grid__item">
             <dt>{item.term}</dt>
             <dd>{item.description}</dd>
           </div>
@@ -149,9 +149,9 @@ const contactPath = pathTo('contact', locale);
 </Section>
 
 <Section labelledBy="about-cta-heading">
-  <div class="about-block">
+  <div class="about-cta">
     <h2 id="about-cta-heading">{a.cta.heading}</h2>
-    <p>{a.cta.body}</p>
+    <p class="lead">{a.cta.body}</p>
     <p class="about-action">
       <Button href={contactPath} icon="mail">{a.cta.button}</Button>
     </p>
@@ -175,11 +175,11 @@ const contactPath = pathTo('contact', locale);
     margin-block-start: var(--space-xl);
   }
 
-  /* Standalone links: keep the 44px touch target. */
   .about-link {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
+    min-height: 2.5rem;
+    font-weight: 600;
   }
 
   .about-block p {
@@ -188,31 +188,34 @@ const contactPath = pathTo('contact', locale);
 
   .about-block > .about-pairs,
   .about-block > .term-list,
-  .about-block > .about-action {
+  .about-block > .card-grid {
     margin-block-start: var(--space-l);
   }
 
   .about-slogan {
-    font-weight: 750;
+    font-weight: 650;
   }
 
-  /* Problems and solutions side by side on wider screens. */
   .about-pairs {
     display: grid;
-    gap: var(--space-xl);
+    gap: var(--space-l);
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 52rem) {
     .about-pairs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .about-pairs__column {
+  .about-pairs__card {
     min-width: 0;
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
   }
 
-  .about-pairs__column > * + * {
+  .about-pairs__card > * + * {
     margin-block-start: var(--space-s);
   }
 
@@ -232,27 +235,64 @@ const contactPath = pathTo('contact', locale);
   }
 
   .term-list dt {
-    font-weight: 700;
+    font-weight: 650;
   }
 
   .term-list dd {
-    margin: 0;
-    margin-block-start: var(--space-3xs);
+    margin: 0.15rem 0 0;
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
   }
 
-  .term-list--grid {
-    max-width: none;
+  .card-grid {
+    display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    column-gap: var(--space-xl);
+    gap: var(--space-m);
+  }
+
+  .card-grid__item {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: 1.375rem;
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+  }
+
+  .card-grid__item dt {
+    font-weight: 650;
+  }
+
+  .card-grid__item dd {
+    margin: 0;
+    font-size: var(--step--1);
+    line-height: 1.52;
+    color: var(--color-ink-soft);
   }
 
   .about-steps {
     max-width: var(--measure);
-    padding-inline-start: 1.25em;
+    padding-inline-start: 1.3em;
   }
 
   .about-steps li + li {
     margin-block-start: var(--space-2xs);
+  }
+
+  .about-cta {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: var(--space-m);
+    padding: clamp(2rem, 5vw, 3.5rem);
+    border-radius: var(--radius-hero);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-hero);
+  }
+
+  .about-cta p {
+    margin-inline: auto;
   }
 </style>

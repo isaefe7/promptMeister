@@ -26,7 +26,6 @@ const hintId = `${id}-hint`;
 const errorId = `${id}-error`;
 const isEmail = type === 'email';
 const isText = type === 'text';
-// Typed identifiers: no spell check and no automatic capital letter on phone keyboards.
 const isIdentifier = control === 'nickname' || control === 'deleteConfirm';
 const toggleControls = [id, ...alsoControls].join(' ');
 ---
@@ -57,7 +56,7 @@ const toggleControls = [id, ...alsoControls].join(' ');
         data-password-toggle
       >
         <span class="auth-field__box" aria-hidden="true">
-          <Icon name="check" size={14} />
+          <Icon name="check" size={13} />
         </span>
         {showPasswordLabel}
       </button>
@@ -74,27 +73,25 @@ const toggleControls = [id, ...alsoControls].join(' ');
     min-width: 0;
   }
 
-  /* White writing areas in both themes (tokens.css); the border keeps the ≥ 3:1 field boundary. */
   .auth-field__input {
-    /* Built-in parts (Edge's reveal eye, autofill) follow the white field, not the dark page theme. */
-    color-scheme: light;
     background-color: var(--color-input-bg);
     color: var(--color-input-text);
     caret-color: var(--color-input-text);
   }
 
-  /* Neutral text instead of the link colour, so the toggle reads as a control, not a link. */
   .auth-field__toggle {
     justify-self: start;
-    padding-inline: 0;
-    color: var(--color-ink);
-    font-weight: 600;
+    min-height: 2.25rem;
+    padding-inline: 0.25rem;
+    color: var(--color-ink-soft);
+    font-size: var(--step--1);
+    font-weight: 550;
     text-decoration: none;
   }
 
   .auth-field__toggle:hover {
     background-color: transparent;
-    color: var(--color-link);
+    color: var(--color-ink);
     text-decoration: none;
   }
 
@@ -102,16 +99,18 @@ const toggleControls = [id, ...alsoControls].join(' ');
     border-color: var(--color-focus);
   }
 
-  /* A small white box that turns orange with a tick while the password is visible (state is also in aria-pressed). */
   .auth-field__box {
     display: inline-grid;
     place-items: center;
     width: 1.125rem;
     height: 1.125rem;
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-tag);
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: 0.3125rem;
     background-color: var(--color-input-bg);
-    color: var(--color-on-signup);
+    color: var(--color-button-text);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
   .auth-field__box :global(svg) {
@@ -119,8 +118,8 @@ const toggleControls = [id, ...alsoControls].join(' ');
   }
 
   .auth-field__toggle[aria-pressed='true'] .auth-field__box {
-    border-color: var(--color-signup);
-    background-color: var(--color-signup);
+    border-color: var(--color-button-bg);
+    background-color: var(--color-button-bg);
   }
 
   .auth-field__toggle[aria-pressed='true'] .auth-field__box :global(svg) {

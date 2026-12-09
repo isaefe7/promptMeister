@@ -94,8 +94,6 @@ const strings: AuthFormStrings = {
   server: a.server,
 };
 
-// Where Supabase links lead back to: the confirmation e-mail opens the login page,
-// the recovery e-mail opens the reset page. The script prefixes location.origin.
 const redirect =
   mode === 'signup' ? pathTo('login', locale) : mode === 'forgotPassword' ? pathTo('resetPassword', locale) : undefined;
 
@@ -104,7 +102,6 @@ const hasEmail = mode !== 'resetPassword';
 const hasPassword = mode !== 'forgotPassword';
 const newPassword = mode === 'signup' || mode === 'resetPassword';
 const prefix = `auth-${mode}`;
-// New passwords are typed twice; the show/hide toggle under the first field controls both.
 const confirmId = `${prefix}-password-confirm`;
 ---
 
@@ -117,7 +114,6 @@ const confirmId = `${prefix}-password-confirm`;
   data-redirect={redirect}
   data-strings={JSON.stringify(strings)}
 >
-  {/* Live regions exist from the start so screen readers pick up later changes. */}
   <div class="auth-alert" role="alert" data-server-error hidden>
     <Icon name="alert" size={20} />
     <p><span class="visually-hidden">{e.errorPrefix}</span>{' '}<span data-panel-text></span></p>
@@ -126,8 +122,6 @@ const confirmId = `${prefix}-password-confirm`;
 
   <p class="auth-form__note" data-auth-checking hidden>{mode === 'login' ? a.login.checking : a.resetPassword.checking}</p>
 
-  {/* method="post": even if a script fails after the form is shown, a password never ends up in the URL. */}
-  {/* The form stays hidden until the script below has wired it up. */}
   <form class="auth-form__form" method="post" novalidate data-auth-form hidden>
     <div
       class="error-summary"
@@ -227,7 +221,7 @@ const confirmId = `${prefix}-password-confirm`;
     }
 
     <div class="auth-form__actions">
-      <Button type="submit" variant={mode === 'signup' ? 'accent' : 'primary'} class="auth-form__submit" data-submit>
+      <Button type="submit" variant="primary" class="auth-form__submit" data-submit>
         <span data-submit-label>{submitLabels[mode].submit}</span>
       </Button>
     </div>
@@ -268,7 +262,7 @@ const confirmId = `${prefix}-password-confirm`;
         </div>
 
         <div class="auth-form__actions">
-          <Button type="submit" variant="accent" class="auth-form__submit" data-otp-submit>
+          <Button type="submit" variant="primary" class="auth-form__submit" data-otp-submit>
             <span data-otp-submit-label>{a.signup.otp.verify}</span>
           </Button>
         </div>
@@ -285,7 +279,6 @@ const confirmId = `${prefix}-password-confirm`;
     )
   }
 
-  {/* E-mail sent (password reset link). Focused when shown. */}
   <div class="auth-panel" tabindex="-1" data-auth-done hidden>
     {mode === 'signup' && <p class="auth-panel__title">{a.signup.successTitle}</p>}
     <p data-panel-text></p>
@@ -321,7 +314,6 @@ const confirmId = `${prefix}-password-confirm`;
 </div>
 
 <style>
-  /* Grid gap skips hidden and empty (display: none) children, so no stray spacing. */
   .auth-form {
     display: grid;
     gap: var(--space-m);
@@ -334,7 +326,7 @@ const confirmId = `${prefix}-password-confirm`;
 
   .auth-form__form {
     display: grid;
-    gap: var(--space-m);
+    gap: 1.125rem;
   }
 
   .auth-form__form > * {
@@ -347,33 +339,29 @@ const confirmId = `${prefix}-password-confirm`;
     color: var(--color-ink-soft);
   }
 
-  .auth-form__privacy a {
-    color: var(--color-link);
-  }
-
   .auth-form__login-options {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2xs) var(--space-s);
-    margin-block-start: calc(-1 * var(--space-3xs));
+    font-size: var(--step--1);
   }
 
   .auth-remember {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2xs);
-    min-height: var(--touch-target);
-    font-weight: 600;
+    gap: 0.4375rem;
+    min-height: 2.25rem;
+    font-weight: 550;
     cursor: pointer;
     user-select: none;
   }
 
   .auth-remember__input {
-    width: 1.125rem;
-    height: 1.125rem;
-    accent-color: var(--color-signup);
+    width: 1.0625rem;
+    height: 1.0625rem;
+    accent-color: var(--color-accent);
     cursor: pointer;
   }
 
@@ -381,18 +369,15 @@ const confirmId = `${prefix}-password-confirm`;
   .auth-panel__link {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
-    font-weight: 650;
+    min-height: 2.25rem;
+    font-weight: 600;
   }
 
-  /*
-   * Panels sit on tinted fills (apricot soft, or the field colour) where the link colour drops
-   * to 3.0-4.1:1. Main text colour keeps ≥ 7.9:1 in both themes.
-   */
   .auth-panel__link {
     color: var(--color-ink);
-    font-weight: 700;
-    text-decoration: none;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .auth-panel__link:hover {
@@ -400,7 +385,6 @@ const confirmId = `${prefix}-password-confirm`;
   }
 
   .auth-otp__input {
-    color-scheme: light;
     background-color: var(--color-input-bg);
     color: var(--color-input-text);
     caret-color: var(--color-input-text);
@@ -412,7 +396,7 @@ const confirmId = `${prefix}-password-confirm`;
   }
 
   .auth-otp__input::placeholder {
-    color: #9ca3af;
+    color: var(--color-ink-soft);
     font-weight: 500;
   }
 
@@ -426,6 +410,7 @@ const confirmId = `${prefix}-password-confirm`;
 
   .auth-form__actions {
     display: grid;
+    margin-block-start: 0.25rem;
   }
 
   .auth-form__actions :global(.auth-form__submit) {
@@ -436,10 +421,6 @@ const confirmId = `${prefix}-password-confirm`;
     cursor: progress;
   }
 
-  /*
-   * Empty status takes no space but stays rendered (not display: none), so screen readers
-   * keep watching it and announce the text set after a successful request.
-   */
   .auth-status:empty {
     position: absolute;
     width: 1px;
@@ -450,10 +431,12 @@ const confirmId = `${prefix}-password-confirm`;
 
   .auth-status {
     padding: var(--space-s) var(--space-m);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-success) 35%, transparent);
     border-inline-start: 4px solid var(--color-success);
-    border-radius: 0 var(--radius-control) var(--radius-control) 0;
-    background-color: var(--color-field);
-    font-weight: 650;
+    border-radius: var(--radius-control);
+    background-color: var(--color-success-soft);
+    font-size: var(--step--1);
+    font-weight: 600;
   }
 
   .auth-alert {
@@ -461,9 +444,10 @@ const confirmId = `${prefix}-password-confirm`;
     align-items: flex-start;
     gap: var(--space-xs);
     padding: var(--space-s) var(--space-m);
-    border: 2px solid var(--color-error);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-field);
+    border: 1.5px solid var(--color-error);
+    border-radius: var(--radius-control);
+    background-color: var(--color-error-soft);
+    font-size: var(--step--1);
     font-weight: 600;
   }
 
@@ -480,13 +464,14 @@ const confirmId = `${prefix}-password-confirm`;
 
   .error-summary {
     padding: var(--space-s) var(--space-m);
-    border: 2px solid var(--color-error);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-field);
+    border: 1.5px solid var(--color-error);
+    border-radius: var(--radius-control);
+    background-color: var(--color-error-soft);
+    font-size: var(--step--1);
   }
 
   .error-summary__title {
-    font-weight: 700;
+    font-weight: 650;
   }
 
   .error-summary__list {
@@ -494,14 +479,14 @@ const confirmId = `${prefix}-password-confirm`;
     padding-inline-start: 1.2em;
   }
 
-  /* Red on the field fill is only 3.7:1 in the light theme; the red border and title carry the state. */
   .error-summary__list :global(a) {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
+    min-height: 2.25rem;
     color: var(--color-ink);
-    font-weight: 700;
-    text-decoration: none;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .error-summary__list :global(a:hover) {
@@ -510,15 +495,18 @@ const confirmId = `${prefix}-password-confirm`;
 
   .auth-panel {
     padding: var(--space-s) var(--space-m);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-accent-line) 28%, transparent);
     border-inline-start: 4px solid var(--color-accent-line);
-    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    border-radius: var(--radius-control);
     background-color: var(--color-accent-soft);
+    font-size: var(--step--1);
     overflow-wrap: anywhere;
   }
 
   .auth-panel--warning {
+    border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
     border-inline-start-color: var(--color-warning);
-    background-color: var(--color-field);
+    background-color: var(--color-warning-soft);
   }
 
   .auth-panel > * + * {
@@ -526,7 +514,18 @@ const confirmId = `${prefix}-password-confirm`;
   }
 
   .auth-panel__title {
-    font-weight: 700;
+    font-weight: 650;
+  }
+
+  .auth-field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+  }
+
+  .auth-field__error :global(svg) {
+    flex: none;
+    margin-block-start: 0.2em;
   }
 </style>
 

@@ -14,9 +14,7 @@ const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const f = t.features;
 
-/** Order of the feature sections on the page. */
 const FEATURE_ORDER: FeatureKey[] = ['library', 'lab', 'arena', 'learn', 'qa', 'community'];
-/** Order of the learning loop; after the last step it starts again with the first. */
 const LOOP_ORDER: FeatureKey[] = ['learn', 'library', 'lab', 'arena', 'qa', 'community'];
 
 const featureList = FEATURE_ORDER.map((key) => ({ key, ...f.sections[key] }));
@@ -33,7 +31,6 @@ const tocItems = [
   { id: f.fairness.anchor, label: f.fairness.tocLabel },
 ];
 
-// The note about untested prompts is shown only while no prompt has a test record.
 const prompts = await getPrompts(locale);
 const showUntestedNote = prompts.length > 0 && !(await Promise.all(prompts.map(isTested))).some(Boolean);
 const libraryPath = pathTo('library', locale);
@@ -50,9 +47,9 @@ const communityPath = pathTo('community', locale);
 
 <Section>
   <div class="features-layout">
-    <div class="features-layout__aside">
+    <aside class="features-layout__aside">
       <TableOfContents title={f.tocTitle} items={tocItems} />
-    </div>
+    </aside>
 
     <div class="features-layout__content">
       {
@@ -66,25 +63,25 @@ const communityPath = pathTo('community', locale);
               ))}
             </ul>
             <h3>{f.labels.audience}</h3>
-            <p class="feature-text">{feature.audience}</p>
+            <p class="feature-text muted">{feature.audience}</p>
             {feature.key === 'library' && (
               <p class="feature-action">
-                <Button href={libraryPath}>{f.labels.libraryCta}</Button>
+                <Button href={libraryPath} icon="arrow-right" iconPosition="end">{f.labels.libraryCta}</Button>
               </p>
             )}
             {feature.key === 'learn' && (
               <p class="feature-action">
-                <Button href={learnPath}>{f.labels.learnCta}</Button>
+                <Button href={learnPath} icon="arrow-right" iconPosition="end">{f.labels.learnCta}</Button>
               </p>
             )}
             {feature.key === 'community' && (
               <p class="feature-action">
-                <Button href={communityPath}>{f.labels.communityCta}</Button>
+                <Button href={communityPath} icon="arrow-right" iconPosition="end">{f.labels.communityCta}</Button>
               </p>
             )}
             {feature.key === 'lab' && (
               <p class="feature-action">
-                <Button href={labPath}>{f.labels.labCta}</Button>
+                <Button href={labPath} icon="arrow-right" iconPosition="end">{f.labels.labCta}</Button>
               </p>
             )}
           </FeatureBlock>
@@ -139,41 +136,28 @@ const communityPath = pathTo('community', locale);
     min-width: 0;
   }
 
-  /* Two columns from 64rem: the table of contents sticks while the content scrolls. */
   @media (min-width: 64rem) {
     .features-layout {
-      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
       gap: var(--space-2xl);
     }
   }
 
-  .features-layout__aside {
-    padding-block-end: var(--space-l);
-    border-block-end: var(--border-width) solid var(--color-rule);
-  }
-
-  @media (min-width: 64rem) {
-    .features-layout__aside {
-      padding-block-end: 0;
-      border-block-end: 0;
-    }
-  }
-
-  .features-layout__content > :global(* + *) {
-    margin-block-start: var(--space-xl);
-    padding-block-start: var(--space-xl);
-    border-block-start: var(--border-width) solid var(--color-rule);
+  .features-layout__content {
+    display: grid;
+    gap: var(--space-l);
   }
 
   .features-layout__content h3 {
-    margin-block-start: var(--space-l);
-    font-size: var(--step-1);
+    margin-block-start: var(--space-m);
+    font-size: 1.0625rem;
+    font-weight: 650;
   }
 
   .feature-summary {
     max-width: var(--measure);
     font-size: var(--step-1);
-    line-height: 1.5;
+    line-height: 1.48;
   }
 
   .feature-text {
@@ -182,7 +166,7 @@ const communityPath = pathTo('community', locale);
 
   .feature-points {
     max-width: var(--measure);
-    padding-inline-start: 1.25em;
+    padding-inline-start: 1.3em;
   }
 
   .feature-points li + li {
@@ -190,7 +174,7 @@ const communityPath = pathTo('community', locale);
   }
 
   .features-layout__content .feature-action {
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--space-m);
   }
 
   .term-list {
@@ -208,11 +192,12 @@ const communityPath = pathTo('community', locale);
   }
 
   .term-list dt {
-    font-weight: 700;
+    font-weight: 650;
   }
 
   .term-list dd {
-    margin: 0;
+    margin: 0.15rem 0 0;
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
   }
 </style>

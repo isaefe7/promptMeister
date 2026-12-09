@@ -14,17 +14,19 @@ const t = getDictionary(locale);
 const prompts = await getPrompts(locale);
 ---
 
-<PageHeader title={t.library.title} lead={t.library.lead}>
+<PageHeader title={t.library.title} lead={t.library.lead} workspace>
   <p><Badge status="preview" /></p>
 </PageHeader>
 
-<Section>
+<Section workspace>
   <div class="library-page">
-    <Callout title={t.library.notice.title}>
-      <p>{(await anyTested(locale)) ? t.library.notice.bodyTested : t.library.notice.body}</p>
-    </Callout>
-    <RecommendedStart entries={prompts} />
-    <TechniqueGlossary techniques={prompts.flatMap((entry) => entry.data.techniques)} />
+    <div class="library-page__top">
+      <Callout title={t.library.notice.title} class="library-page__callout">
+        <p>{(await anyTested(locale)) ? t.library.notice.bodyTested : t.library.notice.body}</p>
+      </Callout>
+      <RecommendedStart entries={prompts} />
+    </div>
+    <TechniqueGlossary techniques={prompts.flatMap((entry) => entry.data.techniques)} class="library-page__glossary" />
     <LibraryBrowser entries={prompts} />
   </div>
 </Section>
@@ -37,5 +39,22 @@ const prompts = await getPrompts(locale);
 
   .library-page > * {
     min-width: 0;
+  }
+
+  .library-page__top {
+    display: grid;
+    gap: var(--space-m);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .library-page__top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+  }
+
+  .library-page :global(.library-page__callout),
+  .library-page :global(.library-page__glossary) {
+    max-width: none;
   }
 </style>

@@ -1,4 +1,9 @@
 ---
+/**
+ * Displays recorded prompt test evidence.
+ * Security contract: record.input and run.output are untrusted data and MUST remain literal plain text inside <pre>
+ * (never rendered as HTML or Markdown).
+ */
 import { getDictionary, getLocale } from '../../i18n';
 import { formatDate, formatNumber, isoDate } from '../../lib/format';
 import { lastTestDateOf, type ShownRecord } from '../../lib/prompt-evidence';
@@ -21,7 +26,7 @@ const TRUNCATED = new Set(['length', 'max_tokens', 'MAX_TOKENS']);
 
 {
   records.length === 0 ? (
-    <div class="tests">
+    <div class="tests tests--empty">
       <p class="tests__status">{copy.untested}</p>
       <p>{copy.willRecord}</p>
       <ul class="tests__list">
@@ -80,7 +85,7 @@ const TRUNCATED = new Set(['length', 'max_tokens', 'MAX_TOKENS']);
           </tbody>
         </table>
       </div>
-      <p class="muted">{copy.notSent} {copy.tokenHint}</p>
+      <p class="muted tests__note">{copy.notSent} {copy.tokenHint}</p>
       {records.map((item) => (
         <details class="tests__evidence">
           <summary>{fill(copy.showRun, { model: modelName(item), count: item.record.runs.length })}</summary>
@@ -118,16 +123,25 @@ const TRUNCATED = new Set(['length', 'max_tokens', 'MAX_TOKENS']);
 }
 
 <style>
-  .tests > * + * {
-    margin-block-start: var(--space-xs);
+  .tests {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .tests--empty {
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+    font-size: var(--step--1);
   }
 
   .tests__status {
-    font-weight: 700;
+    font-weight: 650;
   }
 
   .tests__list {
-    padding-inline-start: 1.4em;
+    padding-inline-start: 1.35em;
     max-width: var(--measure);
   }
 
@@ -138,6 +152,10 @@ const TRUNCATED = new Set(['length', 'max_tokens', 'MAX_TOKENS']);
   .tests__scroll {
     max-width: 100%;
     overflow-x: auto;
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+    padding: var(--space-s);
   }
 
   .tests__table {
@@ -148,13 +166,13 @@ const TRUNCATED = new Set(['length', 'max_tokens', 'MAX_TOKENS']);
 
   .tests__table caption {
     text-align: start;
-    font-weight: 700;
+    font-weight: 650;
     padding-block-end: var(--space-2xs);
   }
 
   .tests__table th,
   .tests__table td {
-    padding: var(--space-2xs) var(--space-xs);
+    padding: 0.5rem 0.625rem;
     border-block-end: var(--border-width) solid var(--color-rule);
     text-align: start;
     vertical-align: top;
@@ -167,17 +185,24 @@ const TRUNCATED = new Set(['length', 'max_tokens', 'MAX_TOKENS']);
 
   .tests__stale {
     color: var(--color-warning);
-    font-weight: 700;
+    font-weight: 650;
+  }
+
+  .tests__note {
+    font-size: 0.8125rem;
   }
 
   .tests__evidence {
-    border-block-start: var(--border-width) solid var(--color-rule);
-    padding-block-start: var(--space-xs);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
   }
 
   .tests__evidence summary {
     cursor: pointer;
-    font-weight: 700;
+    font-weight: 650;
+    font-size: var(--step--1);
   }
 
   .tests__evidence > * + * {
@@ -185,17 +210,19 @@ const TRUNCATED = new Set(['length', 'max_tokens', 'MAX_TOKENS']);
   }
 
   .tests__evidence-heading {
-    font-size: var(--step-0);
+    font-size: 0.9375rem;
   }
 
   .tests__output {
     margin: 0;
-    padding: var(--space-xs);
+    padding: var(--space-s);
     font-family: var(--font-mono);
-    font-size: var(--step--1);
+    font-size: 0.84375rem;
+    line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    background: var(--color-code-bg);
+    background-color: var(--color-code-bg);
+    border: var(--border-width) solid var(--color-rule);
     color: var(--color-code-text);
     border-radius: var(--radius-control);
     max-block-size: 32rem;

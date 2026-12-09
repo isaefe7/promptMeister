@@ -541,26 +541,28 @@ const strings: AccountStrings = {
 
 <style>
   .account {
-    padding-block: var(--space-xl) var(--space-section);
+    padding-block: clamp(2rem, 4vw, 3.5rem) var(--space-section);
   }
 
   .account__inner {
     display: grid;
     gap: var(--space-l);
-    max-width: 52rem;
+    max-width: 56rem;
   }
 
   .account__header {
     display: grid;
-    gap: var(--space-2xs);
+    gap: 0.375rem;
   }
 
   .account__header h1 {
-    font-size: var(--step-4);
+    font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+    letter-spacing: -0.03em;
   }
 
   .account__lead,
   .account__note {
+    font-size: var(--step--1);
     color: var(--color-ink-soft);
   }
 
@@ -579,22 +581,29 @@ const strings: AccountStrings = {
   .account-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2xs);
-    padding: var(--space-2xs);
+    gap: 0.25rem;
+    padding: 0.375rem;
     border: var(--border-width) solid var(--color-rule);
-    border-radius: var(--radius-panel);
+    border-radius: var(--radius-pill);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  @media (max-width: 44rem) {
+    .account-nav {
+      border-radius: var(--radius-panel);
+    }
   }
 
   .account-nav__link {
     display: inline-flex;
     align-items: center;
     min-height: 2.375rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--radius-control);
-    color: var(--color-ink);
-    font-size: var(--step--1);
-    font-weight: 650;
+    padding: 0.35rem 0.875rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-ink-soft);
+    font-size: 0.84375rem;
+    font-weight: 600;
     text-decoration: none;
     transition:
       background-color var(--duration-fast) var(--ease-out),
@@ -602,7 +611,7 @@ const strings: AccountStrings = {
   }
 
   .account-nav__link:hover {
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-hover-surface);
     color: var(--color-ink);
   }
 
@@ -611,13 +620,19 @@ const strings: AccountStrings = {
     color: var(--color-error);
   }
 
+  .account-nav__link--danger:hover {
+    background-color: var(--color-error-soft);
+    color: var(--color-error);
+  }
+
   .account-card {
     display: grid;
     gap: var(--space-m);
-    padding: clamp(var(--space-s), 5vw, var(--space-l));
+    padding: clamp(1.25rem, 4vw, 2rem);
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 
   .account-card h2 {
@@ -727,9 +742,8 @@ const strings: AccountStrings = {
     font-family: var(--font-mono);
   }
 
-  /* High-contrast input fields matching AuthField */
   .account-input {
-    background-color: light-dark(var(--color-page), var(--color-code-bg));
+    background-color: var(--color-field);
   }
 
   .account-bio.input {
@@ -762,30 +776,31 @@ const strings: AccountStrings = {
   .account-chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2xs);
+    gap: 0.4375rem;
     min-height: 2.5rem;
-    padding: 0.375rem 0.75rem;
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-control);
-    background-color: var(--color-page);
+    padding: 0.375rem 0.875rem;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
     font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 550;
     cursor: pointer;
     user-select: none;
     transition:
       background-color var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out);
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .account-chip:hover {
-    background-color: var(--color-accent-soft);
-    border-color: var(--color-accent-line);
+    background-color: var(--color-hover-surface);
+    border-color: var(--color-ink-soft);
   }
 
   .account-chip input {
     width: 1rem;
     height: 1rem;
-    accent-color: var(--color-signup);
+    accent-color: var(--color-accent);
     cursor: pointer;
   }
 
@@ -793,6 +808,8 @@ const strings: AccountStrings = {
     .account-chip:has(input:checked) {
       background-color: var(--color-accent-soft);
       border-color: var(--color-accent-line);
+      color: var(--color-on-accent-soft);
+      font-weight: 600;
     }
   }
 
@@ -812,7 +829,7 @@ const strings: AccountStrings = {
     width: 1.125rem;
     height: 1.125rem;
     margin-block-start: 0.2rem;
-    accent-color: var(--color-signup);
+    accent-color: var(--color-accent);
     cursor: pointer;
   }
 
@@ -845,15 +862,18 @@ const strings: AccountStrings = {
     cursor: progress;
   }
 
-  /* Outline button in the error colour (≥ 4.5:1 on the card in both themes). */
+  /* Destructive outline pill button (>= 4.94:1 contrast on card in both themes). */
   .account-danger {
+    border-radius: var(--radius-pill);
     border-color: var(--color-error);
-    background-color: transparent;
+    background-color: var(--color-error-soft);
     color: var(--color-error);
   }
 
   .account-danger:hover {
-    background-color: var(--color-field);
+    background-color: var(--color-error);
+    border-color: var(--color-error);
+    color: var(--color-white);
   }
 
   .account-alert {
@@ -861,9 +881,10 @@ const strings: AccountStrings = {
     align-items: flex-start;
     gap: var(--space-xs);
     padding: var(--space-s) var(--space-m);
-    border: 2px solid var(--color-error);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-field);
+    border: 1.5px solid var(--color-error);
+    border-radius: var(--radius-control);
+    background-color: var(--color-error-soft);
+    font-size: var(--step--1);
     font-weight: 600;
   }
 
@@ -878,7 +899,6 @@ const strings: AccountStrings = {
     overflow-wrap: anywhere;
   }
 
-  /* Empty status takes no space but stays rendered, so screen readers keep watching it. */
   .account-status:empty {
     position: absolute;
     width: 1px;
@@ -889,21 +909,24 @@ const strings: AccountStrings = {
 
   .account-status {
     padding: var(--space-s) var(--space-m);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-success) 35%, transparent);
     border-inline-start: 4px solid var(--color-success);
-    border-radius: 0 var(--radius-control) var(--radius-control) 0;
-    background-color: var(--color-field);
-    font-weight: 650;
+    border-radius: var(--radius-control);
+    background-color: var(--color-success-soft);
+    font-size: var(--step--1);
+    font-weight: 600;
   }
 
   .error-summary {
     padding: var(--space-s) var(--space-m);
-    border: 2px solid var(--color-error);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-field);
+    border: 1.5px solid var(--color-error);
+    border-radius: var(--radius-control);
+    background-color: var(--color-error-soft);
+    font-size: var(--step--1);
   }
 
   .error-summary__title {
-    font-weight: 700;
+    font-weight: 650;
   }
 
   .error-summary__list {
@@ -914,10 +937,11 @@ const strings: AccountStrings = {
   .error-summary__list :global(a) {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
+    min-height: 2.25rem;
     color: var(--color-ink);
-    font-weight: 700;
-    text-decoration: none;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .error-summary__list :global(a:hover) {
