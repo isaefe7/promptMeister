@@ -26,7 +26,7 @@ const {
   class: className,
   id,
 } = Astro.props;
-const iconSize = size === 'sm' ? 16 : 18;
+const iconSize = size === 'sm' ? 15 : 17;
 ---
 
 <span class:list={['copy', `copy--${variant}`, className]}>
@@ -57,9 +57,13 @@ const iconSize = size === 'sm' ? 16 : 18;
     gap: var(--space-3xs) var(--space-2xs);
   }
 
-  /* The button does nothing without JavaScript, so it is not shown then. */
   :global(html:not(.js)) .copy {
     display: none;
+  }
+
+  .copy__button[data-state='copied'] {
+    border-color: var(--color-success);
+    color: var(--color-success);
   }
 
   .copy__error {
@@ -67,10 +71,6 @@ const iconSize = size === 'sm' ? 16 : 18;
     font-size: var(--step--1);
     font-weight: 600;
     color: var(--color-error);
-  }
-
-  .copy--on-dark .copy__error {
-    color: var(--color-code-accent);
   }
 
   .copy__icon {
@@ -103,7 +103,6 @@ const iconSize = size === 'sm' ? 16 : 18;
   function announce(button: HTMLButtonElement, message: string) {
     const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
     if (!status) return;
-    // Clear first so the same message is announced again on repeated clicks.
     status.textContent = '';
     window.setTimeout(() => {
       status.textContent = message;
@@ -132,7 +131,6 @@ const iconSize = size === 'sm' ? 16 : 18;
         announce(button, button.dataset.copiedLabel ?? '');
         timer = window.setTimeout(restore, RESET_DELAY_MS);
       } else {
-        // Visible for sighted users as well; it stays until the next attempt.
         restore();
         if (error) error.hidden = false;
         announce(button, button.dataset.failedLabel ?? '');

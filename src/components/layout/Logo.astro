@@ -12,13 +12,13 @@ const name = t.common.site.name;
   {
     logoLockupTransparent ? (
       <span class="logo__plate">
-        <Image src={logoLockupTransparent} alt={name} height={40} densities={[1, 2]} loading="eager" class="logo__lockup" />
+        <Image src={logoLockupTransparent} alt={name} height={36} densities={[1, 2]} loading="eager" class="logo__lockup" />
       </span>
     ) : (
       <>
         {logoIcon && (
           <span class="logo__plate">
-            <Image src={logoIcon} alt="" width={36} height={36} densities={[1, 2]} loading="eager" class="logo__icon" />
+            <Image src={logoIcon} alt="" width={32} height={32} densities={[1, 2]} loading="eager" class="logo__icon" />
           </span>
         )}
         <span class="logo__name">{name}</span>
@@ -31,19 +31,24 @@ const name = t.common.site.name;
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2xs);
-    /* May shrink in the header bar: the name is truncated instead of wrapping the bar. */
+    gap: 0.625rem;
     flex: 0 1 auto;
     min-width: 0;
     min-height: var(--touch-target);
     color: var(--color-ink);
     text-decoration: none;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .logo:hover {
+    color: var(--color-ink);
+    opacity: 0.85;
   }
 
   .logo__name {
-    font-size: var(--step-1);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     white-space: nowrap;
     min-width: 0;
     overflow: hidden;
@@ -51,14 +56,16 @@ const name = t.common.site.name;
   }
 
   /*
-   * Light plate behind the logo image. Transparent in the light theme; in the dark theme it keeps
-   * the navy parts of the logo visible. The image itself is never recoloured.
+   * Light plate behind the logo image: transparent in the light theme, subtle #F5F5F7 pill in the dark theme
+   * so the dark navy facets of the isometric 3D "M" remain legible without recolouring or altering the asset.
    */
   .logo__plate {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
     padding: 3px;
-    border-radius: var(--radius-control);
+    border-radius: 0.5625rem;
     background-color: var(--color-logo-plate);
   }
 
@@ -68,22 +75,26 @@ const name = t.common.site.name;
   }
 
   .logo__icon {
-    height: 36px;
+    height: 30px;
   }
 
   .logo__lockup {
-    height: 40px;
+    height: 34px;
   }
 
-  /* Small phones: a smaller name so the header bar fits next to the menu and language buttons. */
+  /* Compact phones: tighten the wordmark so "Prompt Meister" stays whole instead of being ellipsised. */
   @media (max-width: 29.9375rem) {
+    .logo {
+      gap: 0.5rem;
+    }
+
     .logo__name {
-      font-size: var(--step-0);
+      font-size: 1rem;
+      letter-spacing: -0.03em;
     }
   }
 
-  /* Very narrow screens: icon only; the name stays as the link's accessible name. */
-  @media (max-width: 24rem) {
+  @media (max-width: 22.4375rem) {
     .logo__name {
       position: absolute;
       width: 1px;

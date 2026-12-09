@@ -16,10 +16,6 @@ const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const current = normalizePathname(Astro.url.pathname);
 
-/**
- * An entry with `hash` leads to a section of the Features page that carries the "Yakında" badge
- * (none at the moment; Topluluk opened as a preview on 07.12.2026). `hash` is the section's fragment id.
- */
 const items: { route: RouteKey; label: string; hash?: string }[] = [
   { route: 'features', label: t.common.nav.features },
   { route: 'library', label: t.common.nav.library },
@@ -33,65 +29,68 @@ const items: { route: RouteKey; label: string; hash?: string }[] = [
 const links = items.map((item) => {
   const page = pathTo(item.route, locale);
   const href = item.hash ? `${page}#${item.hash}` : page;
-  // Section links never mark themselves current; the Features link does that for the whole page.
   const exact = !item.hash && current === page;
   const inside = !item.hash && !exact && current.startsWith(page);
-  // "page" on the page itself; "true" on its sub-pages (e.g. a prompt inside the library).
   const ariaCurrent: 'page' | 'true' | undefined = exact ? 'page' : inside ? 'true' : undefined;
   return { ...item, href, current: ariaCurrent };
 });
 ---
 
-<!--
-  Desktop: Logo | nav links | auth controls | language switcher.
-  Narrow screens (with JS): Logo | Menu toggle | language switcher; the nav links and the auth
-  controls move into the collapsible menu under the bar.
--->
 <header class="site-header" data-site-header>
-  <div class="container site-header__inner">
-    <Logo />
-    <button
-      type="button"
-      class="site-header__toggle"
-      aria-expanded="false"
-      aria-controls="site-menu"
-      data-nav-toggle
-    >
-      <span class="site-header__toggle-icon site-header__toggle-icon--open"><Icon name="menu" size={22} /></span>
-      <span class="site-header__toggle-icon site-header__toggle-icon--close"><Icon name="close" size={22} /></span>
-      <span class="site-header__toggle-label">{t.common.a11y.menu}</span>
-    </button>
-    <div class="site-header__menu" id="site-menu" data-nav-panel>
-      <nav class="site-nav" aria-label={t.common.a11y.mainNav}>
-        <ul class="site-nav__list">
-          {
-            links.map((link) => (
-              <li>
-                <a
-                  class:list={['site-nav__link', link.hash && 'site-nav__link--soon']}
-                  href={link.href}
-                  aria-current={link.current}
-                >
-                  {link.label}
-                  {link.hash && (
-                    <>
-                      <span class="visually-hidden"> </span>
-                      <span class="site-nav__soon">{t.common.status.soon}</span>
-                    </>
-                  )}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-      <AuthNav />
-    </div>
-    <div class="site-header__tools">
-      <ThemeToggle />
-      <LanguageSwitcher languageLinks={languageLinks} />
+  <div class="site-header__bar">
+    <div class="container site-header__inner">
+      <div class="site-header__brand">
+        <Logo />
+      </div>
+
+      <button
+        type="button"
+        class="site-header__toggle"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-nav-toggle
+      >
+        <span class="site-header__toggle-icon site-header__toggle-icon--open"><Icon name="menu" size={20} /></span>
+        <span class="site-header__toggle-icon site-header__toggle-icon--close"><Icon name="close" size={20} /></span>
+        <span class="site-header__toggle-label">{t.common.a11y.menu}</span>
+      </button>
+
+      <div class="site-header__menu" id="site-menu" data-nav-panel>
+        <nav class="site-nav" aria-label={t.common.a11y.mainNav}>
+          <ul class="site-nav__list">
+            {
+              links.map((link) => (
+                <li>
+                  <a
+                    class:list={['site-nav__link', link.hash && 'site-nav__link--soon']}
+                    href={link.href}
+                    aria-current={link.current}
+                  >
+                    {link.label}
+                    {link.hash && (
+                      <>
+                        <span class="visually-hidden"> </span>
+                        <span class="site-nav__soon">{t.common.status.soon}</span>
+                      </>
+                    )}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <AuthNav />
+      </div>
+
+      <div class="site-header__tools">
+        <ThemeToggle />
+        <LanguageSwitcher languageLinks={languageLinks} />
+      </div>
     </div>
   </div>
+
+  <div class="site-header__backdrop" data-nav-backdrop aria-hidden="true"></div>
+
   <!-- Auth announcements (log-out); outside the collapsible menu so it is always rendered. -->
   <p class="visually-hidden" role="status" aria-live="polite" data-authnav-status></p>
   <!-- Shown by AuthNav when Google/GitHub log-in returns with an error in the URL. -->
@@ -136,34 +135,53 @@ const links = items.map((item) => {
     position: sticky;
     inset-block-start: 0;
     z-index: 50;
-    background-color: var(--color-header);
-    border-block-end: 2px solid var(--color-header-border);
+  }
+
+  /* Opaque fallback first; translucent frosted glass where backdrop-filter is supported. */
+  .site-header__bar {
+    position: relative;
+    z-index: 2;
+    background-color: var(--color-header-solid);
+    border-block-end: var(--border-width) solid var(--color-header-border);
+  }
+
+  @supports ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
+    .site-header__bar {
+      background-color: var(--color-header);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
   }
 
   /*
-   * Wider than the page container so the seven nav links, the auth controls and the language
-   * switcher fit on one row from the 82rem breakpoint up (TR labels are the longest).
+   * Wide header container (86rem max) so 7 Turkish labels, centered pill rail, auth actions,
+   * theme toggle and language switcher fit cleanly on one row from 82rem (1312px) up.
    */
   .site-header__inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs) var(--space-s);
-    width: min(100% - 2 * var(--gutter), 84rem);
+    width: min(100% - 2 * var(--gutter), 86rem);
     min-height: var(--header-height);
   }
 
-  /* With JS the bar never wraps: if space runs short, the nav links wrap inside it and the logo name truncates. */
   :global(.js) .site-header__inner {
     flex-wrap: nowrap;
   }
 
-  /* Theme switch and language switcher, always visible at the end of the bar. */
+  .site-header__brand {
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
   .site-header__tools {
     display: flex;
     flex: none;
     align-items: center;
-    gap: var(--space-2xs);
+    gap: 0.4375rem;
   }
 
   .site-header__toggle {
@@ -171,21 +189,26 @@ const links = items.map((item) => {
     flex: none;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2xs);
+    gap: 0.375rem;
     min-width: var(--touch-target);
-    min-height: var(--touch-target);
-    padding: 0.5rem 0.75rem;
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-control);
+    min-height: 2.375rem;
+    padding: 0.375rem 0.75rem;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius-pill);
     background-color: transparent;
     color: var(--color-ink);
-    font-weight: 650;
+    font-size: 0.84375rem;
+    font-weight: 600;
     white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
   .site-header__toggle:hover,
   .site-header__toggle[aria-expanded='true'] {
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-hover-surface);
+    border-color: var(--color-ink-soft);
   }
 
   .site-header__toggle-icon {
@@ -205,42 +228,45 @@ const links = items.map((item) => {
     display: flex;
     align-items: center;
     flex: 1 1 auto;
-    gap: var(--space-2xs) var(--space-m);
+    gap: var(--space-xs) var(--space-m);
     min-width: 0;
   }
 
-  /* The auth controls sit at the end of the row, just before the language switcher. */
-  .site-header__menu > :global(.auth) {
-    margin-inline-start: auto;
+  /* Center the navigation pill rail on desktop, keeping AuthNav pushed to the right. */
+  .site-nav {
+    margin-inline: auto;
   }
 
   .site-nav__list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-s);
+    align-items: center;
+    gap: 0.125rem;
     list-style: none;
-    padding: 0;
+    padding: 0.25rem;
+    border-radius: var(--radius-pill);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-hover-surface);
   }
 
   .site-nav__link {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
-    padding-inline: 0.5rem;
-    border-radius: var(--radius-control);
-    color: var(--color-ink);
-    font-weight: 600;
+    min-height: 2.125rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-ink-nav);
+    font-size: 0.84375rem;
+    font-weight: 550;
+    letter-spacing: -0.01em;
     text-decoration: none;
     white-space: nowrap;
     transition:
       background-color var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
   }
 
-  /*
-   * Unbuilt sections carry a "Yakında" tag (CLAUDE.md). On the desktop bar it sits under the label,
-   * so the row does not get wider; in the open menu it follows the label.
-   */
   .site-nav__link--soon {
     flex-direction: column;
     justify-content: center;
@@ -249,32 +275,33 @@ const links = items.map((item) => {
 
   .site-nav__soon {
     font-size: 0.6875rem;
-    font-weight: 650;
-    color: var(--color-ink-soft);
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    color: var(--color-ink-nav);
   }
 
   .site-nav__link:hover {
-    background-color: var(--color-accent-soft);
     color: var(--color-ink);
+    background-color: var(--color-hover-surface);
     text-decoration: none;
   }
 
   .site-nav__link[aria-current] {
-    background-color: var(--color-accent-soft);
-    box-shadow: inset 0 -2px 0 var(--color-accent-line);
+    background-color: var(--color-surface);
     color: var(--color-ink);
-    font-weight: 750;
+    font-weight: 650;
+    box-shadow: var(--shadow-card);
     text-decoration: none;
   }
 
-  /* Dar ekranlar: JS varsa liste "Menü" düğmesiyle açılır; JS yoksa bağlantılar alt satıra sarılır. */
+  .site-header__backdrop {
+    display: none;
+  }
+
   /*
-   * Narrow screens: with JS the links and auth controls open from the "Menü" button; without JS they wrap
-   * to their own row. Keep this breakpoint in sync with AuthNav.astro and the script below.
+   * Narrow & tablet screens (< 82rem / 1312px): modal drawer under the sticky bar.
+   * Keep breakpoint in sync with AuthNav.astro and the script below.
    */
   @media (max-width: 81.9375rem) {
-    /* Without JS the wrapped header is taller than scroll-padding allows, so it does not stick. */
     :global(html:not(.js)) .site-header {
       position: relative;
     }
@@ -286,13 +313,16 @@ const links = items.map((item) => {
       padding-block-end: var(--space-s);
     }
 
-    .site-header__menu > :global(.auth) {
-      margin-inline-start: 0;
+    :global(html:not(.js)) .site-nav {
+      margin-inline: 0;
     }
 
-    /* One bar: Logo | Menu toggle | language switcher. */
+    :global(html:not(.js)) .site-nav__list {
+      border-radius: var(--radius-panel);
+    }
+
     :global(.js) .site-header__inner {
-      column-gap: var(--space-2xs);
+      column-gap: 0.4375rem;
     }
 
     :global(.js) .site-header__toggle {
@@ -304,6 +334,16 @@ const links = items.map((item) => {
       display: none;
     }
 
+    :global(.js) .site-header[data-nav-open] .site-header__backdrop {
+      display: block;
+      position: fixed;
+      inset: var(--header-height) 0 0 0;
+      z-index: 1;
+      background-color: rgba(0, 0, 0, 0.28);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
     :global(.js) .site-header[data-nav-open] .site-header__menu {
       display: flex;
       flex-direction: column;
@@ -312,25 +352,46 @@ const links = items.map((item) => {
       position: absolute;
       inset-inline: 0;
       inset-block-start: 100%;
-      z-index: 1;
+      z-index: 3;
       max-height: calc(100vh - var(--header-height));
       max-height: calc(100dvh - var(--header-height));
       overflow-y: auto;
-      padding: var(--space-2xs) var(--gutter) var(--space-m);
-      background-color: var(--color-header);
-      border-block-end: 2px solid var(--color-header-border);
+      padding: var(--space-s) var(--gutter) var(--space-l);
+      background-color: var(--color-surface);
+      border-block-end: var(--border-width) solid var(--color-rule-strong);
+      box-shadow: var(--shadow-popover);
+    }
+
+    :global(.js) .site-header[data-nav-open] .site-nav {
+      margin-inline: 0;
+      width: 100%;
     }
 
     :global(.js) .site-header[data-nav-open] .site-nav__list {
       flex-direction: column;
-      gap: 0;
+      align-items: stretch;
+      gap: 0.25rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
     }
 
     :global(.js) .site-header[data-nav-open] .site-nav__link {
       display: flex;
       width: 100%;
-      padding-block: var(--space-2xs);
-      font-size: var(--step-1);
+      min-height: var(--touch-target);
+      padding: 0.625rem 0.875rem;
+      border-radius: var(--radius-control);
+      color: var(--color-ink);
+      font-size: var(--step-0);
+      font-weight: 600;
+    }
+
+    :global(.js) .site-header[data-nav-open] .site-nav__link[aria-current] {
+      background-color: var(--color-accent-soft);
+      color: var(--color-on-accent-soft);
+      box-shadow: none;
     }
 
     :global(.js) .site-header[data-nav-open] .site-nav__link--soon {
@@ -340,20 +401,16 @@ const links = items.map((item) => {
       gap: var(--space-2xs);
     }
 
-    :global(.js) .site-header[data-nav-open] .site-nav__soon {
-      font-size: var(--step--1);
-    }
-
     :global(.js) .site-header[data-nav-open] .site-header__menu > :global(.auth) {
       padding-block-start: var(--space-s);
       border-block-start: var(--border-width) solid var(--color-rule);
     }
   }
 
-  /* Small phones: the toggle shows only its icon; "Menü" stays as its accessible name. */
+  /* Compact phones: show icon only; "Menü" stays as accessible button label. */
   @media (max-width: 29.9375rem) {
     .site-header__toggle {
-      padding-inline: 0.5rem;
+      padding-inline: 0.5625rem;
     }
 
     .site-header__toggle-label {
@@ -371,45 +428,85 @@ const links = items.map((item) => {
 </style>
 
 <script>
-  // Open/close coordination with the other header disclosures (language, account).
+  // Open/close coordination with other header disclosures (language, account) + accessible modal drawer behaviour.
   const DISCLOSURE_EVENT = 'pm:disclosure-open';
   const NAME = 'menu';
+  const FOCUSABLE =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   const toggle = header?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const panel = header?.querySelector<HTMLElement>('[data-nav-panel]');
+  const backdrop = header?.querySelector<HTMLElement>('[data-nav-backdrop]');
 
   if (header && toggle && panel) {
-    // Keep in sync with the breakpoint in the styles above.
     const desktop = window.matchMedia('(min-width: 82rem)');
     const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+    const syncModalIsolation = (open: boolean) => {
+      document.body.classList.toggle('is-scroll-locked', open);
+      const siblings = [
+        document.getElementById('main-content'),
+        document.querySelector<HTMLElement>('footer.site-footer'),
+      ];
+      for (const el of siblings) {
+        if (!el) continue;
+        if (open) el.setAttribute('inert', '');
+        else el.removeAttribute('inert');
+      }
+    };
+
     const setOpen = (open: boolean) => {
-      if (open === isOpen()) return;
+      if (open === isOpen()) {
+        if (!open) syncModalIsolation(false);
+        return;
+      }
       toggle.setAttribute('aria-expanded', String(open));
       header.toggleAttribute('data-nav-open', open);
+      syncModalIsolation(open && !desktop.matches);
       if (open) document.dispatchEvent(new CustomEvent(DISCLOSURE_EVENT, { detail: NAME }));
     };
 
     toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    backdrop?.addEventListener('click', () => {
+      if (isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
 
     document.addEventListener(DISCLOSURE_EVENT, (event) => {
       if (event instanceof CustomEvent && event.detail !== NAME) setOpen(false);
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) {
+      if (!isOpen()) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
         setOpen(false);
         toggle.focus();
+        return;
+      }
+      if (event.key === 'Tab' && !desktop.matches) {
+        const items = Array.from(header.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+          (el) => !el.closest('[hidden]') && el.offsetParent !== null,
+        );
+        if (items.length === 0) return;
+        const first = items[0]!;
+        const last = items[items.length - 1]!;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     });
 
     document.addEventListener('click', (event) => {
       if (isOpen() && event.target instanceof Node && !header.contains(event.target)) setOpen(false);
-    });
-
-    header.addEventListener('focusout', (event) => {
-      const next = event.relatedTarget;
-      if (isOpen() && next instanceof Node && !header.contains(next)) setOpen(false);
     });
 
     panel.addEventListener('click', (event) => {
@@ -419,5 +516,7 @@ const links = items.map((item) => {
     desktop.addEventListener('change', (event) => {
       if (event.matches) setOpen(false);
     });
+
+    window.addEventListener('pagehide', () => syncModalIsolation(false));
   }
 </script>

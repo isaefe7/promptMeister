@@ -22,10 +22,14 @@ export function storedTheme(): Theme | undefined {
 
 export function applyTheme(theme: Theme | undefined): Theme {
   const root = document.documentElement;
+  const previous = root.dataset.currentTheme;
   if (theme) root.dataset.theme = theme;
   else delete root.dataset.theme;
   const current = theme ?? systemTheme();
   root.dataset.currentTheme = current;
+  if (previous !== current) {
+    document.dispatchEvent(new CustomEvent<Theme>('pm:theme-change', { detail: current }));
+  }
   return current;
 }
 

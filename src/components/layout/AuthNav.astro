@@ -1,14 +1,10 @@
 ---
 /**
  * Auth controls in the header: "log in" and "sign up" links for guests, an account menu with
- * the user's e-mail and a log-out button for signed-in users.
+ * the user's e-mail/@nickname, avatar and a log-out button for signed-in users.
  *
  * State lives in data-auth-state ("unknown" | "guest" | "user"). Without JavaScript the guest links show.
- * With JavaScript the controls stay invisible (space reserved) until the state is known. The Supabase
- * SDK is only loaded when the project is configured and a session is stored in this browser.
- *
- * Log-out messages go to the polite live region [data-authnav-status] that SiteHeader renders
- * outside the collapsible menu.
+ * The Supabase SDK is only loaded when the project is configured and a session is stored in this browser.
  */
 import { getDictionary, getLocale, locales, pathTo } from '../../i18n';
 import Icon from '../ui/Icon.astro';
@@ -17,9 +13,6 @@ const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const account = t.common.account;
 const panelId = 'account-panel';
-// Signed-in accounts without a reserved nickname are sent to the choose page, except from these pages:
-// the choose page itself and pages that must stay open without one (KVKK/GDPR: privacy notice,
-// contact, password reset, and My account for changing the password or deleting the account).
 const chooseNicknamePath = pathTo('chooseNickname', locale);
 const nicknameExempt = locales.flatMap((code) => [
   pathTo('chooseNickname', code),
@@ -41,10 +34,10 @@ const nicknameExempt = locales.flatMap((code) => [
   data-nickname-exempt={JSON.stringify(nicknameExempt)}
 >
   <div class="auth__guest">
-    <a class="btn btn--secondary btn--sm auth__action" href={pathTo('login', locale)} data-authnav-login>
+    <a class="btn btn--ghost btn--sm auth__action auth__login" href={pathTo('login', locale)} data-authnav-login>
       {account.login}
     </a>
-    <a class="btn btn--accent btn--sm auth__action" href={pathTo('signup', locale)}>
+    <a class="btn btn--primary btn--sm auth__action" href={pathTo('signup', locale)}>
       {account.signup}
     </a>
   </div>
@@ -57,25 +50,27 @@ const nicknameExempt = locales.flatMap((code) => [
       aria-controls={panelId}
       data-authnav-toggle
     >
-      <img class="auth__avatar" alt="" width="22" height="22" data-authnav-avatar hidden />
-      <span class="auth__user-icon" data-authnav-user-icon><Icon name="user" size={18} /></span>
+      <img class="auth__avatar" alt="" width="24" height="24" data-authnav-avatar hidden />
+      <span class="auth__user-icon" data-authnav-user-icon><Icon name="user" size={17} /></span>
       <span class="auth__email-short" data-authnav-label></span>
       <span class="visually-hidden">{t.common.a11y.accountMenu}</span>
-      <Icon name="chevron-down" size={16} class="auth__chevron" />
+      <Icon name="chevron-down" size={14} class="auth__chevron" />
     </button>
     <div class="auth__panel" id={panelId}>
       <p class="auth__signed-in">
         <span class="auth__signed-in-label">{account.signedInAs}</span>
         <span class="auth__email-full" data-authnav-email></span>
       </p>
-      <a class="btn btn--secondary btn--sm auth__logout" href={pathTo('account', locale)}>
-        <Icon name="user" size={16} />
-        {account.myAccount}
-      </a>
-      <button type="button" class="btn btn--secondary btn--sm auth__logout" data-authnav-logout>
-        <Icon name="logout" size={16} />
-        {account.logout}
-      </button>
+      <div class="auth__panel-actions">
+        <a class="btn btn--secondary btn--sm auth__logout" href={pathTo('account', locale)}>
+          <Icon name="user" size={16} />
+          {account.myAccount}
+        </a>
+        <button type="button" class="btn btn--ghost btn--sm auth__logout auth__logout--leave" data-authnav-logout>
+          <Icon name="logout" size={16} />
+          {account.logout}
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -90,11 +85,26 @@ const nicknameExempt = locales.flatMap((code) => [
   .auth__guest {
     display: flex;
     align-items: center;
-    gap: var(--space-2xs);
+    gap: 0.375rem;
   }
 
   .auth__action {
     white-space: nowrap;
+  }
+
+  .auth__login {
+    color: var(--color-ink);
+    min-height: 2.375rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .auth__login:hover {
+    color: var(--color-ink);
+    background-color: var(--color-hover-surface);
+  }
+
+  .auth__guest > .btn--primary.btn--sm {
+    min-height: 2.375rem;
   }
 
   /* Only one of the two views is shown. */
@@ -107,9 +117,7 @@ const nicknameExempt = locales.flatMap((code) => [
     display: block;
   }
 
-  /* With JavaScript, keep the space but hide the controls until the state is known. */
-  /* Only when a session is stored (html.auth-pending, set in BaseLayout's inline script): guests always
-     see the links, even if this module never loads. */
+  /* Only when a session is stored (html.auth-pending): reserve space until AuthNav syncs. */
   :global(html.auth-pending) .auth[data-auth-state='unknown'] .auth__guest {
     visibility: hidden;
   }
@@ -121,23 +129,26 @@ const nicknameExempt = locales.flatMap((code) => [
   .auth__toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    min-height: var(--touch-target);
-    max-width: 15rem;
-    padding: 0.375rem 0.625rem;
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-control);
-    background-color: transparent;
+    gap: 0.4375rem;
+    min-height: 2.375rem;
+    max-width: 14.5rem;
+    padding: 0.25rem 0.6875rem 0.25rem 0.4375rem;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
     color: var(--color-ink);
-    font-size: var(--step--1);
-    font-weight: 650;
+    font-size: 0.84375rem;
+    font-weight: 600;
     line-height: 1.2;
-    transition: background-color var(--duration-fast) var(--ease-out);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
   .auth__toggle:hover,
   .auth__toggle[aria-expanded='true'] {
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-hover-surface);
+    border-color: var(--color-ink-soft);
   }
 
   .auth__toggle :global(svg) {
@@ -145,27 +156,34 @@ const nicknameExempt = locales.flatMap((code) => [
   }
 
   .auth__user-icon {
-    display: inline-flex;
+    display: inline-grid;
+    place-items: center;
     flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-on-accent-soft);
   }
 
   .auth__avatar {
     flex: none;
-    width: 1.375rem;
-    height: 1.375rem;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50%;
     object-fit: cover;
   }
 
   .auth__email-short {
     min-width: 0;
-    max-width: 10rem;
+    max-width: 9.5rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .auth__toggle :global(.auth__chevron) {
+    color: var(--color-ink-soft);
     transition: transform var(--duration-fast) var(--ease-out);
   }
 
@@ -176,17 +194,17 @@ const nicknameExempt = locales.flatMap((code) => [
   .auth__panel {
     display: none;
     position: absolute;
-    inset-block-start: calc(100% + var(--space-3xs));
+    inset-block-start: calc(100% + var(--space-2xs));
     inset-inline-end: 0;
-    z-index: 2;
+    z-index: 60;
     width: max-content;
-    min-width: 15rem;
+    min-width: 15.5rem;
     max-width: min(22rem, calc(100vw - 2 * var(--gutter)));
     padding: var(--space-s);
-    border: var(--border-width) solid var(--color-rule);
+    border: var(--border-width) solid var(--color-rule-strong);
     border-radius: var(--radius-panel);
-    background-color: var(--color-surface);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-ink) 12%, transparent);
+    background-color: var(--color-elevated);
+    box-shadow: var(--shadow-popover);
   }
 
   .auth__user[data-open] .auth__panel {
@@ -196,17 +214,21 @@ const nicknameExempt = locales.flatMap((code) => [
 
   .auth__signed-in {
     display: grid;
-    gap: var(--space-3xs);
+    gap: 0.125rem;
     min-width: 0;
+    padding-block-end: var(--space-xs);
+    border-block-end: var(--border-width) solid var(--color-rule);
   }
 
   .auth__signed-in-label {
-    font-size: var(--step--1);
+    font-size: 0.75rem;
+    font-weight: 500;
     color: var(--color-ink-soft);
   }
 
   .auth__email-full {
-    font-weight: 700;
+    font-size: var(--step--1);
+    font-weight: 650;
     overflow-wrap: anywhere;
   }
 
@@ -214,12 +236,31 @@ const nicknameExempt = locales.flatMap((code) => [
     display: none;
   }
 
+  .auth__panel-actions {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .auth__logout {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .auth__logout--leave {
+    color: var(--color-ink);
+  }
+
+  .auth__logout--leave:hover {
+    background-color: var(--color-hover-surface);
+    color: var(--color-ink);
+  }
+
   .auth__logout[aria-disabled='true'] {
     opacity: 0.55;
     cursor: progress;
   }
 
-  /* Collapsed header menu (keep the breakpoint in sync with SiteHeader.astro). */
+  /* Collapsed header drawer (keep breakpoint in sync with SiteHeader.astro). */
   @media (max-width: 81.9375rem) {
     .auth {
       display: block;
@@ -227,15 +268,20 @@ const nicknameExempt = locales.flatMap((code) => [
     }
 
     .auth__guest {
-      flex-direction: column;
-      align-items: stretch;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: var(--space-2xs);
+    }
+
+    .auth__login {
+      border: var(--border-width) solid var(--color-input-border);
+      background-color: var(--color-surface);
     }
 
     .auth__action {
       width: 100%;
     }
 
-    /* Signed in: the e-mail and the log-out button are shown directly, without the account menu. */
     .auth__toggle {
       display: none;
     }
@@ -243,7 +289,7 @@ const nicknameExempt = locales.flatMap((code) => [
     .auth__panel,
     .auth__user[data-open] .auth__panel {
       display: grid;
-      gap: var(--space-s);
+      gap: var(--space-xs);
       position: static;
       width: auto;
       min-width: 0;
@@ -253,10 +299,6 @@ const nicknameExempt = locales.flatMap((code) => [
       background-color: transparent;
       box-shadow: none;
     }
-
-    .auth__logout {
-      width: 100%;
-    }
   }
 </style>
 
@@ -264,10 +306,8 @@ const nicknameExempt = locales.flatMap((code) => [
   import type { SupabaseClient, User } from '@supabase/supabase-js';
   import { AUTH_STORAGE_KEY, clearStoredSession, hasStoredSession, supabaseConfig } from '../../lib/auth-config';
 
-  // Open/close coordination with the other header disclosures (menu, language).
   const DISCLOSURE_EVENT = 'pm:disclosure-open';
   const NAME = 'account';
-  // Keep in sync with the breakpoint in the styles above and in SiteHeader.astro.
   const DESKTOP_QUERY = '(min-width: 82rem)';
 
   type AuthState = 'unknown' | 'guest' | 'user';
@@ -291,13 +331,11 @@ const nicknameExempt = locales.flatMap((code) => [
       logoutFailed: root.dataset.msgLogoutFailed ?? '',
     };
 
-    // Google/GitHub log-in came back with an error (?error=…&error_description=… or the same in the hash).
     const returnError = document.querySelector<HTMLElement>('[data-oauth-return-error]');
     const returnParams = new URLSearchParams(window.location.search);
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     if (returnError && (returnParams.has('error_description') || hashParams.has('error_description'))) {
       returnError.hidden = false;
-      // Drop the error parameters from the address so a reload or a shared link does not show it again.
       for (const key of ['error', 'error_code', 'error_description']) returnParams.delete(key);
       const query = returnParams.toString();
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
@@ -381,7 +419,6 @@ const nicknameExempt = locales.flatMap((code) => [
     });
 
     const render = (current: User | null | undefined) => {
-      // textContent only: the e-mail is user-controlled data.
       const email = current?.email ?? '';
       emails.forEach((element) => {
         element.textContent = email;
@@ -398,7 +435,6 @@ const nicknameExempt = locales.flatMap((code) => [
     const announce = (message: string) => {
       if (!status) return;
       window.clearTimeout(announceTimer);
-      // Clear first so the same message is announced again.
       status.textContent = '';
       announceTimer = window.setTimeout(() => {
         status.textContent = message;
@@ -411,24 +447,17 @@ const nicknameExempt = locales.flatMap((code) => [
       client = getSupabase();
       if (client && !subscribed) {
         subscribed = true;
-        // Do not call other Supabase methods inside this callback (it runs under the auth lock).
         client.auth.onAuthStateChange((_event, session) => render(session?.user));
       }
       return client;
     };
 
-    /** The page was opened from an OAuth or recovery link; sign-up callbacks never auto-log in. */
     const urlHasAuth = () => {
       const combined = window.location.hash + window.location.search;
       if (/(?:^|[#&?])type=signup(?:&|$)/.test(combined)) return false;
       return /(?:^|[#&?])(access_token|refresh_token|code|error_description)=/.test(combined);
     };
 
-    /**
-     * Owner decision 07.12.2026: a signed-in account must have a nickname before using the site.
-     * The reserved name lives in public.nicknames (RLS: a user reads only their own row). On an error
-     * the visitor is not blocked; the next page load checks again.
-     */
     const chooseNicknamePath = root.dataset.chooseNicknamePath ?? '';
     let nicknameExempt: string[] = [];
     try {
@@ -455,7 +484,6 @@ const nicknameExempt = locales.flatMap((code) => [
     };
 
     const sync = async () => {
-      // No configuration, no stored session and no auth link: a guest, without loading the SDK.
       if (!supabaseConfig || (!hasStoredSession() && !urlHasAuth())) {
         render(null);
         return;
@@ -474,7 +502,6 @@ const nicknameExempt = locales.flatMap((code) => [
       }
     };
 
-    // Another tab signed in or out.
     window.addEventListener('storage', (event) => {
       if (event.key === AUTH_STORAGE_KEY || event.key === null) void sync();
     });
@@ -488,8 +515,6 @@ const nicknameExempt = locales.flatMap((code) => [
       try {
         const supabase = await loadClient();
         if (supabase) {
-          // Local scope removes this browser's session before the network call, so logging out of
-          // this device never depends on Supabase being reachable. Other devices stay signed in.
           await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
         }
         clearStoredSession();
@@ -499,7 +524,6 @@ const nicknameExempt = locales.flatMap((code) => [
         } else {
           render(null);
           announce(messages.loggedOut);
-          // The log-out button is gone; move focus to its replacement.
           login?.focus();
         }
       } catch {

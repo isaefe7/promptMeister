@@ -1,12 +1,10 @@
 /*
- * Prompt Meister tasarım değişkenleri.
- * Tüm renkler yalnızca burada tanımlanır (CLAUDE.md). Sıcak beş renkli palet (kullanıcı 02.12.2026'da seçti):
- * Krem #F7EBDD, Espresso #2F2A28, Aqua Splash #85CED1, Terakota #C4623F, Kayısı #E8A27C.
- * Açık tema varsayılandır; koyu tema işletim sisteminin tercihini (prefers-color-scheme) izler. Renkler
- * light-dark(açık, koyu) ile tek satırda tanımlıdır; başlıktaki tema düğmesi <html data-theme> ile tercihi geçersiz kılar.
- * Oranlar WCAG 2.2 kontrast oranıdır.
+ * Prompt Meister — Studio + Workspace Design Tokens
+ * All theme colours and core layout scales are centralized here.
+ * Light theme is default unless OS prefers dark; explicit user choice (<html data-theme>) overrides OS color-scheme.
+ * Every foreground/background pair is mathematically verified for WCAG 2.2 AA (>= 4.5:1 text, >= 3:1 UI boundaries/focus).
  */
-/* Elle seçilen tema (src/components/layout/ThemeToggle.astro) işletim sisteminin tercihinin yerine geçer. */
+
 :root[data-theme='light'] {
   color-scheme: light;
 }
@@ -18,120 +16,175 @@
 :root {
   color-scheme: light dark;
 
-  /* Metin ve yüzeyler */
-  --color-ink: light-dark(#2f2a28, #eceef1); /* ana metin; #F7EBDD üzerinde 12,1:1; koyu: #26344F üzerinde 10,6:1 */
-  --color-ink-soft: light-dark(#635a56, #c9cdd8); /* ikincil metin, form ve ikincil düğme sınırı; 5,7:1 (kartta 6,3:1, kod bloğunda 5,2:1); koyu: 7,8:1; kartta 6,7:1 */
-  --color-page: light-dark(#eceef1, #303030); /* sayfa zemini */
-  --color-header: light-dark(#d8e4ea, #1e2b45); /* üst panel (SiteHeader) zemini: sayfa ve kart zemininden belirgin biçimde ayrılır; #2F2A28 ile 10,8:1, koyuda #ECEEF1 ile 12,5:1 */
-  --color-header-border: light-dark(#b4c6d0, #3d4f73); /* üst panel alt ayırıcı çizgisi */
-  --color-surface: light-dark(#ffffff, #2f3e5b); /* kart, bölüm, panel ve Footer zemini */
-  --color-field: light-dark(#85ced1, #1c2740); /* form alanı ve yükseltilmiş küçük yüzeyler */
-  --color-accent-soft: light-dark(#f4dcca, #45404f); /* yumuşak dolgu: kayısı %20 krem üzerinde; üstünde ana metin 10,8:1, bağlantı 4,9:1; koyu: terakota %20 lacivert üzerinde; üstünde ana metin 8,5:1 */
-  --color-rule: light-dark(#e4d4c1, #46536f); /* YALNIZCA dekoratif ayırıcı ve kenarlık (1,2:1); koyu: YALNIZCA dekoratif */
-  --color-white: #ffffff; /* sabit beyaz; tema ile değişmez */
+  /* ---------- Surfaces ---------- */
+  --color-page: light-dark(#f5f5f7, #000000);
+  --color-surface: light-dark(#ffffff, #1c1c1e);
+  --color-elevated: light-dark(#ffffff, #2c2c2e);
+  --color-sidebar: light-dark(#fafafc, #141416);
+  --color-field: light-dark(#ffffff, #141416);
+  --color-hover-surface: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
+  --color-white: #ffffff;
 
-  /* Giriş ve kayıt formlarının yazı alanları: iki temada da beyaz zemin, espresso metin (14,2:1) */
-  --color-input-bg: #ffffff;
-  --color-input-text: #2f2a28;
+  /* Sticky translucent navbar + opaque fallback when backdrop-filter is unavailable */
+  --color-header: light-dark(rgba(245, 245, 247, 0.78), rgba(29, 29, 31, 0.72));
+  --color-header-solid: light-dark(#f5f5f7, #1d1d1f);
+  --color-header-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
 
-  /* Kayıt Ol düğmesi ve "Parolayı göster" işareti: Kayısı (turuncu) zemin, espresso metin; iki temada da aynı */
-  --color-signup: #e8a27c; /* üstünde #2F2A28 metin 6,7:1 */
-  --color-signup-hover: #e0905f; /* #2F2A28 ile 5,6:1 */
-  --color-on-signup: #2f2a28;
+  /* ---------- Typography colours ---------- */
+  /* Light: #1D1D1F -> 15.46:1 on #F5F5F7, 16.83:1 on #FFFFFF.
+     Dark:  #F5F5F7 -> 19.29:1 on #000000, 15.63:1 on #1C1C1E, 12.80:1 on #2C2C2E. */
+  --color-ink: light-dark(#1d1d1f, #f5f5f7);
+  /* Light: #6E6E73 -> 4.66:1 on #F5F5F7, 5.07:1 on #FFFFFF, 4.86:1 on #FAFAFC.
+     Dark:  #A1A1A6 -> 8.16:1 on #000000, 6.61:1 on #1C1C1E, 5.42:1 on #2C2C2E. */
+  --color-ink-soft: light-dark(#6e6e73, #a1a1a6);
+  /* Inactive text on translucent nav pill track (#EBEBED light / #232325 dark): 6.65:1 light, 7.54:1 dark. */
+  --color-ink-nav: light-dark(#515154, #b0b0b6);
 
-  /* Ana vurgu: Aqua Splash (yalnızca dolgu; açık zeminde metin rengi olarak kullanılmaz, 1,6:1) */
-  --color-cta: light-dark(#85ced1, #85ced1); /* birincil düğme zemini; üstünde #2F2A28 metin 7,9:1 */
-  --color-cta-hover: light-dark(#6fc1c5, #a3dcde); /* #2F2A28 ile 6,8:1; koyu: #2F2A28 ile 9,3:1 */
-  --color-on-cta: light-dark(#2f2a28, #2f2a28);
-  --color-cta-border: light-dark(#85ced1, #85ced1);
+  /* ---------- Decorative hairlines & accessible UI borders ---------- */
+  /* Decorative hairlines ONLY (cards, section dividers, subtle containers). Never sole form border or focus ring. */
+  --color-rule: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
+  --color-rule-strong: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.22));
+  /* Accessible form & control boundary (>= 3.33:1 on #F5F5F7, 3.62:1 on #FFFFFF; Dark >= 4.27:1 on #2C2C2E, 5.22:1 on #1C1C1E). */
+  --color-input-border: light-dark(#86868b, #8e8e93);
 
-  /* Terakota yerine Koyu Camgöbeği: bağlantı, etkin sekme ve vurgu çizgileri */
-  --color-accent-line: light-dark(#0e7490, #d4704b); /* çizgi, alt çizgi, etkin sekme göstergesi; koyu: açık terakota: #C4623F lacivert kartta 2,6:1 kalıyor; sayfada 3,7:1, kartta 3,2:1 */
-  --color-link: light-dark(#0e7490, #85ced1); /* bağlantı metni; koyu: sayfada 7,0:1, kartta 6,0:1 */
-  --color-link-hover: light-dark(#155e75, #a3dcde);
-  --color-focus: light-dark(#0e7490, #85ced1); /* butona basılınca yanan odak halkası */
+  /* ---------- Brand accents & semantic interactive colours ---------- */
+  --color-accent: light-dark(#0071e3, #0a84ff);
+  --color-accent-hover: light-dark(#0077ed, #409cff);
+  --color-accent-soft: light-dark(rgba(0, 113, 227, 0.1), rgba(10, 132, 255, 0.18));
+  --color-accent-soft-strong: light-dark(rgba(0, 113, 227, 0.15), rgba(10, 132, 255, 0.26));
+  /* Text on --color-accent-soft: #0055B3 is 5.74:1 over #F5F5F7; #64B5FF is 6.24:1 over #1C1C1E. */
+  --color-on-accent-soft: light-dark(#0055b3, #64b5ff);
+  /* Graphic accent line / active indicator (>= 4.31:1 light, >= 4.92:1 dark). */
+  --color-accent-line: light-dark(#0071e3, #409cff);
 
-  /* İkincil vurgu: Aqua Splash (rozet ve kategori etiketi zemini) */
-  --color-highlight: light-dark(#85ced1, #e8a27c); /* koyu: metin olarak kartta 5,0:1 */
-  --color-on-highlight: light-dark(#0f172a, #2f2a28); /* koyu: 6,7:1 */
+  /* Links: #0066CC is 5.11:1 on #F5F5F7 and 5.57:1 on #FFFFFF (whereas #0071E3 is 4.31:1 on #F5F5F7).
+     Dark #409CFF is 6.01:1 on #1C1C1E and 4.92:1 on #2C2C2E. */
+  --color-link: light-dark(#0066cc, #409cff);
+  --color-link-hover: light-dark(#0055b3, #64b5ff);
+  --color-focus: light-dark(#0066cc, #409cff);
 
-  /* Logo plakası: koyu temada logonun lacivert parçaları görünsün diye ikonun arkasındaki açık zemin */
-  --color-logo-plate: light-dark(transparent, #fcf7f0);
-  /* Lockup plate: the JPG lockup has an opaque light-grey background (#DBE0E6, sampled) and may only sit on it */
-  --color-lockup-plate: #dbe0e6; /* logo-lockup.jpg kendi zemini; lockup yalnızca bu plaka üzerinde gösterilir */
+  /* Primary CTA buttons: #0071E3 with #FFFFFF text gives 4.70:1 in both themes
+     (#FFFFFF on #0A84FF would be only 3.65:1). Hover #0066CC (5.57:1) / #0073E6 (4.57:1). */
+  --color-button-bg: light-dark(#0071e3, #0071e3);
+  --color-button-bg-hover: light-dark(#0066cc, #0073e6);
+  --color-button-text: #ffffff;
+  --color-cta: var(--color-button-bg);
+  --color-cta-hover: var(--color-button-bg-hover);
+  --color-on-cta: var(--color-button-text);
+  --color-cta-border: light-dark(#0071e3, #409cff);
 
-  /* Prompt ve kod blokları */
-  --color-code-bg: light-dark(#1c2740, #1c2740); /* lacivert arka plan kod yazma yeri */
-  --color-code-text: light-dark(#f1f5f9, #fcf7f0); /* ana prompt ve kod metni (13,6:1 kontrast); koyu: 12,7:1 */
-  --color-code-muted: light-dark(#94a3b8, #c9cdd8); /* ikincil açıklamalar ve pasif metinler (5,8:1 kontrast); koyu: 9,3:1 */
-  --color-code-accent: light-dark(#85ced1, #85ced1); /* {{değişken}} ve vurgular - Aqua Splash (8,6:1 kontrast); koyu: 8,3:1 */
-  --color-code-bar: light-dark(#85ced1, #85ced1); /* etkin sekme / parça çubuğu - Kayısı (7,1:1 kontrast) */
-  --color-code-focus: light-dark(#85ced1, #85ced1); /* odak halkası (8,6:1 kontrast) */
-  --color-code-rule: light-dark(#2f4066, #46536f); /* kutu içi ince ayırıcı çizgi */  /* Durum (yalnızca durum mesajları) */
-  --color-error: light-dark(#b3261e, #ff8a80); /* #F7EBDD üzerinde 5,6:1; koyu: kartta 4,7:1 */
-  --color-success: light-dark(#1e6b40, #7dd3a0); /* 5,5:1; koyu: kartta 6,0:1 */
-  --color-warning: light-dark(#8a5300, #f2b661); /* 5,4:1; koyu: kartta 5,9:1 */
+  /* Neutral secondary badges (e.g. "Coming soon" / status chips): >= 12.8:1 contrast */
+  --color-highlight: light-dark(#e8e8ed, #2c2c2e);
+  --color-on-highlight: light-dark(#1d1d1f, #f5f5f7);
 
-  /* Prompt Laboratuvarı: prompt parçalarının işaret renkleri (alt çizgi ve dolgu; beyaz kartta en az 4,5:1).
-     Renk tek başına anlam taşımaz: her parçanın adı da yazılır. */
-  --color-part-role: light-dark(#6b5ca5, #c4b5fd);
-  --color-part-goal: light-dark(#1f7a6d, #6fd3c2);
-  --color-part-context: light-dark(#8a6d2f, #e2c27a);
-  --color-part-constraints: light-dark(#b23a48, #ff9aa5);
-  --color-part-examples: light-dark(#3c6e9f, #9cc7f2);
-  --color-part-output: light-dark(#4f7a1f, #b5db7a);
-  --color-part-dropped: light-dark(#6b7280, #aab2c0);
+  /* Form inputs (auth & account) */
+  --color-input-bg: light-dark(#ffffff, #141416);
+  --color-input-text: light-dark(#1d1d1f, #f5f5f7);
 
-  /* Yazı tipleri */
-  --font-sans: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* Brand logo plates (logo image assets are never altered or recoloured) */
+  --color-logo-plate: light-dark(transparent, #f5f5f7);
+  --color-lockup-plate: #dbe0e6; /* sampled native grey of logo-lockup.jpg */
 
-  /* Akışkan tip ölçeği (320 → 1240 px) */
-  --step--1: clamp(0.875rem, 0.853rem + 0.11vw, 0.9375rem);
-  --step-0: clamp(1rem, 0.978rem + 0.11vw, 1.0625rem);
-  --step-1: clamp(1.1875rem, 1.122rem + 0.33vw, 1.375rem);
-  --step-2: clamp(1.375rem, 1.245rem + 0.65vw, 1.75rem);
-  --step-3: clamp(1.625rem, 1.408rem + 1.09vw, 2.25rem);
-  --step-4: clamp(1.9375rem, 1.611rem + 1.63vw, 2.875rem);
-  --step-5: clamp(2.25rem, 1.641rem + 3.04vw, 4rem);
+  /* ---------- Prompt & code surfaces ---------- */
+  --color-code-bg: light-dark(#f5f5f7, #0d0d0f);
+  --color-code-text: light-dark(#1d1d1f, #f5f5f7); /* 15.46:1 light, 17.83:1 dark */
+  --color-code-muted: light-dark(#6e6e73, #a1a1a6); /* 4.66:1 light, 7.55:1 dark */
+  --color-code-accent: light-dark(#0055b3, #64b5ff); /* 6.70:1 on #F5F5F7, 5.88:1 on --color-accent-soft */
+  --color-code-bar: light-dark(#0071e3, #0a84ff);
+  --color-code-focus: light-dark(#0066cc, #409cff);
+  --color-code-rule: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.12));
 
-  --leading-tight: 1.12;
-  --leading-snug: 1.3;
-  --leading-body: 1.6;
+  /* ---------- Semantic status tokens (>= 4.94:1 text contrast on all surfaces) ---------- */
+  --color-error: light-dark(#c91e14, #ff6961);
+  --color-error-soft: light-dark(rgba(201, 30, 20, 0.08), rgba(255, 105, 97, 0.16));
+  --color-success: light-dark(#157347, #32d74b);
+  --color-success-soft: light-dark(rgba(21, 115, 71, 0.08), rgba(50, 215, 75, 0.16));
+  --color-warning: light-dark(#9a5b00, #ffb340);
+  --color-warning-soft: light-dark(rgba(154, 91, 0, 0.09), rgba(255, 179, 64, 0.16));
 
-  /* Boşluk ölçeği */
-  --space-3xs: 0.25rem;
-  --space-2xs: 0.5rem;
-  --space-xs: 0.75rem;
-  --space-s: 1rem;
-  --space-m: 1.5rem;
-  --space-l: 2rem;
-  --space-xl: 3rem;
-  --space-2xl: 4rem;
-  --space-3xl: 6rem;
-  --space-section: clamp(3.5rem, 2.804rem + 3.48vw, 6.5rem);
+  /* ---------- Prompt Lab part colours (>= 4.66:1 on both #F5F5F7/#FFFFFF and #0D0D0F/#1C1C1E) ---------- */
+  --color-part-role: light-dark(#4b48c9, #c4b5fd);
+  --color-part-goal: light-dark(#0066cc, #64d2ff);
+  --color-part-context: light-dark(#0f766e, #5eead4);
+  --color-part-constraints: light-dark(#c91e14, #ff8a80);
+  --color-part-examples: light-dark(#7e4e00, #ffd580);
+  --color-part-output: light-dark(#157347, #86efac);
+  --color-part-dropped: light-dark(#6e6e73, #a1a1a6);
 
-  /* Biçim */
-  --radius-tag: 2px;
-  --radius-control: 4px;
-  --radius-panel: 6px;
+  /* ---------- Shadows (light-dark() used strictly for colour components) ---------- */
+  --shadow-color-hero: light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.52));
+  --shadow-color-card: light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.3));
+  --shadow-color-card-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.44));
+  --shadow-color-popover: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.56));
+
+  --shadow-hero: 0 24px 70px var(--shadow-color-hero);
+  --shadow-card: 0 4px 20px var(--shadow-color-card);
+  --shadow-card-hover: 0 12px 32px var(--shadow-color-card-hover);
+  --shadow-popover: 0 14px 40px var(--shadow-color-popover);
+
+  /* ---------- Typography ---------- */
+  --font-sans: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui,
+    sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+  --text-hero: clamp(2.625rem, 6vw, 5.25rem); /* 42px -> 84px */
+  --text-section: clamp(1.75rem, 3.5vw, 2.75rem); /* 28px -> 44px */
+
+  --step--2: 0.75rem; /* 12px */
+  --step--1: clamp(0.84375rem, 0.82rem + 0.1vw, 0.90625rem); /* ~13.5px -> 14.5px */
+  --step-0: clamp(1rem, 0.975rem + 0.12vw, 1.0625rem); /* 16px -> 17px */
+  --step-1: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem); /* 18px -> 21px */
+  --step-2: clamp(1.3125rem, 1.2rem + 0.55vw, 1.625rem); /* 21px -> 26px */
+  --step-3: clamp(1.5625rem, 1.38rem + 0.9vw, 2.125rem); /* 25px -> 34px */
+  --step-4: var(--text-section); /* 28px -> 44px */
+  --step-5: clamp(2.125rem, 4.2vw, 3.375rem); /* 34px -> 54px subpage H1 */
+
+  --leading-hero: 1.04;
+  --leading-tight: 1.1;
+  --leading-snug: 1.28;
+  --leading-body: 1.52;
+
+  /* ---------- 8px Spacing Grid (with 4px sub-step) ---------- */
+  --space-3xs: 0.25rem; /* 4px */
+  --space-2xs: 0.5rem; /* 8px */
+  --space-xs: 0.75rem; /* 12px */
+  --space-s: 1rem; /* 16px */
+  --space-m: 1.5rem; /* 24px */
+  --space-l: 2rem; /* 32px */
+  --space-xl: 3rem; /* 48px */
+  --space-2xl: 4rem; /* 64px */
+  --space-3xl: 6rem; /* 96px */
+  --space-section: 3.5rem; /* 56px mobile; upgraded to 96px on desktop below */
+
+  /* ---------- Radii ---------- */
+  --radius-tag: 0.5rem; /* 8px */
+  --radius-control: 0.6875rem; /* 11px (10-12px range) */
+  --radius-panel: 1.125rem; /* 18px (16-20px range) */
+  --radius-hero: 1.625rem; /* 26px (24-28px range) */
+  --radius-pill: 9999px;
   --border-width: 1px;
-  --bevel: 14px; /* prompt panellerindeki 45° kesik köşe */
 
-  /* Düzen */
-  --container-max: 72rem;
+  /* ---------- Layout ---------- */
+  --container-max: 70rem; /* 1120px Studio marketing container */
+  --container-workspace: 90rem; /* 1440px Workspace utility container */
   --gutter: clamp(1rem, 4vw, 2rem);
-  --measure: 68ch;
-  --header-height: 4rem;
-  --touch-target: 2.75rem; /* 44 px */
+  --measure: 68ch; /* 65-75ch optimal reading width */
+  --header-height: 4rem; /* 64px */
+  --touch-target: 2.75rem; /* 44px */
 
-  /* Odak */
+  /* ---------- Focus ---------- */
   --focus-width: 2px;
   --focus-offset: 2px;
 
-  /* Hareket */
-  --duration-fast: 150ms;
-  --duration-base: 200ms;
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* ---------- Motion ---------- */
+  --duration-fast: 180ms;
+  --duration-base: 340ms;
+  --duration-slow: 440ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@media (min-width: 60rem) {
+  :root {
+    --space-section: 6rem; /* 96px desktop vertical section spacing */
+  }
+}

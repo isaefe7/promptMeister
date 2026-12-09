@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
-import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
-import jakartaLatinExt from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import interLatinExt from '@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2?url';
 import { defaultLocale, getDictionary, getLocale, htmlLang, locales, ogLocale, type Locale } from '../../i18n';
 import { OG_IMAGE_SIZE, faviconSource, logoLockup } from '../../lib/brand';
 import { siteGraph } from '../../lib/structured-data';
@@ -76,8 +76,8 @@ const jsonLd =
 }
 <meta name="color-scheme" content="light dark" />
 
-<link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={jakartaLatinExt} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={interLatinExt} as="font" type="font/woff2" crossorigin />
 
 {favicon && <link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />}
 {favicon48 && <link rel="icon" type="image/png" sizes="48x48" href={favicon48.src} />}

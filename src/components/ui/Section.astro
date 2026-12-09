@@ -5,14 +5,20 @@ interface Props {
   tone?: 'page' | 'surface';
   /** id of the heading that names this section. */
   labelledBy?: string;
+  /** Uses the wider Workspace container and utility vertical padding. */
+  workspace?: boolean;
   class?: string;
 }
 
-const { id, tone = 'page', labelledBy, class: className } = Astro.props;
+const { id, tone = 'page', labelledBy, workspace = false, class: className } = Astro.props;
 ---
 
-<section id={id} class:list={['section', `section--${tone}`, className]} aria-labelledby={labelledBy}>
-  <div class="container">
+<section
+  id={id}
+  class:list={['section', `section--${tone}`, workspace && 'section--workspace', className]}
+  aria-labelledby={labelledBy}
+>
+  <div class={workspace ? 'container--workspace' : 'container'}>
     <slot />
   </div>
 </section>
@@ -22,7 +28,12 @@ const { id, tone = 'page', labelledBy, class: className } = Astro.props;
     padding-block: var(--space-section);
   }
 
+  .section--workspace {
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) var(--space-2xl);
+  }
+
   .section--surface {
     background-color: var(--color-surface);
+    border-block: var(--border-width) solid var(--color-rule);
   }
 </style>

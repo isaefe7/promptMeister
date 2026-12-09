@@ -1,9 +1,8 @@
 ---
 /**
  * Light/dark switch next to the language switcher. Without a stored choice the site follows the operating system
- * (prefers-color-scheme). A click sets <html data-theme> and keeps the choice in localStorage under "pm-theme"
- * (owner decision 07.12.2026; the only other stored item is the Supabase session). BaseLayout applies the stored
- * choice before the page is painted, so there is no flash. Hidden without JavaScript, since it could not work.
+ * (prefers-color-scheme). A click sets <html data-theme> and keeps the choice in localStorage under "pm-theme".
+ * BaseLayout applies the stored choice before the page is painted, so there is no flash.
  */
 import { getDictionary, getLocale } from '../../i18n';
 import Icon from '../ui/Icon.astro';
@@ -19,8 +18,8 @@ const t = getDictionary(getLocale(Astro));
   data-label-light={t.common.theme.toLight}
   aria-label={t.common.theme.toDark}
 >
-  <span class="theme-toggle__icon theme-toggle__icon--moon"><Icon name="moon" size={20} /></span>
-  <span class="theme-toggle__icon theme-toggle__icon--sun"><Icon name="sun" size={20} /></span>
+  <span class="theme-toggle__icon theme-toggle__icon--moon"><Icon name="moon" size={18} /></span>
+  <span class="theme-toggle__icon theme-toggle__icon--sun"><Icon name="sun" size={18} /></span>
 </button>
 
 <script>
@@ -33,31 +32,28 @@ const t = getDictionary(getLocale(Astro));
   .theme-toggle {
     display: inline-grid;
     place-items: center;
-    inline-size: var(--touch-target);
-    block-size: var(--touch-target);
+    inline-size: 2.375rem;
+    block-size: 2.375rem;
     padding: 0;
     color: var(--color-ink);
-    background: transparent;
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-control);
+    background-color: transparent;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius-pill);
     cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .theme-toggle:hover {
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-hover-surface);
+    border-color: var(--color-ink-soft);
   }
 
   .theme-toggle:focus-visible {
     outline: var(--focus-width) solid var(--color-focus);
     outline-offset: var(--focus-offset);
-  }
-
-  /* Narrow bars: a little smaller so the logo keeps its name. */
-  @media (max-width: 30rem) {
-    .theme-toggle {
-      inline-size: 2.25rem;
-      block-size: 2.25rem;
-    }
   }
 
   /* The icon shows the theme you would switch to. */

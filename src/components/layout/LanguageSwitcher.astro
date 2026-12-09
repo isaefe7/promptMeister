@@ -29,7 +29,7 @@ const panelId = 'language-panel';
     <Flag locale={locale} id="lang-toggle" />
     <span class="lang__code">{locale.toUpperCase()}</span>
     <span class="visually-hidden">{t.common.language.buttonLabel(localeNames[locale])}</span>
-    <Icon name="chevron-down" size={16} class="lang__chevron" />
+    <Icon name="chevron-down" size={14} class="lang__chevron" />
   </button>
   <ul class="lang__panel" id={panelId} data-lang-panel>
     {
@@ -62,33 +62,45 @@ const panelId = 'language-panel';
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
-    min-width: var(--touch-target);
-    min-height: var(--touch-target);
-    padding: 0.375rem 0.5rem;
-    border: var(--border-width) solid var(--color-ink-soft);
-    border-radius: var(--radius-control);
+    gap: 0.35rem;
+    min-height: 2.375rem;
+    padding: 0.35rem 0.625rem;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: var(--radius-pill);
     background-color: transparent;
     color: var(--color-ink);
-    font-size: var(--step--1);
-    font-weight: 700;
+    font-size: 0.8125rem;
+    font-weight: 650;
     line-height: 1;
     white-space: nowrap;
-    transition: background-color var(--duration-fast) var(--ease-out);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
   .lang__toggle:hover,
   .lang__toggle[aria-expanded='true'] {
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-hover-surface);
+    border-color: var(--color-ink-soft);
   }
 
-  /* Icon renders its own <svg>, so its class is styled with :global(). */
   .lang__toggle :global(.lang__chevron) {
     transition: transform var(--duration-fast) var(--ease-out);
   }
 
   .lang__toggle[aria-expanded='true'] :global(.lang__chevron) {
     transform: rotate(180deg);
+  }
+
+  /* Compact phones: flag + code are enough; frees room for the full brand name in the header. */
+  @media (max-width: 29.9375rem) {
+    .lang__toggle {
+      padding-inline: 0.5rem;
+    }
+
+    .lang__toggle :global(.lang__chevron) {
+      display: none;
+    }
   }
 
   .lang__panel {
@@ -103,46 +115,51 @@ const panelId = 'language-panel';
     display: flex;
     align-items: center;
     gap: var(--space-2xs);
-    min-height: var(--touch-target);
-    padding: 0.375rem 0.625rem;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.75rem;
     border-radius: var(--radius-control);
     color: var(--color-ink);
-    font-weight: 600;
+    font-size: var(--step--1);
+    font-weight: 550;
     text-decoration: none;
     white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .lang__link:hover {
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-hover-surface);
     color: var(--color-ink);
     text-decoration: none;
   }
 
   .lang__link[aria-current] {
     background-color: var(--color-accent-soft);
-    font-weight: 750;
+    color: var(--color-on-accent-soft);
+    font-weight: 650;
   }
 
   .lang__link :global(.lang__check) {
     margin-inline-start: auto;
-    color: var(--color-link);
+    color: var(--color-on-accent-soft);
   }
 
-  /* With JavaScript the list is a dropdown under the button. */
+  /* With JavaScript the list is an elevated popover under the button. */
   :global(.js) .lang__panel {
     display: none;
     position: absolute;
-    inset-block-start: calc(100% + var(--space-3xs));
+    inset-block-start: calc(100% + var(--space-2xs));
     inset-inline-end: 0;
-    z-index: 2;
+    z-index: 60;
     flex-direction: column;
     flex-wrap: nowrap;
-    min-width: 11rem;
-    padding: var(--space-3xs);
-    border: var(--border-width) solid var(--color-rule);
+    min-width: 11.5rem;
+    padding: 0.375rem;
+    border: var(--border-width) solid var(--color-rule-strong);
     border-radius: var(--radius-panel);
-    background-color: var(--color-surface);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-ink) 12%, transparent);
+    background-color: var(--color-elevated);
+    box-shadow: var(--shadow-popover);
   }
 
   :global(.js) .lang[data-open] .lang__panel {
@@ -151,7 +168,6 @@ const panelId = 'language-panel';
 </style>
 
 <script>
-  // Open/close coordination with the other header disclosures (menu, account).
   const DISCLOSURE_EVENT = 'pm:disclosure-open';
   const NAME = 'language';
 

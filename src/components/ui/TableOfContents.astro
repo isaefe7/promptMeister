@@ -34,44 +34,61 @@ function hashCode(value: string): number {
 </nav>
 
 <style>
+  .toc {
+    padding: var(--space-s);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
   .toc__title {
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+    padding-inline: 0.625rem;
     margin-block-end: var(--space-2xs);
   }
 
   .toc__list {
     list-style: none;
     padding: 0;
-    border-inline-start: var(--border-width) solid var(--color-rule);
+    display: grid;
+    gap: 0.125rem;
   }
 
   .toc__link {
     display: flex;
     align-items: center;
-    min-height: var(--touch-target);
-    padding: 0.25rem 0 0.25rem var(--space-s);
-    margin-inline-start: -1px;
-    border-inline-start: 3px solid transparent;
+    min-height: 2.375rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius-control);
     color: var(--color-ink-soft);
+    font-size: var(--step--1);
+    font-weight: 500;
     text-decoration: none;
     line-height: 1.35;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
-  /* Drawn inside the link: the sticky list scrolls and would clip an outer ring. */
   .toc__link:focus-visible {
     outline-offset: calc(-1 * var(--focus-width));
   }
 
   .toc__link:hover {
     color: var(--color-ink);
-    background-color: var(--color-accent-soft);
+    background-color: var(--color-hover-surface);
     text-decoration: none;
   }
 
   .toc__link[aria-current='true'] {
-    border-inline-start-color: var(--color-accent-line);
-    color: var(--color-ink);
-    font-weight: 700;
+    background-color: var(--color-accent-soft);
+    color: var(--color-on-accent-soft);
+    font-weight: 650;
   }
 
   @media (min-width: 64rem) {
@@ -94,8 +111,6 @@ function hashCode(value: string): number {
 
     let current: string | null = null;
     let scheduled = false;
-    // Section chosen from the list. Near the page end it may never reach the reading line,
-    // so it stays active until the visitor scrolls by hand.
     let chosen: string | null = null;
 
     nav.addEventListener('click', (event) => {
@@ -120,8 +135,6 @@ function hashCode(value: string): number {
       }
     };
 
-    // The active section is the last one whose top has passed the reading line
-    // (a third of the viewport). At the very bottom of the page the last section wins.
     const update = () => {
       scheduled = false;
       const line = window.innerHeight / 3;

@@ -17,6 +17,7 @@ const text = label ?? t.common.status[status];
 ---
 
 <span class:list={['badge', `badge--${status}`, className]}>
+  {status === 'preview' && <span class="badge__dot" aria-hidden="true" />}
   {status === 'tested' && <Icon name="check" size={14} />}
   {text}
 </span>
@@ -26,37 +27,49 @@ const text = label ?? t.common.status[status];
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    padding: 0.0625rem 0.5rem;
-    border: var(--border-width) solid currentColor;
-    border-radius: var(--radius-tag);
-    font-size: var(--step--1);
-    font-weight: 650;
-    line-height: 1.6;
-    letter-spacing: normal;
+    padding: 0.1875rem 0.6875rem;
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
     white-space: nowrap;
     vertical-align: middle;
   }
 
-  /* Aqua Splash fill with its dark text: 9.8:1 in both themes. */
-  .badge--preview {
-    background-color: var(--color-cta);
-    border-color: var(--color-cta-border);
-    color: var(--color-on-cta);
+  .badge__dot {
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background-color: currentColor;
+    flex: none;
   }
 
-  /* Secondary (orange) accent: background only; the text uses its paired colour (5.6:1 light, 7.1:1 dark). */
+  /* Soft Apple Blue tint with >= 5.74:1 accessible text in both themes. */
+  .badge--preview {
+    background-color: var(--color-accent-soft);
+    border-color: color-mix(in srgb, var(--color-accent-line) 28%, transparent);
+    color: var(--color-on-accent-soft);
+  }
+
+  /* Neutral Studio pill (>= 12.8:1 text contrast). */
   .badge--soon {
     background-color: var(--color-highlight);
-    border-color: var(--color-highlight);
+    border-color: var(--color-rule-strong);
     color: var(--color-on-highlight);
   }
 
   .badge--untested {
-    color: var(--color-ink-soft);
+    background-color: transparent;
+    border-color: var(--color-input-border);
     border-style: dashed;
+    color: var(--color-ink-soft);
   }
 
   .badge--tested {
+    background-color: var(--color-success-soft);
+    border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
     color: var(--color-success);
   }
 </style>

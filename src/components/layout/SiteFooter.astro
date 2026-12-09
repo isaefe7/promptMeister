@@ -13,6 +13,7 @@ const siteLinks = [
   { href: pathTo('library', locale), label: t.common.nav.library },
   { href: pathTo('learn', locale), label: t.common.nav.learn },
   { href: pathTo('lab', locale), label: t.common.nav.lab },
+  { href: pathTo('community', locale), label: t.common.nav.community },
   { href: pathTo('about', locale), label: t.common.nav.about },
 ];
 
@@ -37,7 +38,7 @@ const contactLinks = [
     </div>
 
     <nav class="site-footer__nav" aria-label={t.common.a11y.footerNav}>
-      <div>
+      <div class="site-footer__group">
         <h2 class="site-footer__heading">{t.common.footer.siteHeading}</h2>
         <ul class="site-footer__list">
           {
@@ -49,7 +50,7 @@ const contactLinks = [
           }
         </ul>
       </div>
-      <div>
+      <div class="site-footer__group">
         <h2 class="site-footer__heading">{t.common.footer.contactHeading}</h2>
         <ul class="site-footer__list">
           {
@@ -78,8 +79,9 @@ const contactLinks = [
 <style>
   .site-footer {
     margin-block-start: auto;
-    padding-block: var(--space-xl) var(--space-m);
-    background-color: var(--color-surface);
+    padding-block: var(--space-2xl) var(--space-l);
+    background-color: var(--color-sidebar);
+    border-block-start: var(--border-width) solid var(--color-rule);
     color: var(--color-ink);
   }
 
@@ -88,28 +90,29 @@ const contactLinks = [
     gap: var(--space-xl);
   }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 60rem) {
     .site-footer__grid {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-2xl);
     }
   }
 
-  .site-footer__brand > * + * {
-    margin-block-start: var(--space-xs);
+  .site-footer__brand {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
   }
 
   .site-footer__name {
     font-size: var(--step-2);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
 
-  /* The lockup sits centered on a square canvas; showing the middle half
-     trims empty background above and below without scaling or distorting it. */
-  /* The JPG has an opaque light-grey background and may only be shown on that colour.
-     In the dark theme it sits on a plate of the same colour (--color-lockup-plate); in the light theme
-     the plate is transparent. The plate is the padding around the content box, so the image itself
-     is never scaled or recoloured. */
+  /*
+   * The JPG lockup has an opaque light-grey background (#DBE0E6) and must only sit on that exact plate.
+   * The image asset itself is never scaled irregularly, recoloured, or altered.
+   */
   .site-footer__lockup {
     width: 200px;
     height: 100px;
@@ -117,41 +120,58 @@ const contactLinks = [
     object-position: center;
     box-sizing: content-box;
     padding: var(--space-2xs);
-    border-radius: var(--radius-panel);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule);
     background-color: var(--color-lockup-plate);
   }
 
   .site-footer__about {
     max-width: 44ch;
+    font-size: var(--step--1);
+    line-height: 1.55;
     color: var(--color-ink-soft);
   }
 
   .site-footer__tagline {
-    font-weight: 700;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-ink);
   }
 
   .site-footer__nav {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
     gap: var(--space-l);
   }
 
   .site-footer__heading {
-    font-size: var(--step-0);
-    font-weight: 750;
-    letter-spacing: 0;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
     margin-block-end: var(--space-2xs);
   }
 
   .site-footer__list {
     list-style: none;
     padding: 0;
+    display: grid;
+    gap: 0.125rem;
   }
 
   .site-footer__list a {
     display: inline-flex;
     align-items: center;
-    min-height: var(--touch-target);
+    min-height: 2.375rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-footer__list a:hover {
     color: var(--color-ink);
   }
 
@@ -167,7 +187,7 @@ const contactLinks = [
     margin-block-start: var(--space-xl);
     padding-block-start: var(--space-m);
     border-block-start: var(--border-width) solid var(--color-rule);
-    font-size: var(--step--1);
+    font-size: 0.8125rem;
     color: var(--color-ink-soft);
   }
 </style>

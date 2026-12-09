@@ -1,6 +1,6 @@
 @import './tokens.css';
 
-/* ---------- Sıfırlama ---------- */
+/* ---------- Reset ---------- */
 *,
 *::before,
 *::after {
@@ -15,7 +15,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background-color: var(--color-page);
-  scroll-padding-top: calc(var(--header-height) + var(--space-s));
+  scroll-padding-top: calc(var(--header-height) + var(--space-m));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -32,11 +32,18 @@ body {
   font-family: var(--font-sans);
   font-size: var(--step-0);
   line-height: var(--leading-body);
+  letter-spacing: -0.011em;
   color: var(--color-ink);
   background-color: var(--color-page);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-wrap: break-word;
+}
+
+/* Scroll lock when modal mobile navigation or workspace drawer is open */
+body.is-scroll-locked {
+  overflow: hidden;
 }
 
 main {
@@ -50,7 +57,8 @@ main:focus {
 img,
 svg,
 picture,
-video {
+video,
+canvas {
   display: block;
   max-width: 100%;
 }
@@ -65,6 +73,7 @@ textarea,
 select {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
 }
 
 button {
@@ -75,7 +84,7 @@ button {
   display: none !important;
 }
 
-/* ---------- Tipografi ---------- */
+/* ---------- Typography ---------- */
 h1,
 h2,
 h3,
@@ -88,27 +97,29 @@ h4 {
 
 h1 {
   font-size: var(--step-5);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
 }
 
 h2 {
-  font-size: var(--step-4);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: var(--text-section);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 h3 {
   font-size: var(--step-2);
-  font-weight: 750;
-  letter-spacing: -0.015em;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   line-height: var(--leading-snug);
 }
 
 h4 {
   font-size: var(--step-1);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   line-height: var(--leading-snug);
 }
 
@@ -120,22 +131,35 @@ dd {
 
 strong,
 b {
-  font-weight: 700;
+  font-weight: 650;
 }
 
 a {
   color: var(--color-link);
   text-decoration: none;
-  transition: color var(--duration-fast) var(--ease-out);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    text-decoration-color var(--duration-fast) var(--ease-out);
 }
 
 a:hover {
   color: var(--color-link-hover);
-  text-decoration: none;
 }
 
-.prose a {
-  font-weight: 600;
+/* Inline prose links must be distinguishable without relying solely on colour or hover (WCAG 1.4.1). */
+.prose a,
+p > a:not(.btn),
+dd > a:not(.btn) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.prose a:hover,
+p > a:not(.btn):hover,
+dd > a:not(.btn):hover {
+  text-decoration-color: currentColor;
 }
 
 code,
@@ -144,6 +168,7 @@ samp,
 pre {
   font-family: var(--font-mono);
   font-size: 0.9em;
+  letter-spacing: 0;
 }
 
 pre {
@@ -153,28 +178,34 @@ pre {
 }
 
 :not(pre) > code {
-  padding: 0.1em 0.35em;
-  border-radius: var(--radius-tag);
-  /* Visible on both page and surface backgrounds, in both themes. */
-  background-color: var(--color-accent-soft);
+  padding: 0.14em 0.42em;
+  border-radius: 0.375rem;
+  border: var(--border-width) solid var(--color-rule);
+  background-color: var(--color-code-bg);
+  color: var(--color-ink);
+  font-size: 0.875em;
   overflow-wrap: anywhere;
 }
 
-/* CTA pair: 9.8:1 in both themes (ink on Aqua Splash fails in the dark theme). */
 ::selection {
-  background-color: var(--color-cta);
-  color: var(--color-on-cta);
+  background-color: var(--color-button-bg);
+  color: var(--color-button-text);
 }
 
-/* ---------- Odak ---------- */
+/* ---------- Accessible Focus ---------- */
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);
 }
 
-/* ---------- Yardımcılar ---------- */
+/* ---------- Layout & Utilities ---------- */
 .container {
   width: min(100% - 2 * var(--gutter), var(--container-max));
+  margin-inline: auto;
+}
+
+.container--workspace {
+  width: min(100% - 2 * var(--gutter), var(--container-workspace));
   margin-inline: auto;
 }
 
@@ -209,7 +240,8 @@ html.js .nojs-only {
 
 .lead {
   font-size: var(--step-1);
-  line-height: 1.5;
+  line-height: 1.48;
+  letter-spacing: -0.012em;
   color: var(--color-ink-soft);
   max-width: var(--measure);
 }
@@ -218,13 +250,13 @@ html.js .nojs-only {
   color: var(--color-ink-soft);
 }
 
-/* Uzun düz metin */
+/* Long-form reading flow (65-75ch) */
 .prose {
   max-width: var(--measure);
 }
 
 .prose > * + * {
-  margin-block-start: 1em;
+  margin-block-start: 1.05em;
 }
 
 .prose h2 {
@@ -234,86 +266,94 @@ html.js .nojs-only {
 
 .prose h3 {
   font-size: var(--step-1);
-  margin-block-start: 1.8em;
+  margin-block-start: 1.75em;
 }
 
 .prose h2 + *,
 .prose h3 + * {
-  margin-block-start: 0.6em;
+  margin-block-start: 0.55em;
 }
 
 .prose ul,
 .prose ol {
-  padding-inline-start: 1.4em;
+  padding-inline-start: 1.35em;
 }
 
 .prose li + li {
   margin-block-start: 0.4em;
 }
 
-/* ---------- Düğmeler (birden çok bileşen kullandığı için global) ---------- */
+/* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5em;
   min-height: var(--touch-target);
-  padding: 0.625rem 1.125rem;
+  padding: 0.625rem 1.25rem;
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-control);
   font-size: var(--step-0);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.2;
+  letter-spacing: -0.01em;
   text-align: center;
   text-decoration: none;
   background-color: transparent;
   transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
 }
 
 .btn svg {
   flex: none;
 }
 
-.btn--primary {
-  background-color: var(--color-cta);
-  border-color: var(--color-cta-border);
-  color: var(--color-on-cta);
-}
-
-.btn--primary:hover {
-  background-color: var(--color-cta-hover);
-}
-
-/* Kayıt Ol: turuncu (Kayısı) düğme */
+/* Primary CTA & unified accent action: Apple Blue 9999px pill */
+.btn--primary,
 .btn--accent {
-  background-color: var(--color-signup);
-  border-color: var(--color-signup);
-  color: var(--color-on-signup);
+  border-radius: var(--radius-pill);
+  padding-inline: 1.375rem;
+  background-color: var(--color-button-bg);
+  border-color: var(--color-cta-border);
+  color: var(--color-button-text);
+  box-shadow: 0 2px 10px rgba(0, 113, 227, 0.18);
 }
 
+.btn--primary:hover,
 .btn--accent:hover {
-  background-color: var(--color-signup-hover);
-  border-color: var(--color-signup-hover);
+  background-color: var(--color-button-bg-hover);
+  border-color: var(--color-button-bg-hover);
+  color: var(--color-button-text);
+  box-shadow: 0 6px 18px rgba(0, 113, 227, 0.26);
 }
 
+/* Secondary utility button: clean surface + >= 3:1 control border */
 .btn--secondary {
+  background-color: var(--color-surface);
   color: var(--color-ink);
-  border-color: var(--color-ink-soft);
+  border-color: var(--color-input-border);
 }
 
-/* Hover: teal boundary (>= 3:1) on the soft accent; ink text stays >= 12:1 in both themes. */
 .btn--secondary:hover {
-  background-color: var(--color-accent-soft);
-  border-color: var(--color-accent-line);
+  background-color: var(--color-hover-surface);
+  border-color: var(--color-ink-soft);
   color: var(--color-ink);
 }
 
+.btn--pill {
+  border-radius: var(--radius-pill);
+  padding-inline: 1.375rem;
+}
+
+/* Text / ghost action button */
 .btn--ghost {
   color: var(--color-link);
-  padding-inline: var(--space-2xs);
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-control);
   text-decoration: none;
 }
 
@@ -323,47 +363,58 @@ html.js .nojs-only {
   text-decoration: none;
 }
 
-/* Koyu prompt paneli içinde */
+/* Controls inside code/prompt surfaces (--color-code-bg) in both light (#F5F5F7) and dark (#0D0D0F) */
 .btn--on-dark {
+  background-color: var(--color-surface);
   color: var(--color-code-text);
-  border-color: var(--color-code-muted);
+  border-color: var(--color-input-border);
 }
 
 .btn--on-dark:hover {
-  background-color: var(--color-code-text);
-  border-color: var(--color-code-text);
-  color: var(--color-code-bg);
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent-line);
+  color: var(--color-code-text);
 }
 
 .btn--on-dark:focus-visible {
   outline-color: var(--color-code-focus);
 }
 
-/* Smaller text and padding, but the touch target stays 44px. */
+/* Compact button size: keeps 44px accessible touch target */
 .btn--sm {
   min-height: var(--touch-target);
-  padding: 0.375rem 0.75rem;
+  padding: 0.4375rem 0.9375rem;
   font-size: var(--step--1);
+}
+
+.btn--primary.btn--sm,
+.btn--accent.btn--sm,
+.btn--pill.btn--sm {
+  padding-inline: 1.0625rem;
 }
 
 .btn:disabled,
 .btn[aria-disabled='true'] {
-  opacity: 0.55;
+  opacity: 0.5;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
-/* ---------- Form alanları (ortak görünüm) ---------- */
+/* ---------- Form Controls ---------- */
 .field {
   display: grid;
-  gap: var(--space-3xs);
+  gap: 0.375rem;
 }
 
 .field__label {
-  font-weight: 650;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 .field__hint {
   font-size: var(--step--1);
+  line-height: 1.45;
   color: var(--color-ink-soft);
 }
 
@@ -376,12 +427,16 @@ html.js .nojs-only {
 .input {
   width: 100%;
   min-height: var(--touch-target);
-  padding: 0.5rem 0.75rem;
-  border: var(--border-width) solid var(--color-ink-soft);
+  padding: 0.5625rem 0.875rem;
+  border: var(--border-width) solid var(--color-input-border);
   border-radius: var(--radius-control);
   background-color: var(--color-field);
   color: var(--color-ink);
-  line-height: 1.4;
+  line-height: 1.45;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .input::placeholder {
@@ -389,19 +444,24 @@ html.js .nojs-only {
   opacity: 1;
 }
 
+.input:hover:not(:disabled):not(:focus-visible) {
+  border-color: var(--color-ink-soft);
+}
+
 textarea.input {
-  min-height: 8rem;
+  min-height: 7.5rem;
   resize: vertical;
 }
 
 select.input {
-  padding-inline-end: 2rem;
+  padding-inline-end: 2.25rem;
 }
 
 .input:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: 1px;
   border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 .input[aria-invalid='true'] {
@@ -409,7 +469,7 @@ select.input {
   border-width: 2px;
 }
 
-/* Sağ alt köşede xxxx/3000 canlı karakter sayacı taşıyan metin kutuları */
+/* Live xxxx/3000 character counter inside textareas and inputs */
 .input-counted {
   position: relative;
   display: block;
@@ -419,20 +479,21 @@ select.input {
 
 .input-counted > textarea.input {
   display: block;
-  padding-block-end: 1.85rem;
+  padding-block-end: 2rem;
 }
 
 .input-counted > input.input {
-  padding-inline-end: 5.5rem;
+  padding-inline-end: 5.75rem;
 }
 
 .char-counter {
   position: absolute;
-  inset-block-end: 0.45rem;
-  inset-inline-end: 0.9rem;
-  padding: 0.1rem 0.4rem;
-  border-radius: var(--radius-tag);
-  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  inset-block-end: 0.5rem;
+  inset-inline-end: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--color-rule);
+  background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
   color: var(--color-ink-soft);
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -445,28 +506,44 @@ select.input {
 
 .char-counter[data-state='near'] {
   color: var(--color-warning);
+  border-color: var(--color-warning);
   font-weight: 700;
 }
 
 .char-counter[data-state='max'] {
   color: var(--color-error);
+  border-color: var(--color-error);
   font-weight: 700;
 }
 
-/* İzometrik ızgara dokusu: logonun izometrik geometrisine gönderme (dekoratif).
-   It uses the decorative rule colour, so it stays faint on the page background in both themes. */
-.iso-grid {
-  background-image:
-    repeating-linear-gradient(30deg, transparent 0 31px, var(--color-rule) 31px 32px),
-    repeating-linear-gradient(150deg, transparent 0 31px, var(--color-rule) 31px 32px);
+/* ---------- Safe Progressive Fade-Up Motion ---------- */
+/* Default state is ALWAYS visible (opacity: 1) so no-JS or late scripts never hide content. */
+@keyframes pm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Logodaki yüzeyli geometriye gönderme: sağ üst köşesi 45° kesik panel. */
-.bevel {
-  clip-path: polygon(0 0, calc(100% - var(--bevel)) 0, 100% var(--bevel), 100% 100%, 0 100%);
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up {
+    animation: pm-fade-up var(--duration-slow) var(--ease-out) both;
+  }
+
+  .fade-up--delay-1 {
+    animation-delay: 70ms;
+  }
+
+  .fade-up--delay-2 {
+    animation-delay: 140ms;
+  }
 }
 
-/* ---------- Hareket tercihi ---------- */
+/* ---------- Reduced Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
