@@ -3,6 +3,7 @@ import { getDictionary, getLocale, pathTo } from '../../i18n';
 import Button from '../ui/Button.astro';
 import Section from '../ui/Section.astro';
 import PromptAnatomy from './PromptAnatomy.astro';
+import WebGLEdgeHeroBackground from './WebGLEdgeHeroBackground.astro';
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
@@ -10,61 +11,116 @@ const hero = t.home.hero;
 ---
 
 <Section tone="page" labelledBy="home-title" class="home-hero">
-  <div class="hero__texture iso-grid" aria-hidden="true"></div>
-  <div class="hero__intro">
+  <WebGLEdgeHeroBackground />
+
+  <div class="hero__intro fade-up">
+    <p class="hero__eyebrow">
+      <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+      <span>{t.common.site.name}</span>
+      <span class="hero__eyebrow-sep" aria-hidden="true">·</span>
+      <span class="hero__eyebrow-tag">{t.common.status.preview}</span>
+    </p>
     <h1 class="hero__title" id="home-title">{hero.title}</h1>
-    <p class="lead hero__lead">{hero.lead}</p>
+    <p class="hero__lead">{hero.lead}</p>
     <p class="hero__text">{hero.intro}</p>
-    <div class="cluster hero__actions">
+    <div class="hero__actions">
       <Button href={pathTo('library', locale)} variant="primary">{hero.primaryCta}</Button>
-      <Button href={pathTo('features', locale)} variant="secondary">{hero.secondaryCta}</Button>
+      <Button href={pathTo('features', locale)} variant="ghost" icon="arrow-right" iconPosition="end" class="hero__secondary-cta">
+        {hero.secondaryCta}
+      </Button>
     </div>
   </div>
-  <PromptAnatomy />
+
+  <div class="hero__showcase fade-up fade-up--delay-1">
+    <PromptAnatomy />
+  </div>
 </Section>
 
 <style>
-  /* The Section root carries the class; position it for the decorative texture. */
   :global(section.section.home-hero) {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding-block-start: var(--space-2xl);
-  }
-
-  .hero__texture {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    z-index: -1;
-    width: min(100%, 46rem);
-    height: min(100%, 32rem);
-    pointer-events: none;
-    opacity: 0.7;
-    -webkit-mask-image: radial-gradient(farthest-side at 100% 0%, var(--color-ink), transparent);
-    mask-image: radial-gradient(farthest-side at 100% 0%, var(--color-ink), transparent);
+    padding-block: clamp(3.5rem, 7vw, 6.25rem) var(--space-section);
   }
 
   .hero__intro {
-    max-width: var(--measure);
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.9375rem;
+    border: var(--border-width) solid var(--color-rule-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .hero__eyebrow-dot {
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+  }
+
+  .hero__eyebrow-sep,
+  .hero__eyebrow-tag {
+    color: var(--color-ink-soft);
   }
 
   .hero__title {
-    max-width: 14ch;
+    margin-block-start: var(--space-m);
+    font-size: var(--text-hero);
+    font-weight: 700;
+    line-height: var(--leading-hero);
+    letter-spacing: -0.04em;
+    max-width: 15ch;
   }
 
   .hero__lead {
     margin-block-start: var(--space-m);
-    color: var(--color-ink);
+    max-width: 38.75rem; /* 620px */
+    font-size: clamp(1.1875rem, 1.05rem + 0.65vw, 1.5rem);
     font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
   }
 
   .hero__text {
-    margin-block-start: var(--space-s);
+    margin-block-start: var(--space-xs);
+    max-width: 38.75rem; /* 620px */
+    font-size: var(--step-0);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
   }
 
   .hero__actions {
-    --cluster-gap: var(--space-xs);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs) var(--space-s);
     margin-block-start: var(--space-l);
+  }
+
+  .hero__actions :global(.hero__secondary-cta) {
+    border-radius: var(--radius-pill);
+    padding-inline: 1.125rem;
+    font-weight: 600;
+  }
+
+  .hero__showcase {
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
   }
 </style>

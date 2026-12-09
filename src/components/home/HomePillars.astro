@@ -13,6 +13,7 @@ const pillars = t.home.pillars;
     {
       pillars.items.map((item) => (
         <li class="pillars__item">
+          <span class="pillars__bar" aria-hidden="true" />
           <h3 class="pillars__title">{item.title}</h3>
           <p class="pillars__text">{item.text}</p>
         </li>
@@ -23,31 +24,48 @@ const pillars = t.home.pillars;
 
 <style>
   .pillars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
     margin-block-start: var(--space-xl);
     list-style: none;
     padding: 0;
-    border-block-end: var(--border-width) solid var(--color-ink-soft);
   }
 
-  .pillars__item {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2xs) var(--space-xl);
-    padding-block: var(--space-m);
-    border-block-start: var(--border-width) solid var(--color-ink-soft);
-  }
-
-  @media (min-width: 48rem) {
-    .pillars__item {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  @media (min-width: 52rem) {
+    .pillars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
+  .pillars__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+  }
+
+  .pillars__bar {
+    inline-size: 2rem;
+    block-size: 0.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    margin-block-end: var(--space-3xs);
+  }
+
   .pillars__title {
-    font-size: var(--step-2);
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
   .pillars__text {
-    max-width: var(--measure);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
   }
 </style>

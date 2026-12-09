@@ -1,81 +1,202 @@
 ---
-import { getDictionary, getLocale, pathTo } from '../../i18n';
+import { getDictionary, getLocale, pathTo, type RouteKey } from '../../i18n';
 import type { FeatureKey } from '../../i18n/tr/features';
 import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
 import Section from '../ui/Section.astro';
 import SectionIntro from './SectionIntro.astro';
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const approach = t.home.approach;
+const featuresPage = pathTo('features', locale);
 
-const items = approach.items.map((item) => ({
-  ...item,
-  status: t.features.sections[item.id as FeatureKey].status,
-}));
+const liveRoutes: Partial<Record<FeatureKey, RouteKey>> = {
+  library: 'library',
+  lab: 'lab',
+  learn: 'learn',
+  community: 'community',
+};
+
+const items = approach.items.map((item) => {
+  const key = item.id as FeatureKey;
+  const section = t.features.sections[key];
+  const liveRoute = liveRoutes[key];
+  const href = liveRoute ? pathTo(liveRoute, locale) : `${featuresPage}#${section.anchor}`;
+  return {
+    ...item,
+    key,
+    status: section.status,
+    href,
+  };
+});
 ---
 
 <Section tone="page" labelledBy="home-approach-title">
   <SectionIntro id="home-approach-title" title={approach.title} lead={approach.lead} />
-  <ul class="features" role="list">
+  <ul class="bento" role="list">
     {
       items.map((item) => (
-        <li class="features__item">
-          <div class="features__head">
-            <h3 class="features__title">{item.title}</h3>
+        <li class:list={['bento__card', (item.key === 'library' || item.key === 'lab') && 'bento__card--featured']}>
+          <div class="bento__head">
+            <h3 class="bento__title">
+              <a class="bento__link" href={item.href}>{item.title}</a>
+            </h3>
             <Badge status={item.status} />
           </div>
-          <p class="features__text">{item.text}</p>
+          <p class="bento__text">{item.text}</p>
+          <span class="bento__arrow" aria-hidden="true">
+            <Icon name="arrow-right" size={16} />
+          </span>
         </li>
       ))
     }
   </ul>
-  <p class="features__more">
-    <a href={pathTo('features', locale)}>{approach.link}</a>
-  </p>
+  <div class="bento__more">
+    <Button href={featuresPage} variant="secondary" pill icon="arrow-right" iconPosition="end">
+      {approach.link}
+    </Button>
+  </div>
 </Section>
 
 <style>
-  .features {
+  .bento {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-l) var(--space-xl);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
     margin-block-start: var(--space-xl);
     list-style: none;
     padding: 0;
   }
 
-  .features__item {
-    min-width: 0;
-    padding-block-start: var(--space-s);
-    border-block-start: var(--border-width) solid var(--color-ink-soft);
+  @media (min-width: 44rem) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
-  .features__head {
+  @media (min-width: 64rem) {
+    .bento {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    /* Top row: 2 prominent 3-col Bento cards (Library & Lab); bottom row: 3/2/2 balanced cards */
+    .bento__card {
+      grid-column: span 2;
+    }
+
+    .bento__card--featured {
+      grid-column: span 3;
+    }
+
+    /* Ensure all 6 items fill a clean 2x3 + 4x... grid: 2 featured (3+3=6), then 4 items -> make bottom 4 span 3 each on 6-col or 3-col uniform! */
+  }
+
+  @media (min-width: 64rem) {
+    .bento {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .bento__card,
+    .bento__card--featured {
+      grid-column: auto;
+    }
+  }
+
+  .bento__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bento__card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .bento__card:hover {
+    border-color: var(--color-rule-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .bento__head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3xs) var(--space-xs);
+    justify-content: space-between;
+    gap: var(--space-2xs);
   }
 
-  .features__title {
+  .bento__title {
     min-width: 0;
     font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
-  .features__text {
-    margin-block-start: var(--space-2xs);
+  .bento__link {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .bento__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .bento__card:hover .bento__link {
+    color: var(--color-link);
+  }
+
+  .bento__text {
+    font-size: var(--step--1);
+    line-height: 1.55;
     color: var(--color-ink-soft);
   }
 
-  .features__more {
-    margin-block-start: var(--space-xl);
-    font-weight: 650;
+  .bento__arrow {
+    margin-block-start: auto;
+    padding-block-start: var(--space-xs);
+    color: var(--color-link);
+    display: inline-flex;
+    transition: transform var(--duration-base) var(--ease-out);
   }
 
-  .features__more a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch-target);
+  @media (prefers-reduced-motion: no-preference) {
+    .bento__card:hover .bento__arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  @supports selector(:has(*)) {
+    .bento__link:focus-visible {
+      outline: none;
+    }
+
+    .bento__card:has(.bento__link:focus-visible) {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  .bento__more {
+    display: flex;
+    justify-content: center;
+    margin-block-start: var(--space-xl);
   }
 </style>

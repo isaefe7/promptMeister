@@ -1,8 +1,8 @@
 ---
 /**
- * Prompt anatomy explorer (spec §7.2): a structured specimen prompt on a dark panel and a list of
- * toggle buttons. Selecting a part highlights its block, dims the others and announces what the
- * part does. Without JS every block stays fully visible and the explanations render as a <dl>.
+ * Interactive Prompt Anatomy Studio Showcase Card inside the Hero.
+ * Preserves all existing accessible toggle behaviour ([data-anatomy], aria-pressed, live region, Escape reset,
+ * and no-JS <dl> explanations) inside a crisp 26px-radius Studio elevated container.
  */
 import { getDictionary, getLocale } from '../../i18n';
 import { splitTemplate } from '../../lib/prompt';
@@ -19,15 +19,23 @@ const parts = a.parts.map((part) => ({
 ---
 
 <div class="anatomy" data-anatomy data-all-message={a.allShown}>
-  <div class="anatomy__head">
-    <h2 class="anatomy__title" id="anatomy-title">{a.title}</h2>
-    <p class="anatomy__intro">{a.intro}</p>
+  <div class="anatomy__top">
+    <div class="anatomy__head">
+      <h2 class="anatomy__title" id="anatomy-title">{a.title}</h2>
+      <p class="anatomy__intro">{a.intro}</p>
+    </div>
+    <span class="anatomy__badge">{a.caption}</span>
   </div>
 
   <div class="anatomy__layout">
-    {/* Controls come first in the DOM so that on narrow screens they sit above the long panel. */}
+    {/* Controls come first in DOM so on mobile they appear directly above the prompt viewer. */}
     <div class="anatomy__controls">
-      <p class="anatomy__controls-title" id="anatomy-parts-label">{a.controlsLabel}</p>
+      <div class="anatomy__controls-bar">
+        <p class="anatomy__controls-title" id="anatomy-parts-label">{a.controlsLabel}</p>
+        <button type="button" class="btn btn--ghost btn--sm anatomy__reset" data-anatomy-reset>
+          {t.common.actions.showAll}
+        </button>
+      </div>
       <ul class="anatomy__parts" role="list" aria-labelledby="anatomy-parts-label">
         {
           parts.map((part) => (
@@ -43,30 +51,27 @@ const parts = a.parts.map((part) => ({
               >
                 <span class="anatomy__part-label">{part.label}</span>
                 <span class="anatomy__check">
-                  <Icon name="check" size={18} />
+                  <Icon name="check" size={16} />
                 </span>
               </button>
             </li>
           ))
         }
       </ul>
-      <button type="button" class="btn btn--secondary anatomy__reset" data-anatomy-reset>
-        {t.common.actions.showAll}
-      </button>
       <div class="anatomy__live" aria-live="polite" aria-atomic="true">
         <p class="anatomy__live-term" data-anatomy-live-term></p>
         <p class="anatomy__live-text" data-anatomy-live-text>{a.hint}</p>
       </div>
     </div>
 
-    <figure class="anatomy__panel bevel">
-      <figcaption class="anatomy__caption">{a.caption}</figcaption>
+    <figure class="anatomy__panel">
+      <figcaption class="visually-hidden">{a.caption}</figcaption>
       <div class="anatomy__body">
         {
           parts.map((part) => (
             <div class="anatomy__block" id={part.blockId} data-anatomy-part={part.id}>
               <p class="anatomy__label"><span class="anatomy__hash" aria-hidden="true">{'## '}</span>{part.label}</p>
-              {/* Kept on one line: the line uses pre-wrap, so template whitespace would show. */}
+              {/* Kept on one line: pre-wrap preserves literal whitespace. */}
               {part.lines.map((segments) => (
                 <p class="anatomy__line">{segments.map((segment) => (segment.type === 'text' ? segment.value : <span class="anatomy__var">{`{{${segment.name}}}`}</span>))}</p>
               ))}
@@ -95,35 +100,64 @@ const parts = a.parts.map((part) => ({
 
 <style>
   .anatomy {
-    margin-block-start: var(--space-2xl);
+    padding: clamp(1.25rem, 3.5vw, 2.25rem);
+    border-radius: var(--radius-hero);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-hero);
+  }
+
+  .anatomy__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    padding-block-end: var(--space-m);
+    margin-block-end: var(--space-m);
+    border-block-end: var(--border-width) solid var(--color-rule);
   }
 
   .anatomy__head {
-    max-width: var(--measure);
-    margin-block-end: var(--space-m);
+    max-width: 44rem;
+    min-width: 0;
   }
 
   .anatomy__title {
-    font-size: var(--step-3);
+    font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+    letter-spacing: -0.025em;
   }
 
   .anatomy__intro {
-    margin-block-start: var(--space-2xs);
+    margin-block-start: 0.375rem;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .anatomy__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3125rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-code-bg);
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--color-ink-soft);
   }
 
   .anatomy__layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-l);
+    gap: var(--space-m);
     align-items: start;
   }
 
-  /* Wide screens: panel on the left, controls on the right (the DOM has the controls first). */
-  @media (min-width: 56rem) {
+  @media (min-width: 58rem) {
     :global(html.js) .anatomy__layout {
-      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
       grid-template-areas: 'panel controls';
+      gap: var(--space-l);
     }
 
     :global(html.js) .anatomy__panel {
@@ -135,15 +169,16 @@ const parts = a.parts.map((part) => ({
     }
   }
 
-  /* ---------- Koyu panel: yalnızca code-* renkleri ---------- */
+  /* ---------- Prompt code surface ---------- */
   .anatomy__panel {
     min-width: 0;
-    padding: var(--space-m) var(--space-m) var(--space-m) var(--space-s);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
     border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
     background-color: var(--color-code-bg);
     color: var(--color-code-text);
     font-family: var(--font-mono);
-    font-size: var(--step--1);
+    font-size: 0.84375rem;
     line-height: 1.65;
   }
 
@@ -151,24 +186,20 @@ const parts = a.parts.map((part) => ({
     outline-color: var(--color-code-focus);
   }
 
-  .anatomy__caption {
-    padding: 0 var(--bevel) var(--space-xs) calc(var(--space-s) + 3px);
-    margin-block-end: var(--space-s);
-    border-block-end: var(--border-width) solid var(--color-code-rule);
-    color: var(--color-code-muted);
-  }
-
   .anatomy__block {
-    padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-s);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-tag);
     border-inline-start: 3px solid transparent;
     color: var(--color-code-text);
     transition:
+      background-color var(--duration-base) var(--ease-out),
       color var(--duration-base) var(--ease-out),
-      border-color var(--duration-base) var(--ease-out);
+      border-color var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
   }
 
   .anatomy__block + .anatomy__block {
-    margin-block-start: var(--space-3xs);
+    margin-block-start: 0.25rem;
   }
 
   .anatomy__label {
@@ -184,32 +215,39 @@ const parts = a.parts.map((part) => ({
     overflow-wrap: anywhere;
   }
 
-  .anatomy__legend {
-    overflow-wrap: anywhere;
-  }
-
   .anatomy__var {
+    display: inline-block;
+    padding-inline: 0.3em;
+    border-radius: 0.3rem;
+    background-color: var(--color-accent-soft);
     color: var(--color-code-accent);
-    transition: color var(--duration-base) var(--ease-out);
+    font-weight: 600;
+    transition:
+      color var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out);
   }
 
   .anatomy__block[data-state='active'] {
+    background-color: var(--color-surface);
     border-inline-start-color: var(--color-code-bar);
+    box-shadow: var(--shadow-card);
   }
 
-  .anatomy__block[data-state='dimmed'],
-  .anatomy__block[data-state='dimmed'] .anatomy__var {
-    color: var(--color-code-muted);
+  .anatomy__block[data-state='dimmed'] {
+    opacity: 0.48;
   }
 
   .anatomy__legend {
     margin-block-start: var(--space-s);
-    padding: var(--space-xs) var(--space-s) 0 calc(var(--space-s) + 3px);
+    padding-block-start: var(--space-xs);
     border-block-start: var(--border-width) solid var(--color-code-rule);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
     color: var(--color-code-muted);
+    overflow-wrap: anywhere;
   }
 
-  /* ---------- Parça düğmeleri (açık zemin) ---------- */
+  /* ---------- Interactive part controls ---------- */
   .anatomy__controls {
     display: none;
     min-width: 0;
@@ -221,14 +259,26 @@ const parts = a.parts.map((part) => ({
     display: flex;
   }
 
+  .anatomy__controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
   .anatomy__controls-title {
-    font-weight: 700;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
   }
 
   .anatomy__parts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
-    gap: var(--space-2xs);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr));
+    gap: 0.5rem;
     list-style: none;
     padding: 0;
   }
@@ -241,15 +291,16 @@ const parts = a.parts.map((part) => ({
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2xs);
+    gap: 0.375rem;
     width: 100%;
-    min-height: var(--touch-target);
+    min-height: 2.625rem;
     padding: 0.5rem 0.75rem;
-    border: var(--border-width) solid var(--color-ink-soft);
+    border: var(--border-width) solid var(--color-input-border);
     border-radius: var(--radius-control);
-    background-color: var(--color-page);
+    background-color: var(--color-surface);
     color: var(--color-ink);
-    font-weight: 650;
+    font-size: var(--step--1);
+    font-weight: 600;
     line-height: 1.25;
     text-align: start;
     transition:
@@ -264,19 +315,17 @@ const parts = a.parts.map((part) => ({
   }
 
   .anatomy__part:hover {
-    border-color: var(--color-accent-line);
-    background-color: var(--color-surface);
+    background-color: var(--color-hover-surface);
+    border-color: var(--color-ink-soft);
   }
 
-  /* Selected: soft accent fill and a 2px teal frame (the inset shadow adds the second pixel). */
   .anatomy__part[aria-pressed='true'] {
     border-color: var(--color-accent-line);
     box-shadow: inset 0 0 0 1px var(--color-accent-line);
     background-color: var(--color-accent-soft);
-    color: var(--color-ink);
+    color: var(--color-on-accent-soft);
   }
 
-  /* Seçili parçayı renkten bağımsız da gösterir. */
   .anatomy__check {
     display: inline-flex;
     flex: none;
@@ -285,31 +334,38 @@ const parts = a.parts.map((part) => ({
 
   .anatomy__part[aria-pressed='true'] .anatomy__check {
     visibility: visible;
-    color: var(--color-link);
-  }
-
-  .anatomy__reset {
-    align-self: flex-start;
+    color: var(--color-on-accent-soft);
   }
 
   .anatomy__live {
-    min-height: 6.5rem;
-    padding: var(--space-xs) var(--space-s);
-    border-inline-start: 3px solid var(--color-accent-line);
-    background-color: var(--color-surface);
+    min-height: 6.25rem;
+    padding: var(--space-s);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-code-bg);
+    font-size: var(--step--1);
+    line-height: 1.5;
   }
 
   .anatomy__live-term {
-    font-weight: 700;
+    font-weight: 650;
+    color: var(--color-ink);
+    margin-block-end: 0.25rem;
   }
 
   .anatomy__live-term:empty {
     display: none;
   }
 
-  /* ---------- JS yokken açıklamalar ---------- */
+  .anatomy__live-text {
+    color: var(--color-ink-soft);
+  }
+
+  /* ---------- No-JS explanations fallback ---------- */
   .anatomy__fallback {
     margin-block-start: var(--space-l);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--border-width) solid var(--color-rule);
   }
 
   :global(html.js) .anatomy__fallback {
@@ -332,7 +388,13 @@ const parts = a.parts.map((part) => ({
   }
 
   .anatomy__explanation dt {
-    font-weight: 700;
+    font-weight: 650;
+  }
+
+  .anatomy__explanation dd {
+    margin-block-start: 0.25rem;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
   }
 </style>
 
@@ -364,7 +426,6 @@ const parts = a.parts.map((part) => ({
     for (const button of buttons) {
       button.addEventListener('click', () => {
         const id = button.dataset.anatomyButton ?? null;
-        // Selecting the active part again clears the highlight.
         select(id === active ? null : id);
       });
     }

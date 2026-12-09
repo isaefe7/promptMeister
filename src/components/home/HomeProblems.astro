@@ -1,9 +1,11 @@
 ---
 import { getDictionary, getLocale } from '../../i18n';
+import { formatNumber } from '../../lib/format';
 import Section from '../ui/Section.astro';
 import SectionIntro from './SectionIntro.astro';
 
-const t = getDictionary(getLocale(Astro));
+const locale = getLocale(Astro);
+const t = getDictionary(locale);
 const problems = t.home.problems;
 ---
 
@@ -11,8 +13,9 @@ const problems = t.home.problems;
   <SectionIntro id="home-problems-title" title={problems.title} lead={problems.lead} />
   <ul class="problems" role="list">
     {
-      problems.items.map((item) => (
+      problems.items.map((item, index) => (
         <li class="problems__item">
+          <span class="problems__num" aria-hidden="true">{`0${formatNumber(index + 1, locale)}`}</span>
           <h3 class="problems__title">{item.title}</h3>
           <p class="problems__text">{item.text}</p>
         </li>
@@ -24,24 +27,52 @@ const problems = t.home.problems;
 <style>
   .problems {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: var(--space-l) var(--space-xl);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
     margin-block-start: var(--space-xl);
     list-style: none;
     padding: 0;
   }
 
+  @media (min-width: 52rem) {
+    .problems {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   .problems__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
     min-width: 0;
-    padding-block-start: var(--space-s);
-    border-block-start: 2px solid var(--color-ink);
+    padding: var(--space-l);
+    border-radius: var(--radius-panel);
+    border: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-page);
+  }
+
+  .problems__num {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 0.1875rem 0.5625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--color-ink-soft);
   }
 
   .problems__title {
     font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
   .problems__text {
-    margin-block-start: var(--space-2xs);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
   }
 </style>

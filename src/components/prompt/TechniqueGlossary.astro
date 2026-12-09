@@ -6,6 +6,7 @@
 import { TECHNIQUE_SOURCES } from '../../data/technique-sources';
 import { TECHNIQUES, type Technique } from '../../data/taxonomy';
 import { getDictionary, getLocale } from '../../i18n';
+import Icon from '../ui/Icon.astro';
 
 interface Props {
   techniques: readonly Technique[];
@@ -14,14 +15,16 @@ interface Props {
 
 const t = getDictionary(getLocale(Astro));
 const { techniques, class: className } = Astro.props;
-// Unique, in taxonomy order (fundamentals first).
 const items = TECHNIQUES.filter((id) => techniques.includes(id));
 ---
 
 {
   items.length > 0 && (
     <details class:list={['glossary', className]}>
-      <summary class="glossary__summary">{t.common.taxonomy.glossaryTitle}</summary>
+      <summary class="glossary__summary">
+        <span>{t.common.taxonomy.glossaryTitle}</span>
+        <Icon name="chevron-down" size={16} class="glossary__chevron" />
+      </summary>
       <dl class="glossary__list">
         {items.map((id) => (
           <div class="glossary__item">
@@ -49,41 +52,69 @@ const items = TECHNIQUES.filter((id) => techniques.includes(id));
 
 <style>
   .glossary {
-    border-block: var(--border-width) solid var(--color-rule);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
     max-width: var(--measure);
   }
 
   .glossary__summary {
     display: flex;
     align-items: center;
-    min-height: var(--touch-target);
-    font-weight: 650;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: 3rem;
+    padding: 0.625rem 1.125rem;
+    font-size: var(--step--1);
+    font-weight: 600;
     cursor: pointer;
+    list-style: none;
+  }
+
+  .glossary__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .glossary__summary :global(.glossary__chevron) {
+    flex: none;
+    color: var(--color-ink-soft);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .glossary[open] .glossary__summary :global(.glossary__chevron) {
+    transform: rotate(180deg);
   }
 
   .glossary__list {
     display: grid;
     gap: var(--space-s);
-    padding-block: var(--space-2xs) var(--space-m);
+    padding: var(--space-s) 1.125rem 1.125rem;
+    border-block-start: var(--border-width) solid var(--color-rule);
+    font-size: var(--step--1);
   }
 
   .glossary__item dt {
-    font-weight: 700;
+    font-weight: 650;
+    color: var(--color-ink);
   }
 
   .glossary__item dd {
-    margin: 0;
+    margin: 0.15rem 0 0;
     color: var(--color-ink-soft);
+    line-height: 1.5;
   }
 
   .glossary__source {
     display: block;
     margin-block-start: var(--space-3xs);
-    font-size: var(--step--1);
+    font-size: 0.8125rem;
     overflow-wrap: anywhere;
   }
 
   .glossary__source a {
     color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 </style>

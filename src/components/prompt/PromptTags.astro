@@ -36,7 +36,7 @@ const taxonomy = t.common.taxonomy;
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2xs);
+    gap: 0.375rem;
     list-style: none;
     padding: 0;
   }
@@ -44,31 +44,30 @@ const taxonomy = t.common.taxonomy;
   .tag {
     display: inline-block;
     max-width: 100%;
-    padding: 0.125rem 0.5rem;
+    padding: 0.1875rem 0.625rem;
     border: var(--border-width) solid transparent;
-    border-radius: var(--radius-tag);
-    font-size: var(--step--1);
-    font-weight: 600;
-    line-height: 1.45;
+    border-radius: var(--radius-pill);
+    font-size: 0.78125rem;
+    font-weight: 550;
+    line-height: 1.4;
   }
 
-  /* Teknik: çerçeveli */
   .tag--technique {
-    border-color: var(--color-ink-soft);
+    background-color: var(--color-surface);
+    border-color: var(--color-rule-strong);
     color: var(--color-ink);
   }
 
-  /* Kullanım alanı: açık zemin, dekoratif çerçeve */
   .tag--use-case {
-    background-color: var(--color-field);
+    background-color: var(--color-code-bg);
     border-color: var(--color-rule);
-    color: var(--color-ink);
+    color: var(--color-ink-soft);
   }
 
-  /* Seviye: soft accent fill with a teal frame (ink text 14.7:1 light, 12.7:1 dark) */
   .tag--level {
     background-color: var(--color-accent-soft);
-    border-color: var(--color-accent-line);
-    color: var(--color-ink);
+    border-color: color-mix(in srgb, var(--color-accent-line) 28%, transparent);
+    color: var(--color-on-accent-soft);
+    font-weight: 600;
   }
 </style>

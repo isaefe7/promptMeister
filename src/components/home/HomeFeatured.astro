@@ -30,18 +30,30 @@ const featured = (await getPrompts(locale)).filter((entry) => entry.data.feature
   }
   <TechniqueGlossary class="featured__glossary" techniques={featured.flatMap((entry) => entry.data.techniques)} />
   <div class="featured__more">
-    <Button href={pathTo('library', locale)} variant="secondary">{library.link}</Button>
+    <Button href={pathTo('library', locale)} variant="primary">{library.link}</Button>
   </div>
 </Section>
 
 <style>
   .featured {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-m);
     margin-block-start: var(--space-xl);
     list-style: none;
     padding: 0;
+  }
+
+  @media (min-width: 46rem) {
+    .featured {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .featured {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .featured__item {
@@ -52,13 +64,18 @@ const featured = (await getPrompts(locale)).filter((entry) => entry.data.feature
   .featured__empty {
     margin-block-start: var(--space-l);
     max-width: var(--measure);
+    margin-inline: auto;
+    text-align: center;
   }
 
   .featured__more {
-    margin-block-start: var(--space-l);
+    display: flex;
+    justify-content: center;
+    margin-block-start: var(--space-xl);
   }
 
   :global(.glossary.featured__glossary) {
     margin-block-start: var(--space-l);
+    margin-inline: auto;
   }
 </style>

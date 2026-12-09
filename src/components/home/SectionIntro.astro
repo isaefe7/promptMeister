@@ -1,16 +1,17 @@
 ---
-/** Heading and optional lead at the top of a Home section. The heading id names the section. */
+/** Heading and optional lead at the top of a Studio Home section. */
 interface Props {
   id: string;
   title: string;
   lead?: string;
+  align?: 'start' | 'center';
   class?: string;
 }
 
-const { id, title, lead, class: className } = Astro.props;
+const { id, title, lead, align = 'center', class: className } = Astro.props;
 ---
 
-<div class:list={['section-intro', className]}>
+<div class:list={['section-intro', `section-intro--${align}`, className]}>
   <h2 class="section-intro__title" id={id}>{title}</h2>
   {lead && <p class="lead section-intro__lead">{lead}</p>}
   <slot />
@@ -18,14 +19,30 @@ const { id, title, lead, class: className } = Astro.props;
 
 <style>
   .section-intro {
-    max-width: var(--measure);
+    max-width: 44rem;
+  }
+
+  .section-intro--center {
+    margin-inline: auto;
+    text-align: center;
   }
 
   .section-intro__title {
-    max-width: 24ch;
+    font-size: var(--text-section);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .section-intro--center .section-intro__title {
+    margin-inline: auto;
   }
 
   .section-intro__lead {
     margin-block-start: var(--space-s);
+  }
+
+  .section-intro--center .section-intro__lead {
+    margin-inline: auto;
   }
 </style>

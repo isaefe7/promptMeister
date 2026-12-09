@@ -20,7 +20,6 @@ const href = promptPath(locale, promptSlug(entry));
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
 const taxonomy = t.common.taxonomy;
-// Pre-normalized text for the Prompt Kütüphanesi search (see src/lib/search.ts).
 const searchText = normalizeForSearch(
   [
     data.title,
@@ -60,20 +59,32 @@ const searchText = normalizeForSearch(
     flex-direction: column;
     gap: var(--space-xs);
     height: 100%;
-    padding: var(--space-m);
+    padding: 1.375rem 1.5rem;
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);
-    /* A container on a surface section sets --card-bg to the page colour so the card stays distinct. */
     background-color: var(--card-bg, var(--color-surface));
-    transition: border-color var(--duration-fast) var(--ease-out);
+    box-shadow: var(--shadow-card);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt-card:hover {
+      transform: translateY(-2px);
+    }
   }
 
   .prompt-card:hover {
-    border-color: var(--color-accent-line);
+    border-color: var(--color-rule-strong);
+    box-shadow: var(--shadow-card-hover);
   }
 
   .prompt-card__title {
-    font-size: var(--step-1);
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
     line-height: var(--leading-snug);
   }
 
@@ -82,7 +93,7 @@ const searchText = normalizeForSearch(
     text-decoration: none;
   }
 
-  /* The whole card is clickable; the link stays the only focus stop. */
+  /* Whole card clickable while keeping a single focus stop. */
   .prompt-card__link::after {
     content: '';
     position: absolute;
@@ -97,12 +108,15 @@ const searchText = normalizeForSearch(
   }
 
   .prompt-card__summary {
+    font-size: var(--step--1);
+    line-height: 1.52;
     color: var(--color-ink-soft);
   }
 
   .prompt-card__status {
     margin-block-start: auto;
-    padding-block-start: var(--space-2xs);
+    padding-block-start: var(--space-xs);
+    border-block-start: var(--border-width) solid var(--color-rule);
   }
 
   @supports selector(:has(*)) {
