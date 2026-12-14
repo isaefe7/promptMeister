@@ -709,6 +709,13 @@ function setup(root: HTMLElement) {
     });
   });
 
+  document.addEventListener('pm:appearance-change', () => {
+    const currentChoice = storedTheme() ?? 'system';
+    preferencesForm.querySelectorAll<HTMLInputElement>('[data-pref-theme]').forEach((radio) => {
+      radio.checked = radio.value === currentChoice;
+    });
+  });
+
   let preferencesBusy = false;
   preferencesForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -719,7 +726,8 @@ function setup(root: HTMLElement) {
     const currentUser = user;
     const themeVal =
       preferencesForm.querySelector<HTMLInputElement>('[data-pref-theme]:checked')?.value ?? 'system';
-    setThemePreference(themeVal === 'light' || themeVal === 'dark' ? themeVal : 'system');
+    const preferred_theme: '' | Theme = themeVal === 'light' || themeVal === 'dark' ? themeVal : '';
+    setThemePreference(preferred_theme || 'system');
 
     const locRaw = preferencesForm.querySelector<HTMLSelectElement>('[data-pref-locale]')?.value ?? '';
     const preferred_locale: '' | ProfileLocalePref = (PROFILE_LOCALES as readonly string[]).includes(locRaw)
@@ -735,10 +743,11 @@ function setup(root: HTMLElement) {
         const { error } = await supabase
           .from('profiles')
           .upsert(
-            { user_id: currentUser.id, preferred_locale, public_profile },
+            { user_id: currentUser.id, preferred_theme, preferred_locale, public_profile },
             { onConflict: 'user_id' },
           );
         if (error) throw error;
+        profile.preferred_theme = preferred_theme;
         profile.preferred_locale = preferred_locale;
         profile.public_profile = public_profile;
         announce(strings.preferencesSuccess);

@@ -317,13 +317,16 @@ export function mountWebGLEdgeHero(root: HTMLElement): () => void {
     }
   };
 
+  const isMotionReduced = () =>
+    reducedMotionQuery.matches || document.documentElement.dataset.motion === 'reduce';
+
   const shouldAnimate = () =>
     !destroyed &&
     !contextLost &&
     resources !== null &&
     inViewport &&
     !document.hidden &&
-    !reducedMotionQuery.matches;
+    !isMotionReduced();
 
   const tick = (now: number) => {
     rafId = 0;
@@ -345,7 +348,7 @@ export function mountWebGLEdgeHero(root: HTMLElement): () => void {
     } else {
       stopLoop();
       if (redrawSingleFrame) {
-        drawFrame(reducedMotionQuery.matches ? STATIC_TIME_SECONDS : lastElapsed);
+        drawFrame(isMotionReduced() ? STATIC_TIME_SECONDS : lastElapsed);
       }
     }
   };
@@ -449,6 +452,7 @@ export function mountWebGLEdgeHero(root: HTMLElement): () => void {
   };
 
   document.addEventListener('pm:theme-change', onThemeEvent);
+  document.addEventListener('pm:appearance-change', onReducedMotionChange);
   document.addEventListener('visibilitychange', onVisibilityChange);
   reducedMotionQuery.addEventListener('change', onReducedMotionChange);
   heroSection.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -466,6 +470,7 @@ export function mountWebGLEdgeHero(root: HTMLElement): () => void {
     resizeObserver?.disconnect();
     themeObserver.disconnect();
     document.removeEventListener('pm:theme-change', onThemeEvent);
+    document.removeEventListener('pm:appearance-change', onReducedMotionChange);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
     heroSection.removeEventListener('pointermove', onPointerMove);

@@ -71,17 +71,28 @@ const hreflang = noindex ? {} : exact;
     />
     <script is:inline>
       document.documentElement.classList.add('js');
-      // Apply the stored theme before the first paint. Keep the key in sync with THEME_KEY in src/scripts/theme.ts.
+      // Apply stored visual and accessibility preferences before first paint.
+      // Keep keys in sync with THEME_KEY, CONTRAST_KEY, TAB_SIZE_KEY, MOTION_KEY in src/scripts/theme.ts.
       try {
-        var theme = window.localStorage.getItem('pm-theme');
         var root = document.documentElement;
+        var theme = window.localStorage.getItem('pm-theme');
+        var contrast = window.localStorage.getItem('pm-contrast');
+        var tabSize = window.localStorage.getItem('pm-tab-size');
+        var motion = window.localStorage.getItem('pm-motion');
         if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        if (contrast === 'more' || contrast === 'dark' || contrast === 'light') root.dataset.contrast = contrast;
+        if (tabSize === '2' || tabSize === '8') root.dataset.tabSize = tabSize;
+        if (motion === 'reduce') root.dataset.motion = 'reduce';
         root.dataset.currentTheme =
-          theme === 'light' || theme === 'dark'
-            ? theme
-            : window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light';
+          contrast === 'dark'
+            ? 'dark'
+            : contrast === 'light'
+              ? 'light'
+              : theme === 'light' || theme === 'dark'
+                ? theme
+                : window.matchMedia('(prefers-color-scheme: dark)').matches
+                  ? 'dark'
+                  : 'light';
       } catch {}
       // Hide the header's guest links until AuthNav knows the state, only when a session is stored.
       // Keep the key in sync with AUTH_STORAGE_KEY in src/lib/auth-config.ts.

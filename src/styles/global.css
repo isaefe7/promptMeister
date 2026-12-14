@@ -19,7 +19,7 @@ html {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not([data-motion='reduce']) {
     scroll-behavior: smooth;
   }
 }
@@ -169,12 +169,17 @@ pre {
   font-family: var(--font-mono);
   font-size: 0.9em;
   letter-spacing: 0;
+  tab-size: var(--tab-size, 4);
+}
+
+textarea {
+  tab-size: var(--tab-size, 4);
 }
 
 pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  tab-size: 2;
+  tab-size: var(--tab-size, 4);
 }
 
 :not(pre) > code {
@@ -544,6 +549,15 @@ select.input {
 }
 
 /* ---------- Reduced Motion ---------- */
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

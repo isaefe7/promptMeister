@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { MAX_SOURCE_LENGTH } from './lab-compiler';
 import {
   BIO_MAX_LENGTH,
+  computeStatusExpiration,
+  isStatusActive,
   normalizeGithubHandle,
   profileInitials,
   sanitizeProfileRow,
+  STATUS_TEXT_MAX_LENGTH,
   validateGithubHandle,
   validateHttpUrl,
   validateMaxLength,
@@ -53,6 +56,39 @@ describe('profile validation & normalisation', () => {
     expect(clean.public_profile).toBe(true);
     expect(profileInitials('İsa Efe', 'isaefe7', 'test@example.com')).toBe('İE');
     expect(profileInitials('', 'meister', 'test@example.com')).toBe('ME');
+  });
+
+  it('sanitises status and appearance fields and evaluates status expiration', () => {
+    const now = new Date('2026-12-09T12:00:00.000Z');
+    const exp1h = computeStatusExpiration('1h', now);
+    expect(exp1h).toBe('2026-12-09T13:00:00.000Z');
+    expect(computeStatusExpiration('never', now)).toBeNull();
+
+    const row = sanitizeProfileRow({
+      status_emoji: '🎯',
+      status_text: 'x'.repeat(STATUS_TEXT_MAX_LENGTH + 15),
+      status_busy: true,
+      status_expires_at: exp1h,
+      status_visibility: 'members',
+      preferred_theme: 'dark',
+      preferred_contrast: 'more',
+      preferred_tab_size: 2,
+      reduced_motion: true,
+    });
+    expect(row.status_emoji).toBe('🎯');
+    expect(row.status_text.length).toBe(STATUS_TEXT_MAX_LENGTH);
+    expect(row.status_busy).toBe(true);
+    expect(row.status_visibility).toBe('members');
+    expect(row.preferred_theme).toBe('dark');
+    expect(row.preferred_contrast).toBe('more');
+    expect(row.preferred_tab_size).toBe(2);
+    expect(row.reduced_motion).toBe(true);
+
+    expect(isStatusActive(row, now)).toBe(true);
+    expect(isStatusActive(row, new Date('2026-12-09T13:00:01.000Z'))).toBe(false);
+    expect(
+      isStatusActive({ status_emoji: '', status_text: '', status_busy: false, status_expires_at: null }, now),
+    ).toBe(false);
   });
 });
 

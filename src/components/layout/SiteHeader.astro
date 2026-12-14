@@ -79,17 +79,43 @@ const links = items.map((item) => {
             }
           </ul>
         </nav>
-        <AuthNav />
+        <div class="site-header__guest">
+          <a
+            class="btn btn--ghost btn--sm site-header__auth-btn site-header__login"
+            href={pathTo('login', locale)}
+            data-authnav-login
+          >
+            {t.common.account.login}
+          </a>
+          <a class="btn btn--primary btn--sm site-header__auth-btn" href={pathTo('signup', locale)}>
+            {t.common.account.signup}
+          </a>
+        </div>
       </div>
 
       <div class="site-header__tools">
         <ThemeToggle />
+        <button
+          type="button"
+          class="site-header__avatar-btn"
+          aria-expanded="false"
+          aria-controls="account-panel"
+          aria-label={t.common.a11y.accountMenu}
+          title={t.common.a11y.accountMenu}
+          data-authnav-toggle
+        >
+          <img class="site-header__avatar-img" alt="" width="34" height="34" data-authnav-avatar hidden />
+          <span class="site-header__avatar-initials" aria-hidden="true" data-authnav-initials hidden></span>
+          <span class="site-header__avatar-icon" data-authnav-user-icon><Icon name="user" size={18} /></span>
+          <span class="site-header__busy-dot" aria-hidden="true" data-authnav-busy-dot hidden></span>
+        </button>
         <LanguageSwitcher languageLinks={languageLinks} />
       </div>
     </div>
   </div>
 
   <div class="site-header__backdrop" data-nav-backdrop aria-hidden="true"></div>
+  <AuthNav />
 
   <!-- Auth announcements (log-out); outside the collapsible menu so it is always rendered. -->
   <p class="visually-hidden" role="status" aria-live="polite" data-authnav-status></p>
@@ -182,6 +208,120 @@ const links = items.map((item) => {
     flex: none;
     align-items: center;
     gap: 0.4375rem;
+  }
+
+  /* Guest login/signup actions vs signed-in fixed 38x38 circular avatar trigger (zero layout shift). */
+  .site-header__guest {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 0.375rem;
+  }
+
+  .site-header__auth-btn {
+    white-space: nowrap;
+  }
+
+  .site-header__login {
+    color: var(--color-ink);
+    min-height: 2.375rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .site-header__login:hover {
+    color: var(--color-ink);
+    background-color: var(--color-hover-surface);
+  }
+
+  .site-header__guest > .btn--primary.btn--sm {
+    min-height: 2.375rem;
+  }
+
+  .site-header__avatar-btn {
+    display: none;
+    position: relative;
+    place-items: center;
+    flex: none;
+    width: 2.375rem;
+    height: 2.375rem;
+    padding: 0;
+    border: var(--border-width) solid var(--color-input-border);
+    border-radius: 50%;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .site-header__avatar-btn:hover,
+  .site-header__avatar-btn[aria-expanded='true'] {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 2px var(--color-accent-soft);
+  }
+
+  .site-header__avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .site-header__avatar-initials {
+    font-size: 0.78125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-on-accent-soft);
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+  }
+
+  .site-header__avatar-initials[hidden],
+  .site-header__avatar-img[hidden],
+  .site-header__avatar-icon[hidden],
+  .site-header__busy-dot[hidden] {
+    display: none;
+  }
+
+  .site-header__avatar-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: var(--color-accent-soft);
+    color: var(--color-on-accent-soft);
+  }
+
+  .site-header__busy-dot {
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline-end: -1px;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background-color: var(--color-warning);
+    border: 2px solid var(--color-header-solid);
+  }
+
+  /* When a session exists (before first paint via html.auth-pending, or once synced via data-auth-state='user'):
+     hide guest buttons & topbar theme toggle, and display the fixed-width circular avatar button immediately. */
+  :global(html.auth-pending) .site-header__guest,
+  .site-header[data-auth-state='user'] .site-header__guest,
+  :global(html.auth-pending) .site-header__tools > :global(.theme-toggle),
+  .site-header[data-auth-state='user'] .site-header__tools > :global(.theme-toggle) {
+    display: none;
+  }
+
+  :global(html.auth-pending) .site-header__avatar-btn,
+  .site-header[data-auth-state='user'] .site-header__avatar-btn {
+    display: inline-grid;
   }
 
   .site-header__toggle {
@@ -401,9 +541,27 @@ const links = items.map((item) => {
       gap: var(--space-2xs);
     }
 
-    :global(.js) .site-header[data-nav-open] .site-header__menu > :global(.auth) {
+    :global(.js) .site-header[data-nav-open] .site-header__guest {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: var(--space-2xs);
+      width: 100%;
       padding-block-start: var(--space-s);
       border-block-start: var(--border-width) solid var(--color-rule);
+    }
+
+    :global(.js) .site-header[data-nav-open] .site-header__login {
+      border: var(--border-width) solid var(--color-input-border);
+      background-color: var(--color-surface);
+    }
+
+    :global(.js) .site-header[data-nav-open] .site-header__auth-btn {
+      width: 100%;
+    }
+
+    :global(html.auth-pending) .site-header[data-nav-open] .site-header__guest,
+    .site-header[data-auth-state='user'][data-nav-open] .site-header__guest {
+      display: none;
     }
   }
 
@@ -463,8 +621,8 @@ const links = items.map((item) => {
       }
       toggle.setAttribute('aria-expanded', String(open));
       header.toggleAttribute('data-nav-open', open);
-      syncModalIsolation(open && !desktop.matches);
       if (open) document.dispatchEvent(new CustomEvent(DISCLOSURE_EVENT, { detail: NAME }));
+      syncModalIsolation(open && !desktop.matches);
     };
 
     toggle.addEventListener('click', () => setOpen(!isOpen()));

@@ -13,6 +13,14 @@
   color-scheme: dark;
 }
 
+:root[data-contrast='light'] {
+  color-scheme: light;
+}
+
+:root[data-contrast='dark'] {
+  color-scheme: dark;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -171,6 +179,7 @@
   /* ---------- Focus ---------- */
   --focus-width: 2px;
   --focus-offset: 2px;
+  --tab-size: 4;
 
   /* ---------- Motion ---------- */
   --duration-fast: 180ms;
@@ -183,4 +192,39 @@
   :root {
     --space-section: 6rem; /* 96px desktop vertical section spacing */
   }
+}
+
+/* ---------- Tab size preferences ---------- */
+:root[data-tab-size='2'] {
+  --tab-size: 2;
+}
+
+:root[data-tab-size='8'] {
+  --tab-size: 8;
+}
+
+/* ---------- High-contrast modes (Increase / Dark / Light) ---------- */
+:root[data-contrast='more'],
+:root[data-contrast='dark'],
+:root[data-contrast='light'] {
+  --color-page: light-dark(#ffffff, #000000);
+  --color-surface: light-dark(#ffffff, #0d0d10);
+  --color-elevated: light-dark(#ffffff, #16161a);
+  --color-sidebar: light-dark(#f5f5f7, #0a0a0c);
+  --color-ink: light-dark(#000000, #ffffff);
+  --color-ink-soft: light-dark(#3a3a3c, #d1d1d6);
+  --color-ink-nav: light-dark(#1d1d1f, #e5e5ea);
+  --color-rule: light-dark(rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.34));
+  --color-rule-strong: light-dark(rgba(0, 0, 0, 0.48), rgba(255, 255, 255, 0.56));
+  --color-input-border: light-dark(#3a3a3c, #d1d1d6);
+  --color-header-border: light-dark(rgba(0, 0, 0, 0.26), rgba(255, 255, 255, 0.32));
+  --color-link: light-dark(#004799, #70b8ff);
+  --color-link-hover: light-dark(#003370, #99ceff);
+  --color-focus: light-dark(#004799, #70b8ff);
+  --color-button-bg: light-dark(#005bb5, #0066cc);
+  --color-button-bg-hover: light-dark(#004799, #0055b3);
+  --color-button-border: light-dark(#003370, #99ceff);
+  --color-on-accent-soft: light-dark(#003d82, #8cc8ff);
+  --color-code-accent: light-dark(#003d82, #8cc8ff);
+  --focus-width: 3px;
 }
