@@ -7,7 +7,7 @@ import type { Locale } from '../../i18n';
 
 interface Props {
   locale: Locale;
-  /** Rendered height in pixels; the width follows the flag's official ratio. */
+  /** Rendered height in pixels in the shared 3:2 frame. */
   height?: number;
   /** Unique suffix for the SVG clipPath ids. Pass one per instance on the page. */
   id?: string;
@@ -21,8 +21,8 @@ const suffix = id ?? Math.random().toString(36).slice(2, 10);
 const clipFrame = `flag-${suffix}-s`;
 const clipDiagonals = `flag-${suffix}-t`;
 
-// Official ratios: Turkey 2:3, United Kingdom 1:2.
-const width = locale === 'tr' ? (height * 3) / 2 : height * 2;
+// Centre-crop the wider UK artwork without stretching either flag.
+const width = (height * 3) / 2;
 ---
 
 {
@@ -47,6 +47,7 @@ const width = locale === 'tr' ? (height * 3) / 2 : height * 2;
       width={width}
       height={height}
       viewBox="0 0 60 30"
+      preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
       focusable="false"
     >
@@ -72,6 +73,7 @@ const width = locale === 'tr' ? (height * 3) / 2 : height * 2;
 <style>
   .flag {
     flex: none;
+    overflow: hidden;
     /* Thin outline so the white parts stay distinct from light backgrounds. */
     box-shadow: 0 0 0 var(--border-width) var(--color-rule);
   }
