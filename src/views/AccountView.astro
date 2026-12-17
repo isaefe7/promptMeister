@@ -35,6 +35,7 @@ const max = formatNumber(PASSWORD_MAX_LENGTH, locale);
 
 const strings: AccountStrings = {
   notSet: a.profile.notSet,
+  connections: a.connections,
   providerNames: a.profile.providerNames,
   avatar: {
     upload: a.avatar.upload,
@@ -121,6 +122,7 @@ const strings: AccountStrings = {
           <a class="account-nav__link" href="#account-overview">{a.nav.overview}</a>
           <a class="account-nav__link" href="#account-details">{a.nav.details}</a>
           <a class="account-nav__link" href="#account-preferences">{a.nav.preferences}</a>
+          <a class="account-nav__link" href="#account-connections">{a.connections.heading}</a>
           <a class="account-nav__link" href="#account-security">{a.nav.security}</a>
           <a class="account-nav__link account-nav__link--danger" href="#account-danger">{a.nav.danger}</a>
         </nav>
@@ -450,6 +452,27 @@ const strings: AccountStrings = {
           </form>
         </section>
 
+        <section class="account-card" id="account-connections" aria-labelledby="connections-heading">
+          <h2 id="connections-heading">{a.connections.heading}</h2>
+          <div class="connection">
+            <div>
+              <strong>{a.profile.providerNames.email}</strong>
+              <p class="account__note" data-email-method></p>
+            </div>
+            <a href="#account-security" class="btn btn--secondary btn--sm" data-password-link></a>
+          </div>
+          {(['google', 'github'] as const).map(provider => (
+            <div class="connection">
+              <div>
+                <strong>{a.profile.providerNames[provider]}</strong>
+                <p class="account__note" data-method={provider}></p>
+              </div>
+              <button type="button" class="btn btn--secondary btn--sm" data-connect={provider} disabled></button>
+            </div>
+          ))}
+          <p class="account__note" role="status" data-connect-status></p>
+        </section>
+
         {/* 4. Password & security */}
         <section class="account-card" id="account-security" aria-labelledby="password-heading">
           <h2 id="password-heading">{a.password.heading}</h2>
@@ -633,6 +656,26 @@ const strings: AccountStrings = {
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
     box-shadow: var(--shadow-card);
+  }
+
+  .connection {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    align-items: center;
+    justify-content: space-between;
+    border-block-start: var(--border-width) solid var(--color-rule);
+    padding-block-start: var(--space-m);
+    overflow-wrap: anywhere;
+  }
+
+  .connection > div {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+
+  [data-connect-status]:empty {
+    margin-block-start: calc(-1 * var(--space-m));
   }
 
   .account-card h2 {

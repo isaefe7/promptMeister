@@ -10,6 +10,7 @@
  * User data is written with textContent/attributes only, never as HTML.
  */
 import type { SupabaseClient, User } from '@supabase/supabase-js';
+import { connectionState } from '../lib/connections';
 import { clearStoredSession, hasStoredSession, supabaseConfig } from '../lib/auth-config';
 import { mapAuthError, type AuthErrorKey } from '../lib/auth-errors';
 import { validateDeleteConfirm, validateNewPassword, validatePasswordConfirm } from '../lib/auth-validation';
@@ -50,6 +51,7 @@ export interface ProfileUpdatedDetail {
 
 /** Strings passed from the page as JSON (data-strings). */
 export interface AccountStrings {
+  connections: typeof import('../i18n/tr/account').default.connections;
   notSet: string;
   providerNames: Record<string, string>;
   avatar: {
@@ -265,6 +267,7 @@ function setup(root: HTMLElement) {
 
   const providers = (current: User): string[] => {
     const fromIdentities = (current.identities ?? []).map((identity) => identity.provider);
+    if (fromIdentities.length) return Array.from(new Set(fromIdentities));
     const fromMeta = Array.isArray(current.app_metadata.providers) ? (current.app_metadata.providers as string[]) : [];
     const fromSingle = typeof current.app_metadata.provider === 'string' ? [current.app_metadata.provider] : [];
     return Array.from(new Set([...fromIdentities, ...fromMeta, ...fromSingle]));
@@ -320,7 +323,7 @@ function setup(root: HTMLElement) {
     if (avatarInitials) avatarInitials.hidden = false;
   });
 
-  const renderOverview = (current: User, savedCount = 0, shareCount = 0) => {
+  const renderOverview = (current: User, savedCount?: number, shareCount?: number) => {
     const set = (name: string, text: string) => {
       const element = root.querySelector<HTMLElement>(`[data-profile="${name}"]`);
       if (element) element.textContent = text;
@@ -342,8 +345,9 @@ function setup(root: HTMLElement) {
         : strings.notSet,
     );
     const numberFmt = new Intl.NumberFormat(dateLocale);
-    set('savedCount', numberFmt.format(savedCount));
-    set('shareCount', numberFmt.format(shareCount));
+    if (savedCount !== undefined) set('savedCount', numberFmt.format(savedCount));
+    if (shareCount !== undefined) set('shareCount', numberFmt.format(shareCount));
+    renderConnections(current);
 
     const password = hasPassword(current);
     if (currentPasswordWrap) currentPasswordWrap.hidden = !password;
@@ -352,6 +356,84 @@ function setup(root: HTMLElement) {
     if (pwdSubmitLabel) pwdSubmitLabel.textContent = password ? strings.passwordSubmit : strings.passwordOauthSubmit;
     if (deletePasswordWrap) deletePasswordWrap.hidden = !password;
   };
+
+  const labels = strings.connections;
+  const feedback = root.querySelector<HTMLElement>('[data-connect-status]')!;
+  const buttons = root.querySelectorAll<HTMLButtonElement>('[data-connect]');
+  let connecting = false;
+  function renderConnections(current: User) {
+    const password = hasPassword(current);
+    root.querySelector<HTMLElement>('[data-email-method]')!.textContent =
+      password ? current.email || labels.on : labels.reminder;
+    root.querySelector<HTMLElement>('[data-password-link]')!.textContent =
+      password ? strings!.passwordSubmit : strings!.passwordOauthSubmit;
+    for (const button of buttons) {
+      const provider = button.dataset.connect!;
+      const { identity, locked } = connectionState(current, provider);
+      const address = identity?.identity_data?.email;
+      const detail = typeof address === 'string' && address ? ' · ' + address : '';
+      button.parentElement!.querySelector<HTMLElement>('[data-method]')!.textContent =
+        identity ? labels.on + detail + (locked ? ' — ' + labels.last : '') : labels.off;
+      button.textContent = identity ? labels.unlink : labels.link;
+      button.setAttribute('aria-label', button.textContent + ' · ' + strings!.providerNames[provider]);
+      button.disabled = connecting || locked || !current.identities?.length;
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      if (!client || !user || connecting || passwordBusy || deleteBusy) return;
+      const provider = button.dataset.connect;
+      if (provider !== 'google' && provider !== 'github') return;
+      const { identity, locked } = connectionState(user, provider);
+      if (locked || !user.identities?.length) return;
+      if (identity && !window.confirm(labels.confirm.replace('{provider}', strings.providerNames[provider]!))) return;
+      connecting = true;
+      renderConnections(user);
+      feedback.textContent = labels.waiting;
+      try {
+        const { data, error } = await client.auth.getUser();
+        if (error || data.user?.id !== user.id) throw error;
+        const fresh = connectionState(data.user, provider);
+        if (fresh.locked || fresh.identity?.identity_id !== identity?.identity_id) {
+          user = data.user;
+          renderOverview(user);
+          throw new Error('Changed identities');
+        }
+        if (!fresh.identity) {
+          sessionStorage.setItem('pm-link-start', String(Date.now()));
+          sessionStorage.setItem('pm-link-provider', provider);
+          const result = await client.auth.linkIdentity({
+            provider, options: { redirectTo: new URL(home, location.origin).href },
+          });
+          if (result.error) throw result.error;
+          return;
+        }
+        const result = await client.auth.unlinkIdentity(fresh.identity);
+        if (result.error) throw result.error;
+        const updated = await client.auth.getUser();
+        if (updated.error || updated.data.user?.id !== user.id) throw updated.error;
+        user = updated.data.user;
+        renderOverview(user);
+        feedback.textContent = connectionState(user, provider).identity ? labels.failure : labels.removed;
+      } catch (error) {
+        try { sessionStorage.removeItem('pm-link-provider'); } catch { /* unavailable */ }
+        const code = (error as { code?: string } | null)?.code;
+        feedback.textContent = code === 'manual_linking_disabled' ? labels.disabled
+          : code === 'identity_already_exists' ? labels.taken : labels.failure;
+      } finally {
+        connecting = false;
+        renderConnections(user);
+      }
+    });
+  }
+
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && feedback.textContent === labels.waiting) {
+      // A user may navigate back instead of completing the provider prompt.
+      location.reload();
+    }
+  });
 
   const populateProfileForms = () => {
     const setVal = (key: AccountFieldKey, val: string) => {
@@ -783,7 +865,7 @@ function setup(root: HTMLElement) {
   let passwordBusy = false;
   passwordForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (passwordBusy || !client || !user) return;
+    if (connecting || passwordBusy || !client || !user) return;
     clearError();
     if (!validate(passwordForm, passwordFields)) return;
     const supabase = client;
@@ -834,7 +916,7 @@ function setup(root: HTMLElement) {
   let deleted = false;
   deleteForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (deleteBusy || !client || !user) return;
+    if (connecting || deleteBusy || !client || !user) return;
     clearError();
     if (!validate(deleteForm, deleteFields)) return;
     const supabase = client;
@@ -913,6 +995,19 @@ function setup(root: HTMLElement) {
       populateProfileForms();
       if (checking) checking.hidden = true;
       content.hidden = false;
+      if (location.hash === '#account-connections') {
+        root.querySelector('#account-connections')?.scrollIntoView();
+        try {
+          const provider = sessionStorage.getItem('pm-link-result');
+          sessionStorage.removeItem('pm-link-result');
+          sessionStorage.removeItem('pm-link-provider');
+          if (provider === 'failed') {
+            feedback.textContent = labels.failure;
+          } else if (provider === 'google' || provider === 'github') {
+            feedback.textContent = connectionState(user, provider).identity ? labels.added : labels.failure;
+          }
+        } catch { /* Show the actual identities even when storage is unavailable. */ }
+      }
     } catch {
       showSignedOut();
     }

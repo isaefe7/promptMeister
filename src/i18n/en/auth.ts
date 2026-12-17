@@ -71,7 +71,7 @@ const auth: typeof tr = {
     submit: 'Send link',
     submitting: 'Sending…',
     success: (email: string) =>
-      `If there is an account for ${email}, we have sent it a password reset link. Open the link in that email.`,
+      `If ${email} is registered, check your inbox and spam folder for a reset link. If it does not arrive within a few minutes, try again.`,
     backToLogin: 'Back to log in',
   },
   resetPassword: {

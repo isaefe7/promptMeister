@@ -69,7 +69,7 @@ const auth = {
     submit: 'Bağlantı gönder',
     submitting: 'Gönderiliyor…',
     success: (email: string) =>
-      `${email} adresine kayıtlı bir hesap varsa parola sıfırlama bağlantısı gönderdik. E-postadaki bağlantıyı açın.`,
+      `${email} adresi kayıtlıysa sıfırlama bağlantısı için gelen kutunuzu ve spam klasörünü kontrol edin. E-posta birkaç dakika içinde gelmezse tekrar deneyin.`,
     backToLogin: 'Giriş sayfasına dön',
   },
   resetPassword: {

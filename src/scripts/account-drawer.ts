@@ -126,7 +126,9 @@ export function initAccountDrawer(): void {
   const returnError = document.querySelector<HTMLElement>('[data-oauth-return-error]');
   const returnParams = new URLSearchParams(window.location.search);
   const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-  if (returnError && (returnParams.has('error_description') || hashParams.has('error_description'))) {
+  // Capture the callback before removing error parameters from the address bar.
+  const failedReturn = returnParams.has('error_description') || hashParams.has('error_description');
+  if (returnError && failedReturn) {
     returnError.hidden = false;
     for (const key of ['error', 'error_code', 'error_description']) returnParams.delete(key);
     const query = returnParams.toString();
@@ -736,6 +738,7 @@ export function initAccountDrawer(): void {
     window.location.replace(`${messages.chooseNicknamePath}?next=${encodeURIComponent(next)}`);
   };
 
+  const returningToAccount = (failedReturn || urlHasAuth()) && location.pathname === root.dataset.homePath;
   const sync = async () => {
     if (!supabaseConfig || (!hasStoredSession() && !urlHasAuth())) {
       currentUser = null;
@@ -754,6 +757,19 @@ export function initAccountDrawer(): void {
       if (!currentUser) {
         setState('guest');
         return;
+      }
+      if (returningToAccount && root.dataset.accountPath) {
+        try {
+          const pending = sessionStorage.getItem('pm-link-provider');
+          const elapsed = Date.now() - Number(sessionStorage.getItem('pm-link-start'));
+          sessionStorage.removeItem('pm-link-start');
+          sessionStorage.removeItem('pm-link-provider');
+          if (elapsed >= 0 && elapsed < 600_000 && (pending === 'google' || pending === 'github')) {
+            sessionStorage.setItem('pm-link-result', failedReturn ? 'failed' : pending);
+            location.replace(root.dataset.accountPath + '#account-connections');
+            return;
+          }
+        } catch { /* Storage unavailable. Keep the usual sign-in destination. */ }
       }
       setState('user');
       renderIdentity();
