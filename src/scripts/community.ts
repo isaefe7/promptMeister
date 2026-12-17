@@ -2,6 +2,7 @@
  * Community list (src/views/CommunityView.astro): approved shares from Supabase's REST API (no SDK), rendered with
  * DOM calls and textContent only. Search runs in the browser.
  */
+import { normalizeForSearch } from '../lib/search';
 import { supabaseConfig } from '../lib/auth-config';
 import { fetchApproved, searchText, type CommunityPrompt } from '../lib/community-api';
 import { assembleLabPrompt } from '../lib/prompt-lab';
@@ -45,14 +46,19 @@ async function setup(root: HTMLElement) {
     status.textContent = s.notConfigured;
     return;
   }
+  const retry = root.querySelector<HTMLButtonElement>('[data-community-retry]')!;
+  retry.hidden = true;
   status.textContent = s.loading;
   let items: CommunityPrompt[];
   try {
     items = await fetchApproved(supabaseConfig);
   } catch {
     status.textContent = s.error;
+    retry.hidden = false;
+    retry.addEventListener('click', () => void setup(root), { once: true });
     return;
   }
+  search.disabled = items.length === 0;
   status.textContent = items.length ? '' : s.empty;
 
   const card = (p: CommunityPrompt) => {
@@ -71,7 +77,10 @@ async function setup(root: HTMLElement) {
     });
     const open = el('a', { class: 'btn btn--primary btn--sm', text: s.openInLab });
     open.href = `${lab}?community=${encodeURIComponent(p.id)}#build`;
-    const details = el('details', {}, el('summary', { text: s.show }), el('pre', { text }));
+    const preview = el('pre', { text });
+    preview.tabIndex = 0;
+    preview.setAttribute('aria-label', p.title);
+    const details = el('details', {}, el('summary', { text: s.show }), preview);
     const li = el(
       'li',
       { class: 'community-card' },
@@ -86,14 +95,14 @@ async function setup(root: HTMLElement) {
       details,
       el('div', { class: 'community-card__actions' }, open, copy),
     );
-    li.dataset.search = searchText(p);
+    li.dataset.search = searchText(p, dateLocale);
     return li;
   };
 
   const cards = items.map(card);
   list.replaceChildren(...cards);
   const update = () => {
-    const q = search.value.trim().toLocaleLowerCase('tr-TR');
+    const q = normalizeForSearch(search.value, dateLocale);
     let shown = 0;
     for (const c of cards) {
       const match = !q || (c.dataset.search ?? '').includes(q);

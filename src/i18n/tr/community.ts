@@ -16,8 +16,9 @@ const community = {
   list: {
     loading: 'Paylaşılan promptlar yükleniyor…',
     empty: 'Henüz yayımlanmış bir paylaşım yok. İlk paylaşımı siz yapabilirsiniz: Laboratuvar’da bir prompt kaydedip “Toplulukta paylaş”a basın.',
-    error: 'Paylaşılan promptlar yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.',
+    error: 'Paylaşılan promptlar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.',
     notConfigured: 'Topluluk şu anda kullanılamıyor.',
+    retry: 'Yeniden dene',
     searchLabel: 'Paylaşımlarda ara',
     searchPlaceholder: 'Başlık, yazar ya da metin',
     count: '{n} paylaşım',

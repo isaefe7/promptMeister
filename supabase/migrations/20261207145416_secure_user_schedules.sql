@@ -1,7 +1,5 @@
--- public.user_schedules belongs to another app in this Supabase project. It had RLS off: anon could read, change
--- and truncate every row (seen 06.12.2026). Owner decision 07.12.2026: close it. Each signed-in user reads and writes
--- only their own row; anon has no access.
--- Applied to the project with the Supabase MCP on 07.12.2026 (checked: anon REST read now returns 401).
+-- public.user_schedules (another app in this project) had RLS off: anon could read, change and truncate every row.
+-- Owner decision 07.12.2026: close it. Each signed-in user reads and writes only their own row; anon has no access.
 alter table public.user_schedules enable row level security;
 
 drop policy if exists "Users read their own schedule" on public.user_schedules;

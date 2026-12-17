@@ -56,6 +56,7 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
             type="search"
             placeholder={c.list.searchPlaceholder}
             autocomplete="off"
+            disabled
             data-community-search
           />
         </div>
@@ -64,6 +65,7 @@ const targets = Object.fromEntries(listProfiles().map((p) => [p.id, p.id === 'ge
     </div>
 
     <p class="community__status" role="status" data-community-status></p>
+    <button type="button" class="btn btn--secondary btn--sm" data-community-retry hidden>{c.list.retry}</button>
     <ol class="community__list" data-community-list></ol>
     <p class="community__report">{c.list.report}</p>
   </div>

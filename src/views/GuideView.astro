@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyButton from '../components/ui/CopyButton.astro';
+import Icon from '../components/ui/Icon.astro';
+import {getLocale,pathTo} from '../i18n';
+import {guides,guideRoutes,catalog,type GuideRoute} from '../lib/guide-catalog';
+import {example} from '../lib/guide-files';
+import {withBase} from '../lib/url';
+import '../styles/guides.css';
+
+interface Props {page:GuideRoute}
+const {page} = Astro.props;
+const lang = getLocale(Astro);
+const d = guides[lang];
+const current = d[page];
+const lab = (id:string)=>pathTo('lab',lang)+'?workflow='+id+'#context';
+const file = (id:string)=>withBase('modules/'+lang+'-'+id+'.upm');
+const copy = {label:d.copy,copiedLabel:d.copied,failedLabel:d.copyFail};
+const sample = example(lang);
+const entries = catalog(lang);
+---
+<BaseLayout title={current.title} description={current.desc}>
+  <div class="guides container">
+    <nav aria-label={d.navTitle}>
+      {guideRoutes.map(key=><a href={pathTo(key,lang)} aria-current={key===page?'page':undefined}>{d.nav[key]}</a>)}
+    </nav>
+    <div class:list={['g-layout',page!=='workflows' && 'g-split']}>
+      <header>
+        <h1>{current.title}</h1>
+        <p class="lead">{current.desc}</p>
+        {page==='upm' && <div class="cluster">
+          <a class="btn btn--primary" href={file('example')} download>{d.download}</a>
+          <a href={pathTo('lab',lang)+'?sample=upm#paste'}>{d.open} →</a>
+        </div>}
+        {page==='start' && <div class="cluster">
+          <a class="btn btn--primary" href={lab('study')}>{d.launch} <Icon name="arrow-right" size={17}/></a>
+          <a href={file('study')} download>{d.download}</a>
+        </div>}
+      </header>
+      {page==='upm' && <figure class="g-file">
+        <figcaption><strong>{lang}-example.upm</strong><CopyButton text={sample} {...copy}/></figcaption>
+        <pre><code>{sample.split('\n').map(line=><span class:list={[(line.startsWith('#') || line==='---')&&'g-syntax']}>{line+'\n'}</span>)}</code></pre>
+      </figure>}
+      {page==='start' && <figure class="g-file">
+        <figcaption><strong>{d.demo}</strong><CopyButton text={d.demoText} {...copy}/></figcaption>
+        <pre>{d.demoText}</pre>
+      </figure>}
+    </div>
+    {page==='upm' && <article class="g-doc">
+      <h2>{d.intro}</h2>
+      <dl>{d.parts.map(([key,value])=><div><dt><code>{key}</code></dt><dd>{value}</dd></div>)}</dl>
+      <h2>{d.more}</h2>
+      <p>{d.multi}</p><p>{d.limits}</p>
+      <a href={file('study')} download>{d.sample} · {d.download} ↓</a>
+      <h2>{d.formats}</h2>
+      <p>{d.formatA}</p><p>{d.formatB}</p>
+      <details><summary>{d.trouble}</summary><p>{d.help}</p></details>
+      <a class="btn btn--primary" href={pathTo('workflows',lang)}>{d.back} →</a>
+    </article>}
+    {page==='start' && <article class="g-doc">
+      <ol class="g-tour">{d.tutorial.map(([heading,body],i)=><li>
+        <span aria-hidden="true">0{i+1}</span>
+        <div><h2>{heading}</h2><p>{body}</p>
+          {i===0 && <a href={lab('study')}>{d.launch} →</a>}
+          {i===1 && <CopyButton text={d.demoText} {...copy}/>}
+        </div>
+      </li>)}</ol>
+      <div class="cluster"><a class="btn btn--primary" href={lab('study')}>{d.launch}</a><a href={pathTo('workflows',lang)}>{d.back} →</a></div>
+    </article>}
+    {page==='workflows' && <section class="g-library" aria-label={current.title} data-catalog data-lang={lang}>
+      <div class="g-filters js-only">
+        <label>{d.search}<input class="input" type="search" placeholder={d.placeholder} data-query /></label>
+        <label>{d.category}<select class="input" data-topic><option value="">{d.all}</option>{d.categories.map((category,i)=><option value={i}>{category}</option>)}</select></label>
+        <button class="btn btn--ghost btn--sm" type="button" data-reset>{d.clear}</button>
+      </div>
+      <output><span data-count>{entries.length}</span> {d.results}</output>
+      <p hidden data-empty>{d.empty}</p>
+      <div class="g-grid">
+        {entries.map(item=><article data-entry={item.id} data-category={item.category}>
+          <div class="g-meta"><span>{d.categories[item.category]}</span><span>{item.steps.length} {d.steps}</span></div>
+          <h2>{item.title}</h2><p>{item.desc}</p>
+          <details><summary>{d.view}</summary>
+            <ol>{item.steps.map(step=><li>{step}</li>)}</ol>
+            <small>{d.budget} · {item.budget} token</small>
+          </details>
+          <div class="cluster">
+            <a class="btn btn--primary btn--sm" href={lab(item.id)} aria-label={d.open+' · '+item.title}>{d.open}</a>
+            <a href={file(item.id)} download aria-label={d.download+' · '+item.title}>{d.download} ↓</a>
+          </div>
+        </article>)}
+      </div>
+      <p class="g-note">{d.note}</p>
+    </section>}
+  </div>
+</BaseLayout>
+<script>
+  const panel=document.querySelector<HTMLElement>('[data-catalog]');
+  if(panel){
+    const input=panel.querySelector<HTMLInputElement>('[data-query]')!;
+    const select=panel.querySelector<HTMLSelectElement>('[data-topic]')!;
+    const normal=(s:string)=>s.toLocaleLowerCase(panel.dataset.lang==='tr'?'tr-TR':'en-GB').normalize('NFC');
+    const entries=Array.from(panel.querySelectorAll<HTMLElement>('[data-entry]'),el=>({el,text:normal(el.textContent??'')}));
+    function filter(){
+      const words=normal(input.value).trim().split(/\s+/);
+      let count=0;
+      for(const {el,text} of entries){
+        el.hidden=!!(select.value && select.value!==el.dataset.category) || !words.every(w=>text.includes(w));
+        if(!el.hidden) count++;
+      }
+      panel!.querySelector('[data-count]')!.textContent=String(count);
+      panel!.querySelector<HTMLElement>('[data-empty]')!.hidden=count>0;
+    }
+    input.oninput=select.onchange=filter;
+    panel.querySelector<HTMLButtonElement>('[data-reset]')!.onclick=()=>{
+      input.value=select.value='';
+      filter();
+      input.focus();
+    };
+    filter();
+  }
+</script>

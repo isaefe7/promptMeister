@@ -118,10 +118,14 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
     <div class="workbench__footer">
       {variables.length > 0 && <p class="workbench__note">{w.placeholderNote}</p>}
       <p class="workbench__lab js-only">
+        {variables.length > 0 && (
+          <button type="button" class="btn btn--primary btn--sm" data-lab-transfer hidden>{w.transfer}</button>
+        )}
         <Button href={labUrl} variant="primary" size="sm" icon="arrow-right" iconPosition="end">
           {w.openInLab}
         </Button>
       </p>
+      <p role="status" data-transfer-error hidden>{w.transferError}</p>
     </div>
   </div>
 </div>
@@ -285,7 +289,9 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
     const countTemplate = root.dataset.characters ?? '{count}';
     const spans = Array.from(text.querySelectorAll<HTMLElement>('[data-var]'));
 
+    const transfer = root.querySelector<HTMLButtonElement>('[data-lab-transfer]');
     const updateCount = () => {
+      if (transfer) transfer.hidden = !inputs.some((input) => input.value.trim());
       if (!count) return;
       const length = Array.from(text.textContent ?? '').length;
       count.textContent = formatCount(countTemplate, { count: numbers.format(length) });
@@ -300,14 +306,41 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
       }
     };
 
+    const inputs = Array.from(
+      form?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-var-input]') ?? [],
+    );
     if (!form) {
       updateCount();
       return;
     }
 
-    const inputs = Array.from(
-      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-var-input]'),
-    );
+    transfer?.addEventListener('click', () => {
+      const url = new URL(root.querySelector<HTMLAnchorElement>('.workbench__lab a')!.href);
+      const error = root.querySelector<HTMLElement>('[data-transfer-error]')!;
+      error.hidden = true;
+      url.hash = 'adapt';
+      const fields = Object.fromEntries(inputs.map((el) => [el.dataset.varInput!, el.value]));
+      const tab = window.open(url, '_blank');
+      if (!tab) {
+        error.hidden = false;
+        return;
+      }
+      const cleanup = () => {
+        window.removeEventListener('message', send);
+        window.clearTimeout(timeout);
+      };
+      const send = (event: MessageEvent) => {
+        if (event.origin !== location.origin || event.source !== tab || event.data?.type !== 'lab:ready') return;
+        if (event.data.template !== url.searchParams.get('template')) return;
+        tab.postMessage({ type: 'lab:fields', fields }, location.origin);
+        cleanup();
+      };
+      const timeout = window.setTimeout(() => {
+        cleanup();
+        error.hidden = false;
+      }, 30000);
+      window.addEventListener('message', send);
+    });
     const sync = () => {
       for (const input of inputs) fill(input.dataset.varInput ?? '', input.value);
       refreshCharCounters(form);

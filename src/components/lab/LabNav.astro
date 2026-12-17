@@ -3,7 +3,7 @@
  * Workspace Left Sidebar for Prompt Laboratuvarı:
  * - Desktop (>= 64rem): persistent 256px sidebar collapsible into a 68px icon rail with keyboard-accessible tooltips.
  * - Mobile/tablet (< 64rem): accessible slide-over drawer with Escape & backdrop close.
- * - Upper group: the 5 real Lab tools (#build, #paste, #adapt, #cost, #saved).
+ * - Upper group: the Lab tools (#build, #optimize, #context, #paste, #adapt, #cost, #saved).
  * - Lower group: real connected destinations (Prompt Library templates & Community shared prompts).
  */
 import { getDictionary, getLocale, pathTo } from '../../i18n';
@@ -14,9 +14,11 @@ const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const n = t.lab.nav;
 
-const LAB_SECTIONS = ['build', 'paste', 'adapt', 'cost', 'saved'] as const;
+const LAB_SECTIONS = ['build', 'optimize', 'context', 'paste', 'adapt', 'cost', 'saved'] as const;
 const sectionIcons: Record<(typeof LAB_SECTIONS)[number], IconName> = {
   build: 'layers',
+  optimize: 'beaker',
+  context: 'copy',
   paste: 'scissors',
   adapt: 'sliders',
   cost: 'gauge',
@@ -72,7 +74,7 @@ const relatedLinks: { href: string; label: string; icon: IconName }[] = [
             href={`#${id}`}
             data-lab-nav-link={id}
             data-tooltip={n.items[id].name}
-            aria-label={n.items[id].name}
+            aria-label={n.items[id].name + ' ' + n.items[id].hint}
           >
             <span class="lab-nav__icon" aria-hidden="true">
               <Icon name={sectionIcons[id]} size={18} />

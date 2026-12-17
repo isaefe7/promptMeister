@@ -84,7 +84,7 @@ const profiles = listProfiles();
     </div>
   </section>
 
-  <section class="lab-panel lab-x-card lab-x-budget" id="cost" data-lab-panel="cost" aria-labelledby="lab-x-budget-heading">
+  <section class="lab-panel lab-x-card lab-x-budget" id="cost" hidden data-lab-panel="cost" aria-labelledby="lab-x-budget-heading">
     <div class="lab-x-card__head">
       <h2 id="lab-x-budget-heading">{x.budget.heading}</h2>
       <p class="field__hint">{x.budget.lead}</p>
@@ -96,7 +96,8 @@ const profiles = listProfiles();
         <tbody data-lab-x-levels></tbody>
       </table>
     </div>
-    <p class="field__hint" data-lab-x-token-note></p>
+    <p class="field__hint" role="status" data-lab-x-token-note></p>
+    <button type="button" class="btn btn--secondary btn--sm" data-lab-x-retry hidden>{x.budget.retry}</button>
 
     <div class="lab-x-fields lab-x-fields--budget">
       <div class="field">
@@ -150,17 +151,15 @@ const profiles = listProfiles();
       <div class="lab-x-saved__section">
         <h3>{x.saved.list}</h3>
         <p class="field__hint">{x.saved.shareNote}</p>
+        <div data-lab-share-error hidden>
+          <span role="status">{x.saved.shareUnavailable}</span>
+          <button type="button" class="btn btn--secondary btn--sm" data-lab-share-retry>{x.saved.retryShares}</button>
+        </div>
         <ul class="lab-x-saved__list" data-lab-x-saved-list></ul>
       </div>
     </div>
   </section>
 </div>
-
-<script>
-  import { initPromptLabExtras } from '../../scripts/prompt-lab-extras';
-
-  initPromptLabExtras();
-</script>
 
 <style is:global>
   .lab-x {
@@ -265,7 +264,7 @@ const profiles = listProfiles();
   }
 
   .lab-x-fields--budget {
-    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
   }
 
   .lab-x-var-name {

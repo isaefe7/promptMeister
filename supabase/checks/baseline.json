@@ -1,0 +1,66 @@
+[
+  {
+    "name": "admins",
+    "fingerprint": "df9b41c370ee241c9209e67b12080759"
+  },
+  {
+    "name": "claim_nickname",
+    "fingerprint": "971788ad2f960c81309cad83fd03fb6b"
+  },
+  {
+    "name": "community_prompts",
+    "fingerprint": "c3b35ac93f364e53f9e1675071552aa4"
+  },
+  {
+    "name": "delete_own_account",
+    "fingerprint": "2369c997dc121c497cf71189ac3e87ca"
+  },
+  {
+    "name": "is_admin",
+    "fingerprint": "039fe5c771721659d7a155882632011a"
+  },
+  {
+    "name": "lab_prompts",
+    "fingerprint": "73b69a25d88bad85ccbbb445283d3326"
+  },
+  {
+    "name": "lab_prompts_guard",
+    "fingerprint": "ca20020578192926e7329bf0d0f6ce84"
+  },
+  {
+    "name": "nickname_available",
+    "fingerprint": "0badbf83575b37630dc7e5e4e19a31e0"
+  },
+  {
+    "name": "nickname_is_valid",
+    "fingerprint": "301765a159d89cf37658f76fc57bfd8c"
+  },
+  {
+    "name": "nickname_key",
+    "fingerprint": "e92d5acc24b1c8a9dd7e789a6b969c24"
+  },
+  {
+    "name": "nicknames",
+    "fingerprint": "7eb589b4c997f943bbc17d052a9541cc"
+  },
+  {
+    "name": "profiles",
+    "fingerprint": "709c41ad1d64d07b3f19db3ea582344a"
+  },
+  {
+    "name": "profiles_guard",
+    "fingerprint": "1373989a556ad68c775480c0c82bf5d9"
+  },
+  {
+    "name": "review_community_prompt",
+    "fingerprint": "413e2f79f002d97b6d5d09e10fc6cf5f"
+  },
+  {
+    "name": "share_lab_prompt",
+    "fingerprint": "62e5f705547c1e41442a196ee68a0506"
+  },
+  {
+    "name": "sync_nickname",
+    "fingerprint": "8b8be0b7dabe462b871245953cf3cb4a"
+  }
+]

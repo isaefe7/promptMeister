@@ -10,24 +10,45 @@ Prompt Meister, yapay zekâ (YZ) ile konuşmanın mantığını öğreten Türk�
 
 ## Ortam değişkenleri
 
-`.env.example` dosyasını `.env` olarak kopyalayın ve Supabase projenizin değerlerini yazın (Project Settings > API):
+`.env.example` dosyasını yerel Supabase kullanacaksanız `.env` olarak kopyalayın. Yerel hesap işlemleri için yalnızca `PM_DEV_SUPABASE_URL` ve `PM_DEV_SUPABASE_ANON_KEY` kullanılır. Bunlar yoksa geliştirme ve yerel derleme Supabase bağlantısı olmadan çalışır. Mevcut üretim değerlerini yerel değişkenlere taşımayın.
 
-| Değişken | Açıklama |
-|---|---|
-| `PUBLIC_SUPABASE_URL` | Proje adresi, ör. `https://abcd.supabase.co` |
-| `PUBLIC_SUPABASE_ANON_KEY` | Anon (public) anahtar. Derlemede tarayıcı koduna gömülür; bu anahtar herkese açık olacak şekilde tasarlanmıştır. `service_role` anahtarını asla buraya yazmayın. |
-
-`.env` git'e eklenmez. Site Cloudflare Workers & Pages'te derlendiği için aynı iki değişkeni Cloudflare projesinin ortam değişkenlerine (Settings > Variables) de ekleyin. Değerler derleme sırasında okunur; değiştirdikten sonra siteyi yeniden derleyin. Supabase panelinde Authentication > URL Configuration altında site adresini ve şu yönlendirme adreslerini izinli listeye ekleyin: `/tr/giris/`, `/en/login/`, `/tr/sifre-yenile/`, `/en/reset-password/` (yerel geliştirme için `http://localhost:4321` ile de). Veritabanına tablo eklerseniz Row Level Security'yi açın.
+Cloudflare Workers Builds ana dalında `PUBLIC_SUPABASE_URL` ve `PUBLIC_SUPABASE_ANON_KEY` derleme değişkenleri gereklidir. İstemciye yalnızca herkese açık anahtar verin. Önizlemeler, dağıtım, veritabanı geçmişi ve e-posta kontrolleri için [işletim notlarına](docs/operations.md) bakın.
 
 ## Komutlar
 
 | Komut | Ne yapar |
 |---|---|
-| `npm install` | Bağımlılıkları kurar |
+| `npm ci` | Bağımlılıkları kurar |
 | `npm run dev` | Geliştirme sunucusunu açar: http://localhost:4321/tr/ (İngilizce: /en/) |
 | `npm test` | Birim ve içerik testlerini çalıştırır (Vitest) |
-| `npm run build` | Tip denetimi (`astro check`) ve production derlemesi; çıktı `dist/` klasörüne yazılır |
+| `npm run build` | Testler, tip denetimi, statik derleme ve çıktı doğrulaması; çıktı `dist/` klasörüne yazılır |
+| `npm run test:browser` | Derlenmiş siteyi yüklü Chrome ile çevrimdışı sınar. Önce `npm run build` çalıştırın. |
 | `npm run preview` | Derlenmiş siteyi yerelde sunar |
+
+## Bağlam yönetimi
+
+Bağlam yöneticisinde (15.12.2026) altı bölüm arasında geçiş src/scripts/context-nav.ts ile yapılır. #context adresi ve düzenlenen içerik korunur. Kayıtlı iş akışı açıldığında ilgili adıma dönülür. npm run test:browser mobil geçişleri ve geri yüklemeyi doğrular.
+
+Başlangıç, iş akışları ve .upm belgeleri (15.12.2026) src/views/GuideView.astro üzerinden iki dilde sunulur. Katalog src/i18n/tr/guides.ts ve src/i18n/en/guides.ts içinde. src/lib/guide-files.ts ile üretilen dosyalar /modules/ altında sunulur. Laboratuvar yalnızca tanımlı akış kimliklerini açar. Modeli çalıştırmak için kullanıcı eylemi gerekir.
+
+UPM ve Ollama (15.12.2026) Bağlam, optimizasyon ve akış .upm kabul eder. src/lib/upm-bridge.ts SyntaPrompt ile doğrular. Akış şablonunda x-pm-budgets uzantısı bütçeleri taşır. Adım listesi doğrusal olmalıdır. Otomasyon isteğe bağlıdır. Yerel Ollama servisini 127.0.0.1:11434 adresinde çalıştırın, bir metin modeli yükleyin ve İş akışı bölümünde Yerel modelleri bul seçeneğini kullanın. Gerekirse OLLAMA_ORIGINS için sadece kullandığınız site kökenine izin verin. Proje model indirmez. Yanıt yarım kalırsa akış durur. npm run test:browser çevrimdışıdır.
+
+İş akışı (15.12.2026) #context bölümünde görevlerden veya şablondan en fazla 20 adım üretir. Elle yanıt girişi ve isteğe bağlı yerel Ollama çalıştırması desteklenir. Adım promptu güncel hedef, kısıtlar, kararlar ve son yanıtı içerir. Otomatik kayıt ve proje JSON dosyası güncel akışı ve yanıtları içerir. Özet sürümleri iş akışını geri almaz. Şablonlar yalnızca görevleri ve bütçeleri taşır. npm run build ve npm run test:browser ile doğrulanır.
+
+Proje takibi (15.12.2026) #context bölümünde isteğe bağlıdır. Projeler yalnızca otomatik kayıt açıldığında tarayıcının siteye özel dosya alanında (OPFS) saklanır. Ham sohbet hariçtir. Son üç otomatik özet cihazda kalır. JSON yalnızca mevcut çalışmayı ve elle alınan sürümleri taşır. Sekmeler arası yazma Web Locks ve revizyon kontrolüyle korunur. Görevler next ve done alanlarındaki satırlardır.
+
+Anlamsal özet (15.12.2026) #context bölümünde kullanıcı başlatınca çalışır. MiniLM ve tokenizer dosyaları Hugging Face üzerinden sabit revizyondan indirilir ve SHA-256 ile kontrol edilir. ONNX Runtime Web ve tokenizer uygulamayla birlikte derlenir. Çıkarım Web Worker içinde yereldir. src/lib/semantic.ts eşikleri ve cümle seçimini yönetir. npm run test:browser çevrimdışı geri dönüşü sınar.
+
+
+Bağlam yöneticisi (15.12.2026) Laboratuvar’da #context bölümündedir. TXT, Markdown ve desteklenen JSON sohbetleri sekmede işlenir. Başlık ve görev kuralları src/lib/context.ts içinde. Devam metni o200k_base bütçesine göre hazırlanır. JSON indirmesi düzenlenen özeti ve en fazla 10 sürümü saklar. Ham sohbet ayrı bir alan olarak dışa aktarılmaz. npm run build ve npm run test:browser ile doğrulanır.
+
+## Token optimizasyonu
+
+Yerelde [Türkçe](http://localhost:4321/tr/prompt-laboratuvari/#optimize) veya [İngilizce](http://localhost:4321/en/prompt-lab/#optimize) Laboratuvar’ı açın. Örneği deneyin, uyarlanmış taslağı alın veya 100.000 karaktere kadar UTF-8 TXT/Markdown dosyası seçin. Optimizasyon metni ayrı tutulur ve hesaba kaydedilmez. Tarayıcı modeli çağırmaz.
+
+Tekrar tespiti en az 12 karakterlik birebir aynı düz metin satırlarını bulur. Nezaket kalıplarını kısaltma isteğe bağlıdır. Metni kullanmadan önce düzenlemeleri inceleyin. Parçalar bağımsız istekler içindir. Toplu TXT indirmesindeki ayraçlar ve ek talimatlar parça sayımına dahil değildir. Bir isteğin fiyatı, konuşma geçmişi ve yanıt rezervinin tama yakın kullanılacağı varsayımıyla hesaplanır.
+
+Model kapasiteleri API için örnek değerlerdir ve sohbet aboneliği limitlerini göstermez. GPT profilleri o200k_base sayımı, diğerleri bu sayım üzerinden yaklaşık katsayı kullanır. Model bağlantıları ve değerler `src/lib/optimizer.ts` içinde. Yeni model eklerken sağlayıcının giriş ve çıkış sınırlarını doğrulayın.
 
 ## Yapı
 
@@ -51,7 +72,7 @@ Prompt Meister, yapay zekâ (YZ) ile konuşmanın mantığını öğreten Türk�
 2. Metinde kullandığınız her `{{değişken}}` için `variables` listesinde bir tanım olmalı; tanımlayıp kullanmadığınız değişken de olmamalı.
 3. `tests` yalnızca kayıtlı kanıtla doldurulur: model ve sürüm, parametreler, tarih, en az iki çalıştırma ve sonuç (CLAUDE.md).
 4. İngilizce çevirisini `src/content/prompts/en/` altına İngilizce dosya adıyla ve `translationKey: <türkçe-dosya-adı>` alanıyla ekleyin.
-5. `npm test` ve `npm run build` ile doğrulayın.
+5. `npm run build` ile doğrulayın.
 
 ## Yeni dil eklemek
 

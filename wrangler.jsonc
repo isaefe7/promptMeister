@@ -1,6 +1,6 @@
 // Cloudflare Workers config for the static site (Workers Builds deploys it from GitHub).
-// Production builds run `npx wrangler deploy` on main; other branches run `npx wrangler preview`,
-// which needs the `previews` block. Values match the live Worker's settings on 06.12.2026.
+// Only main has a Workers Builds trigger as of 2026-12-15.
+// A previews block alone does not configure branch builds.
 // Custom domains (prompt-meister.com, www) are attached in the dashboard and are not listed here.
 {
   "name": "promptmeister",
@@ -19,6 +19,6 @@
       "invocation_logs": true
     }
   },
-  // Branch builds create a Preview; the block may stay empty.
+  // Reserved for explicit Wrangler previews.
   "previews": {}
 }

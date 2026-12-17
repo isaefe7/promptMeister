@@ -12,7 +12,10 @@ const t = getDictionary(locale);
 const approach = t.home.approach;
 const featuresPage = pathTo('features', locale);
 
-const liveRoutes: Partial<Record<FeatureKey, RouteKey>> = {
+type Tool = FeatureKey | 'optimize' | 'context';
+const liveRoutes: Partial<Record<Tool, RouteKey>> = {
+  optimize: 'lab',
+  context: 'lab',
   library: 'library',
   lab: 'lab',
   learn: 'learn',
@@ -20,10 +23,11 @@ const liveRoutes: Partial<Record<FeatureKey, RouteKey>> = {
 };
 
 const items = approach.items.map((item) => {
-  const key = item.id as FeatureKey;
-  const section = t.features.sections[key];
+  const key = item.id as Tool;
+  const panel = key === 'context' || key === 'optimize';
+  const section = t.features.sections[panel ? 'lab' : key];
   const liveRoute = liveRoutes[key];
-  const href = liveRoute ? pathTo(liveRoute, locale) : `${featuresPage}#${section.anchor}`;
+  const href = liveRoute ? pathTo(liveRoute, locale) + (panel ? '#' + key : '') : `${featuresPage}#${section.anchor}`;
   return {
     ...item,
     key,

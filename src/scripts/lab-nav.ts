@@ -3,7 +3,7 @@
  * (src/components/lab/LabNav.astro, src/views/PromptLabView.astro).
  *
  * Preserves:
- * - URL hashes (#build, #paste, #adapt, #cost, #saved) & browser back/forward (popstate)
+ * - URL hashes (#build, #optimize, #context, #paste, #adapt, #cost, #saved) & browser back/forward (popstate)
  * - Custom event `lab:show-panel` on [data-prompt-lab]
  * - Zero persistent browser storage (collapsed and drawer states live purely in DOM attributes)
  */
@@ -32,15 +32,22 @@ export function initLabNav() {
 
   const isDrawerOpen = () => !nav.hasAttribute('data-mobile-closed') && !desktopQuery.matches;
 
+  const background = document.querySelectorAll<HTMLElement>('.lab-main, [data-site-header], footer.site-footer');
   const setMobileOpen = (open: boolean) => {
     const effectiveOpen = open && !desktopQuery.matches;
     nav.toggleAttribute('data-mobile-closed', !effectiveOpen);
     workspace.toggleAttribute('data-drawer-open', effectiveOpen);
     mobileButton?.setAttribute('aria-expanded', String(effectiveOpen));
-    document.body.classList.toggle('is-scroll-locked', effectiveOpen);
+    if (effectiveOpen || document.body.hasAttribute('data-lab-lock')) {
+      document.body.toggleAttribute('data-lab-lock', effectiveOpen);
+      document.body.classList.toggle('is-scroll-locked', effectiveOpen);
+      for (const element of background) element.inert = effectiveOpen;
+    }
     if (effectiveOpen) {
       const activeLink = links.find((l) => l.getAttribute('aria-current') === 'true') ?? links[0];
-      window.requestAnimationFrame(() => activeLink?.focus());
+      window.requestAnimationFrame(() => {
+        if (isDrawerOpen()) activeLink?.focus();
+      });
     }
   };
 
@@ -51,6 +58,8 @@ export function initLabNav() {
       if (link.dataset.labNavLink === target) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
+    const clear = workspace.querySelector<HTMLElement>('[data-lab-clear]');
+    if (clear) clear.hidden = target === 'optimize' || target === 'context';
     const activeLink = links.find((l) => l.dataset.labNavLink === target);
     const name = activeLink?.querySelector('.lab-nav__name')?.textContent ?? '';
     const hint = activeLink?.querySelector('.lab-nav__hint')?.textContent ?? '';
@@ -58,6 +67,7 @@ export function initLabNav() {
     if (activeTitle && name) activeTitle.textContent = name;
     if (activeHint) activeHint.textContent = hint;
     setMobileOpen(false);
+    lab?.dispatchEvent(new CustomEvent('lab:panel', { detail: target }));
     if (focus) {
       const panel = panels.find((p) => p.dataset.labPanel === target);
       const heading = panel?.querySelector<HTMLElement>('h2');
@@ -65,11 +75,19 @@ export function initLabNav() {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
       }
-      workspace.scrollIntoView({ block: 'start' });
+      (desktopQuery.matches ? workspace : heading ?? workspace).scrollIntoView({ block: 'start' });
     }
   };
 
-  const fromHash = () => decodeURIComponent(window.location.hash.slice(1));
+  // Panel IDs are plain ASCII. Unknown or malformed fragments fall back to the builder.
+  const fromHash = () => window.location.hash.slice(1);
+
+  document.querySelector('[data-open-context]')?.addEventListener('click', () => {
+    links.find(link => link.dataset.labNavLink === 'context')?.click();
+  });
+  document.querySelector('[data-open-optimizer]')?.addEventListener('click', () => {
+    links.find(link => link.dataset.labNavLink === 'optimize')?.click();
+  });
 
   for (const link of links) {
     link.addEventListener('click', (event) => {
@@ -144,7 +162,7 @@ export function initLabNav() {
   });
 
   window.addEventListener('pagehide', () => {
-    document.body.classList.remove('is-scroll-locked');
+    setMobileOpen(false);
   });
 
   show(fromHash());

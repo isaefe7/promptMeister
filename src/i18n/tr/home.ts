@@ -2,15 +2,15 @@ const home = {
   meta: {
     title: 'Prompt Meister | Yapay zekânın yeni alfabesi',
     description:
-      'Yapay zekâ (YZ) ile konuşmanın mantığını öğrenin: promptların neden işe yaradığını anlatan, Türkçe ve modelden bağımsız bir öğrenme projesi.',
+      'Prompt yazmayı öğrenin, token kullanımını azaltın ve yarım kalan projeleri yeni bir sohbete taşıyın. Hazır iş akışlarını deneyin ve .upm dosyası olarak paylaşın.',
   },
   hero: {
     title: 'Yapay zekânın yeni alfabesi',
     lead: 'Sadece sormayın, istediğiniz sonucu alın ve paylaşın.',
     intro:
-      'Bu sitede yapay zekâ (YZ) derken, yazdığınız metne yanıt üreten sohbet ve dil modellerini kastediyoruz. Bu modellere yazdığınız isteğe ya da talimata prompt denir. Burada hazır prompt ezberlemek yerine, iyi bir promptun hangi parçalardan oluştuğunu ve her parçanın neden işe yaradığını öğrenirsiniz.',
-    primaryCta: 'Kütüphaneyi incele',
-    secondaryCta: 'Özellikleri gör',
+      'Yapay zekâya (YZ) verdiğiniz talimata prompt denir. Bir promptun nasıl çalıştığını örneklerle öğrenin. Uzun bir işi adımlara bölün, her adımın token bütçesini ayarlayın ve sohbet sınırına ulaştığınızda projenize yeni bir sohbette devam edin.',
+    primaryCta: 'İş akışlarını keşfet',
+    secondaryCta: 'İlk kullanım rehberi',
   },
   anatomy: {
     title: 'Bir promptun anatomisi',
@@ -77,75 +77,75 @@ const home = {
     ],
   },
   problems: {
-    title: "YZ'den istediğiniz sonucu almak neden zor?",
-    lead: 'Çoğu zaman sorun modelde değil, isteği nasıl yazdığımızda. Üç engel öne çıkıyor.',
+    title: 'Bir işi bitirmek neden zorlaşıyor?',
+    lead: 'Bir rapor hazırlarken ilk taslaktan son kontrole kadar aynı bilgileri tekrar tekrar yazmak zorunda kalabilirsiniz.',
     items: [
       {
-        title: 'Hazır prompt, mantığı öğretmiyor',
-        text: 'Başkasının promptunu kopyalamak bir kez işe yarayabilir. Ama neden işe yaradığını bilmezseniz yeni bir işte yine baştan başlarsınız: balığı hazır almak, balık tutmayı öğrenmenin yerini tutmaz.',
+        title: 'Nereden başlayacağım?',
+        text: '“Bir rapor yaz” dediğinizde model hedef kitleyi, elinizdeki kaynakları veya beklediğiniz biçimi bilemez. Bir örnek üzerinden bu ayrıntıları nereye ekleyeceğinizi öğrenebilirsiniz.',
       },
       {
-        title: 'Deneme-yanılma pahalı',
-        text: 'İsteği, sonuç istediğiniz gibi çıkana kadar yeniden yazmak zaman alır. Ücretli araçlarda her yeni deneme kullanım kredisi de harcar.',
+        title: 'Metin uzadıkça yer azalıyor',
+        text: 'Modeller metni token denen küçük birimlerle işler. Aynı notları ve talimatları her adımda yeniden göndermek, yeni bilgiler için kalan alanı daraltır.',
       },
       {
-        title: 'Ortak bir dil yok',
-        text: 'Her model için ayrı ipuçları dolaşıyor ve bir modelde öğrendiğiniz şey ötekine kolayca taşınmıyor. Bu dağınıklığa Kule-i Babil sorunu diyoruz.',
+        title: 'Sohbet yarıda kalıyor',
+        text: 'Kullanım sınırına ulaşıp yeni bir sohbet açtığınızda önceki kararlar oraya kendiliğinden taşınmayabilir. En son neyi bitirdiğinizi ve sırada ne olduğunu yeniden anlatmanız gerekir.',
       },
     ],
   },
   approach: {
-    title: 'Ezber değil, mantık',
-    lead: 'Hazır prompt dağıtmak yerine, iyi bir promptun neden işe yaradığını öğretmeyi amaçlıyoruz. Bunu altı bölümle yapmayı planlıyoruz; şu an Prompt Kütüphanesi, Öğren, Prompt Laboratuvarı ve Topluluk önizleme olarak yayında.',
+    title: 'Ne yapmak istersiniz?',
+    lead: 'Bir örneği inceleyin, kendi promptunuzu hazırlayın veya devam eden projeniz için bir araç seçin.',
     items: [
       {
         id: 'library',
         title: 'Prompt Kütüphanesi',
-        text: 'Kategorilere ayrılmış promptlar. Her birinde hangi tekniğin kullanıldığı ve promptun neden işe yaradığı açıklanır.',
+        text: 'Bir örnek seçin. Hangi tekniğin neden işe yaradığını inceleyin ve promptu kendi işinize uyarlayın.',
       },
       {
         id: 'lab',
         title: 'Prompt Laboratuvarı',
-        text: 'Kendi promptunuzu kod yazmadan, doğrudan tarayıcıda adım adım iyileştireceğiniz çalışma alanı.',
+        text: 'Rolü, hedefi ve kısıtları adım adım belirleyin. Promptunuzu farklı modellere uyarlayın ve .upm dosyası olarak indirin.',
       },
       {
-        id: 'arena',
-        title: 'Arena',
-        text: 'Aynı promptun farklı modellerdeki çıktılarını, aynı girdi ve eşdeğer ayarlarla yan yana karşılaştıracağınız alan.',
+        id: 'optimize',
+        title: 'Token optimizasyonu',
+        text: 'Tekrarları bulun, önceki ve sonraki token sayılarını karşılaştırın. Uzun metinleri bütçenize göre parçalara ayırın.',
       },
       {
         id: 'learn',
         title: 'Öğren',
-        text: 'YZ ile konuşmanın mantığını adım adım anlatan, öğretim tasarımıyla hazırlanmış yapılandırılmış paketler.',
+        text: 'Kısa dersler ve örneklerle bir modele hangi bilgileri vermeniz gerektiğini öğrenin.',
       },
       {
-        id: 'qa',
-        title: 'Soru-Cevap',
-        text: 'Takıldığınız yerde topluluktan destek alacağınız, YZ eğitimine odaklı bir soru ve yanıt alanı.',
+        id: 'context',
+        title: 'Bağlam yöneticisi',
+        text: 'Kararları ve kalan görevleri bir araya getirin. Yeni bir sohbete yapıştırabileceğiniz devam metnini hazırlayın.',
       },
       {
         id: 'community',
         title: 'Topluluk',
-        text: 'Laboratuvar’da hazırladığınız promptları paylaştığınız, yönetici onayından sonra herkesin görebildiği alan. Sürüm geçmişi ve katkı önerileri yakında.',
+        text: 'Başkalarının paylaştığı promptları deneyin. Kendi promptunuzu da incelemeye gönderebilirsiniz.',
       },
     ],
     link: 'Özellikleri ayrıntılı inceleyin',
   },
   pillars: {
-    title: 'Üç değer sütunu',
-    lead: 'Yaptığımız her işi bu üç ilkeye göre tartıyoruz.',
+    title: 'Çalışırken ne kazanırsınız?',
+    lead: 'Bir promptu kurmayı öğrenin, tekrarları azaltın ve çalışmanızı farklı modellere taşıyın.',
     items: [
       {
-        title: 'Sürdürülebilir AI Okuryazarlığı',
-        text: 'Tek seferlik tarifler yerine kalıcı bir beceri: bir promptu parçalarına ayırmayı ve neden işe yaradığını anlamayı öğrenirsiniz. Araçlar değişse de bu YZ okuryazarlığı sizde kalır.',
+        title: 'Kendi promptunuzu kurun',
+        text: 'Rol, bağlam ve görev gibi parçaların yanıtı nasıl etkilediğini gördüğünüzde bir örneği yeni bir işe uyarlamak kolaylaşır.',
       },
       {
-        title: 'Hız ve Maliyet Tasarrufu',
-        text: 'İyi kurulmuş bir prompt, istediğiniz sonuca daha az denemeyle ulaşmanıza yardım eder. Daha az deneme, daha az zaman ve daha az kullanım kredisi demektir.',
+        title: 'Tekrarları azaltın',
+        text: 'Bir iş akışında her adım için ayrı bir girdi bütçesi belirleyin. Bir sonraki adıma geçerken önceki yanıtın yalnızca gerekli bölümünü aktarın.',
       },
       {
-        title: 'Model Agnostik Standardizasyon',
-        text: 'Model agnostik, belirli bir modele ya da sağlayıcıya bağlı olmayan demektir. Öğrettiğimiz kalıplar tek bir araca göre değil, farklı modellerde aynı mantıkla kullanılabilecek biçimde hazırlanır.',
+        title: 'Çalışmanızı taşıyın',
+        text: 'Görevleri ve bütçeleri tek bir .upm dosyasında paylaşın. Yanıtlarınızı da saklayıp kaldığınız yerden devam etmek için proje JSON’unu indirin.',
       },
     ],
   },
@@ -164,16 +164,16 @@ const home = {
         id: 'what',
         question: 'Prompt nedir?',
         answer: [
-          'Prompt, bir YZ modeline yazdığınız istek ya da talimattır. Ne istediğinizi, hangi bağlamda ve hangi biçimde istediğinizi ne kadar açık yazarsanız, aldığınız yanıt o kadar isabetli olur. Sayfanın başındaki örnekte iyi bir promptun parçalarını tek tek inceleyebilirsiniz.',
+          'Prompt, bir yapay zekâ modeline verdiğiniz istek veya talimattır. “Üç günlük bir ders planı hazırla. Her gün 45 dakikayı geçmesin.” ifadesi hem hedefi hem de süre sınırını belirtir.',
         ],
       },
       {
         id: 'models',
-        question: 'Promptlar hangi modellerle çalışır?',
+        question: 'İş akışları için bir model hesabı gerekiyor mu?',
         answer: [
-          'Promptlar tek bir modele göre değil, genel ilkelere göre yazılır; bu ilkeleri metinle çalışan sohbet modellerinin çoğunda aynı mantıkla uygulayabilirsiniz. Bir modele özgü bir ipucu gerektiğinde, prompt sayfasında ayrıca “Model notu” başlığıyla belirtilir.',
-          'Çıktılar modelden modele değişebilir. Önemli işlerde sonucu mutlaka kendiniz kontrol edin.',
+          'Örnek yanıtla ilk akışı hesap açmadan deneyebilirsiniz. Kendi çalışmanızda kullandığınız modelin yanıtını yapıştırabilir veya bilgisayarınızda uyumlu bir Ollama modeli varsa adımları yerel olarak çalıştırabilirsiniz.',
         ],
+        link: { label: 'İlk kullanım rehberini aç' },
       },
       {
         id: 'tested',
@@ -184,47 +184,35 @@ const home = {
         ],
       },
       {
-        id: 'schedule',
-        question: 'Arena, Soru-Cevap ve Topluluk ne zaman açılacak?',
+        id: 'resume',
+        question: 'Sohbet limitine ulaşırsam nasıl devam ederim?',
         answer: [
-          'Henüz bir tarih yok. Prompt Kütüphanesi, Öğren, Prompt Laboratuvarı ve Topluluk önizlemeleri yayında; diğer iki bölüm “Yakında” olarak işaretli ve hazır olana kadar çalışıyormuş gibi gösterilmeyecek.',
+          'Bağlam yöneticisine notlarınızı veya konuşmanızı ekleyin. Özeti kontrol edin, tamamlanan işleri işaretleyin ve devam metnini yeni sohbete yapıştırın. Kullandığınız hizmetin kendi kullanım sınırları geçerlidir.',
         ],
-        link: {
-          before: 'Nasıl çalışacaklarını ',
-          label: 'Özellikler',
-          after: ' sayfasında okuyabilirsiniz.',
-        },
+        link: { label: 'Bağlam yöneticisini aç' },
       },
       {
         id: 'data',
-        question: 'Verilerim toplanıyor mu?',
+        question: 'Çalışmam nerede saklanıyor?',
         answer: [
-          'Bu site çerez ve analitik kullanmaz. Siteyi kullanmak için hesap açmanız gerekmez; hesap açarsanız kayıtta verdiğiniz ad, e-posta ve parola ile güvenlik için giriş zamanları ve IP adresi gibi teknik kayıtlar işlenir; oturum bilgisi de yalnızca giriş yaptığınızda tarayıcınızda saklanır. Kütüphanedeki arama ve filtreler yalnızca tarayıcınızda çalışır. Prompt Laboratuvarı’na yazdıklarınız yalnızca tarayıcınızda işlenir; giriş yapıp kaydetmeyi seçerseniz hesabınızda saklanır ve yalnızca size görünür. Sayfaları açtığınızda barındırma hizmeti IP adresi gibi teknik erişim kayıtları tutabilir; bu kayıtlar yalnızca sitenin güvenliği ve işletimi için kullanılır.',
+          'Bağlam yöneticisinde otomatik kaydı açarsanız proje aynı tarayıcı profilinde saklanır. Bu profili kullanan kişiler kayda erişebilir. Cihaz değiştirirken veya site verilerini temizlemeden önce proje JSON’unu indirin. Hesabınıza kaydettiğiniz promptlar ayrı tutulur.',
         ],
-        link: {
-          before: 'Barındırma hizmetinin tuttuğu teknik kayıtlar dahil ayrıntılar için ',
-          label: 'Gizlilik Politikası',
-          after: ' sayfasına bakın.',
-        },
+        link: { label: 'Gizlilik politikasını oku' },
       },
       {
         id: 'contribute',
-        question: 'Nasıl katkı verebilirim?',
+        question: 'Promptumu nasıl paylaşabilirim?',
         answer: [
-          'Şimdilik e-postayla. Bir prompt öneriniz, bir düzeltmeniz ya da bir fikriniz varsa bize yazın. Topluluk bölümü açıldığında katkılar doğrudan site üzerinden yapılabilecek.',
+          'Bir .upm dosyası indirip doğrudan paylaşabilirsiniz. Toplulukta yayımlamak için hesabınıza kaydettiğiniz promptu incelemeye gönderin. Onaylanan paylaşımlar herkese görünür. Paylaşmadan önce kişisel bilgileri çıkarın.',
         ],
-        link: {
-          before: 'E-posta adresimizi ve yazabileceğiniz konuları ',
-          label: 'İletişim',
-          after: ' sayfasında bulabilirsiniz.',
-        },
+        link: { label: 'Topluluğu keşfet' },
       },
     ],
   },
   closing: {
-    text: 'Kütüphanedeki bir promptu inceleyerek başlayın ya da aklınızdaki soruyu bize yazın.',
-    libraryLink: 'Promptları incele',
-    contactLink: 'Bize yaz',
+    text: 'Bir iş akışını deneyin veya görevlerinizi tek bir .upm dosyasında nasıl paylaşacağınızı öğrenin.',
+    startLink: 'İlk akışımı dene',
+    guideLink: '.upm rehberi',
   },
 };
 

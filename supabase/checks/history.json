@@ -1,0 +1,67 @@
+[
+  {
+    "version": "20261206165448",
+    "name": "delete_own_account",
+    "digest": "b7acaead7ff01290d1ac6cd3073194c7"
+  },
+  {
+    "version": "20261206170502",
+    "name": "delete_own_account_recent_auth",
+    "digest": "dec6b99d1276a9f353509aac721c5fe6"
+  },
+  {
+    "version": "20261206180645",
+    "name": "unique_nicknames",
+    "digest": "5de5782250bb49b488b20b290e73c352"
+  },
+  {
+    "version": "20261206212356",
+    "name": "harden_nicknames",
+    "digest": "12ca3869630ce19b0996788140529f15"
+  },
+  {
+    "version": "20261206212424",
+    "name": "nickname_key_fold_one_to_l",
+    "digest": "9bdbb982ff698b696b42ca685d6c1201"
+  },
+  {
+    "version": "20261206215108",
+    "name": "claim_nickname",
+    "digest": "278da93841f072f8033a8fdb7130c81f"
+  },
+  {
+    "version": "20261206215857",
+    "name": "claim_nickname_exists",
+    "digest": "2c7e8d683caf57287d7c82efa545bb4c"
+  },
+  {
+    "version": "20261207145416",
+    "name": "secure_user_schedules",
+    "digest": "86a9b2dbde2461a1f2e173ca128d539e"
+  },
+  {
+    "version": "20261207150000",
+    "name": "lab_prompts",
+    "digest": "c5660dfd8da5d055aaa1577b4425aa61"
+  },
+  {
+    "version": "20261207160000",
+    "name": "community_sharing",
+    "digest": "04cc4ad2190ed5f532428590da1dddf7"
+  },
+  {
+    "version": "20261207182710",
+    "name": "user_profiles_and_avatars",
+    "digest": "b185ca0451b4b125cc9eb175f359324a"
+  },
+  {
+    "version": "20261209105115",
+    "name": "profile_status_and_appearance",
+    "digest": "925112aad5cd2f518cf8bdcc8d1cd767"
+  },
+  {
+    "version": "20261217192411",
+    "name": "restrict_prompt_rpc_access",
+    "digest": "6e2a6bb7cfa1ff667428607ee425cc81"
+  }
+]

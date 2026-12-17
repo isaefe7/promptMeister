@@ -3,8 +3,9 @@
  * public anon key, without loading the Supabase SDK. Row Level Security and column grants decide what anon can
  * read (supabase/migrations/20261207160000_community_sharing.sql); this module only asks for those columns.
  */
+import { normalizeForSearch } from './search';
 import type { SupabaseConfig } from './auth-config';
-import { sanitizeDraft } from './lab-compiler';
+import { sanitizeDraft } from './prompt-lab';
 import type { LabDraft } from './prompt-lab';
 
 export interface CommunityPrompt {
@@ -61,9 +62,8 @@ export async function fetchApprovedById(config: SupabaseConfig, id: string, fetc
 }
 
 /** Lower-case, Turkish-aware search text of a share. */
-export function searchText(p: CommunityPrompt): string {
+export function searchText(p: CommunityPrompt, locale?: string): string {
   const d = p.draft;
-  return [p.title, p.author, d.role, d.context, d.instructions, d.constraints, d.outputFormat, d.exitPath, d.input]
-    .join('\n')
-    .toLocaleLowerCase('tr-TR');
+  return normalizeForSearch([p.title, p.author, d.role, d.context, d.instructions, d.constraints, d.outputFormat, d.exitPath, d.input]
+    .join('\n'), locale);
 }

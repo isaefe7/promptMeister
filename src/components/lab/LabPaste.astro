@@ -4,6 +4,7 @@
  * and moves them into the Lab form. Behaviour: src/scripts/prompt-lab-extras.ts.
  */
 import { getDictionary, getLocale } from '../../i18n';
+import { example } from '../../lib/guide-files';
 import { MAX_SOURCE_LENGTH } from '../../lib/lab-compiler';
 
 const t = getDictionary(getLocale(Astro));
@@ -11,7 +12,7 @@ const p = t.lab.extras.paste;
 const legend = ['role', 'goal', 'context', 'constraints', 'examples', 'output', 'dropped'] as const;
 ---
 
-<section class="lab-panel lab-x-paste" id="paste" data-lab-panel="paste" aria-labelledby="lab-x-paste-heading" data-lab-x-paste>
+<section class="lab-panel lab-x-paste" id="paste" data-lab-panel="paste" aria-labelledby="lab-x-paste-heading" data-lab-x-paste data-upm-example={example(getLocale(Astro))}>
   <div class="lab-x-paste__header">
     <h2 id="lab-x-paste-heading">{t.lab.nav.items.paste.name}</h2>
     <p class="lab-x-paste__summary">{p.summary}</p>
@@ -64,6 +65,8 @@ const legend = ['role', 'goal', 'context', 'constraints', 'examples', 'output', 
 
 <style is:global>
   .lab-x-paste {
+    min-width: 0;
+    overflow-wrap: anywhere;
     padding: clamp(1.25rem, 3vw, 1.75rem);
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-panel);

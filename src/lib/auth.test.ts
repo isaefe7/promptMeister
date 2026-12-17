@@ -83,21 +83,22 @@ describe('validateNewPassword', () => {
   it('enforces length, letters and digits', () => {
     expect(validateNewPassword('')).toBe('missing');
     expect(validateNewPassword('abc12')).toBe('tooShort');
-    expect(validateNewPassword('abcdefgh')).toBe('weak');
-    expect(validateNewPassword('12345678')).toBe('weak');
-    expect(validateNewPassword('şifre1234')).toBeNull();
+    expect(validateNewPassword('abcdefghijkl')).toBe('weak');
+    expect(validateNewPassword('123456789012')).toBe('weak');
+    expect(validateNewPassword('şifre1234')).toBe('tooShort');
+    expect(validateNewPassword('deniz-7-lale')).toBeNull();
     expect(validateNewPassword(`a1${'ğ'.repeat(40)}`)).toBe('tooLong');
   });
 
   it('rejects passwords that contain the nickname, ignoring case', () => {
-    expect(validateNewPassword('meister2026', 'Meister')).toBe('containsNickname');
-    expect(validateNewPassword('xxISA1234', 'isa')).toBe('containsNickname');
-    expect(validateNewPassword('xxisa1234', 'ISA')).toBe('containsNickname');
-    expect(validateNewPassword('xxIŞIK1234', 'ışık')).toBe('containsNickname');
-    expect(validateNewPassword('başka1234', 'meister')).toBeNull();
+    expect(validateNewPassword('meister-2026', 'Meister')).toBe('containsNickname');
+    expect(validateNewPassword('xxISA-1234-yy', 'isa')).toBe('containsNickname');
+    expect(validateNewPassword('xxisa-1234-yy', 'ISA')).toBe('containsNickname');
+    expect(validateNewPassword('xxIŞIK-1234-yy', 'ışık')).toBe('containsNickname');
+    expect(validateNewPassword('başka-1234-yy', 'meister')).toBeNull();
     // Without a nickname, or with one too short to be checked, only the other rules apply.
-    expect(validateNewPassword('meister2026')).toBeNull();
-    expect(validateNewPassword('abcd1234', 'ab')).toBeNull();
+    expect(validateNewPassword('meister-2026')).toBeNull();
+    expect(validateNewPassword('abcd-1234-yy', 'ab')).toBeNull();
   });
 
   it('only requires a value on the login form', () => {

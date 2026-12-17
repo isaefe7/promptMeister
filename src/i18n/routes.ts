@@ -3,6 +3,9 @@ import { locales, type Locale } from './config';
 
 export type RouteKey =
   | 'home'
+  | 'upm'
+  | 'start'
+  | 'workflows'
   | 'features'
   | 'library'
   | 'learn'
@@ -22,6 +25,9 @@ export type RouteKey =
 /** URL segment of each page, per locale. Adding a locale means adding its slugs here. */
 export const routes: Record<RouteKey, Record<Locale, string>> = {
   home: { tr: '', en: '' },
+  upm: { tr: 'upm', en: 'upm' },
+  start: { tr: 'baslangic', en: 'getting-started' },
+  workflows: { tr: 'is-akislari', en: 'workflows' },
   features: { tr: 'ozellikler', en: 'features' },
   library: { tr: 'prompt-kutuphanesi', en: 'prompt-library' },
   learn: { tr: 'ogren', en: 'learn' },

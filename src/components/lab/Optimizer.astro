@@ -1,0 +1,146 @@
+---
+import { getLocale } from '../../i18n';
+import tr from '../../i18n/tr/optimizer';
+import en from '../../i18n/en/optimizer';
+import { MODELS } from '../../lib/optimizer';
+const t = getLocale(Astro) === 'en' ? en : tr;
+---
+<section id="optimize" class="opt lab-panel" data-lab-panel="optimize" data-opt={JSON.stringify(t)} aria-labelledby="opt-heading" hidden>
+  <header>
+    <h2 id="opt-heading">{t.title}</h2>
+    <p>{t.lead}</p>
+  </header>
+  <div class="row">
+    <button data-example type="button" class="btn btn--secondary btn--sm">{t.sample}</button>
+    <button data-draft type="button" class="btn btn--secondary btn--sm">{t.draft}</button>
+    <button data-open type="button" class="btn btn--secondary btn--sm">{t.file}</button>
+    <input type="file" accept=".upm,.txt,.md,.markdown" hidden data-file aria-label={t.file} />
+    <button data-clear type="button" class="btn btn--ghost btn--sm">{t.clear}</button>
+  </div>
+  <div class="pair">
+    <div>
+      <label for="opt-input">{t.source}</label>
+      <textarea id="opt-input" class="input" rows="9" data-source placeholder={t.placeholder} aria-describedby="opt-limit" autocomplete="off" spellcheck="false"></textarea>
+      <p class="field__hint" id="opt-limit"><strong>{t.upm}</strong> · {t.limit}</p>
+    </div>
+    <div class="settings">
+      <label>{t.model}
+        <select class="input" data-model>
+          {MODELS.map((model,i) => <option value={i}>{i ? model.id : t.custom}</option>)}
+        </select>
+      </label>
+      <div class="pair">
+        <label>{t.window}<input class="input" data-window type="number" min="1" max="10000000" value="128000" required /></label>
+        <label>{t.reserve}<input class="input" data-reserve type="number" min="0" value="1000" required /></label>
+      </div>
+      <label>{t.history}<input class="input" data-history type="number" min="0" value="0" required /></label>
+      <p class="field__hint"><a data-reference hidden target="_blank" rel="noopener noreferrer">{t.reference}</a> <span data-max></span> {t.caveat}</p>
+    </div>
+  </div>
+  <div class="choices">
+    <label><input type="checkbox" data-dedupe checked /> {t.dedupe}</label>
+    <label><input type="checkbox" data-shorten /> {t.shorten}</label>
+    <p class="field__hint">{t.note}</p>
+  </div>
+  <div class="row">
+    <button class="btn btn--primary" type="button" data-run>{t.run}</button>
+    <p role="status" data-message>{t.firstUse}</p>
+  </div>
+  <div data-results hidden>
+    <dl class="stats">
+      <div><dt>{t.original}</dt><dd data-before></dd></div>
+      <div><dt>{t.after}</dt><dd data-after></dd></div>
+      <div><dt>{t.saving}</dt><dd data-saving></dd></div>
+      <div><dt data-balance-label>{t.remaining}</dt><dd data-balance></dd></div>
+    </dl>
+    <div class="scale">
+      <progress value="0" max="1" data-meter aria-label={t.used}></progress>
+      <p data-breakdown></p>
+      <p class="field__hint" data-estimate></p>
+    </div>
+    <details>
+      <summary>{t.changes} · <span data-summary></span></summary>
+      <ol data-repeats tabindex="0" aria-label={t.changes}></ol>
+    </details>
+    <div>
+      <label for="opt-result">{t.result}</label>
+      <textarea class="input" id="opt-result" data-output readonly rows="7" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="btn btn--secondary btn--sm" data-copy>{t.copy}</button>
+        <button type="button" class="btn btn--secondary btn--sm" data-upm>{t.upmSave}</button>
+        <button class="btn btn--ghost btn--sm" data-download>{t.download}</button>
+        <span role="status" data-copy-status></span>
+      </div>
+    </div>
+    <details>
+      <summary>{t.pricing}</summary>
+      <p class="field__hint">{t.costHint}</p>
+      <div class="prices">
+        <label>{t.pin}<input type="number" min="0" step="any" class="input" data-in-rate /></label>
+        <label>{t.pout}<input type="number" min="0" step="any" class="input" data-out-rate /></label>
+        <label>{t.requests}<input type="number" min="1" value="10" class="input" data-requests /></label>
+      </div>
+      <p role="status" data-cost></p>
+    </details>
+    <div>
+      <h3>{t.split}</h3>
+      <p class="field__hint">{t.splitHint}</p>
+      <div class="row">
+        <label>{t.chunkSize}<input class="input" type="number" min="1" required data-size /></label>
+        <button class="btn btn--secondary" data-split>{t.split}</button>
+        <span role="status" data-part-label></span>
+      </div>
+      <div data-parts hidden>
+        <textarea class="input" aria-label={t.part} readonly rows="6" data-part spellcheck="false"></textarea>
+        <div class="row">
+          <button class="btn btn--secondary btn--sm" data-prev>{t.previous}</button>
+          <button class="btn btn--secondary btn--sm" data-next>{t.next}</button>
+          <button class="btn btn--secondary btn--sm" data-part-copy>{t.copy}</button>
+          <button class="btn btn--ghost btn--sm" data-all>{t.all}</button>
+          <span role="status" data-part-status></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { initOptimizer } from '../../scripts/optimizer';
+  initOptimizer();
+</script>
+<style>
+  .opt {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    padding: clamp(1rem, 3vw, 2rem);
+    box-shadow: var(--shadow-card);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+  .opt, [data-results], .settings, .choices, .pair, .prices, .stats { display: grid; gap: var(--space-m); min-width: 0; }
+  .opt *, .pair > * { min-width: 0; }
+  .settings, .choices { gap: var(--space-xs); align-content: start; }
+  .pair, .prices { grid-template-columns: minmax(0,1fr); }
+  .stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; margin: 0; }
+  .stats div { background: var(--color-code-bg); border-radius: var(--radius-control); padding: .85rem; }
+  .stats div:nth-child(3) { background: var(--color-accent-soft); color: var(--color-code-accent); }
+  dt, .scale p, .row, label, [data-cost], summary { font-size: .9rem; }
+  dd { margin: .25rem 0 0; font-size: clamp(1rem, 3.1cqw, 1.45rem); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+  [data-results] { scroll-margin-block-start: 1rem; }
+  .row:has([data-size]) { align-items: end; margin-top: .75rem; }
+  label, summary { font-weight: 600; }
+  summary { cursor: pointer; }
+  details { border-block: 1px solid var(--color-rule); padding-block: 1rem; }
+  details[open] > summary, textarea, .prices { margin-bottom: .75rem; }
+  ol { list-style: none; padding: 0; max-height: 12rem; overflow: auto; }
+  .input { display: block; width: 100%; margin-top: .35rem; font-weight: 400; }
+  textarea { min-height: 8rem; resize: vertical; font-family: var(--font-mono); line-height: 1.55; }
+  progress { width: 100%; accent-color: var(--color-accent); }
+  [data-over] { color: var(--color-error); accent-color: var(--color-error); }
+  @container (min-width: 38rem) {
+    .pair { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .stats { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .prices { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  }
+</style>

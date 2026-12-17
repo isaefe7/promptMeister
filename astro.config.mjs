@@ -2,30 +2,30 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
+import { buildTarget } from './scripts/build-env.mjs';
 
 const site = 'https://prompt-meister.com';
 const base = '/';
 
-// The only outside origin the browser talks to: Supabase Auth (src/lib/supabase.ts). Read from .env
-// locally and from the Cloudflare build variables in production; left out when auth is not configured.
-const { PUBLIC_SUPABASE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), 'PUBLIC_');
-const supabaseOrigin = (() => {
-  try {
-    return PUBLIC_SUPABASE_URL ? new URL(PUBLIC_SUPABASE_URL).origin : '';
-  } catch {
-    return '';
-  }
-})();
+// Use the same target for the server render, the browser bundle and CSP.
+const target = buildTarget({
+  ...loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), ['PUBLIC_', 'PM_DEV_']),
+  ...process.env,
+});
+process.env.PUBLIC_SUPABASE_URL = target.url;
+process.env.PUBLIC_SUPABASE_ANON_KEY = target.key;
+const supabaseOrigin = target.url;
 
 /**
  * Content Security Policy, emitted by Astro as a <meta> tag on every page with hashes of the
  * page's own scripts and styles (script-src / style-src). Directives a <meta> CSP cannot carry
  * (frame-ancestors) are sent as an HTTP header from public/_headers.
- * @type {Array<`${'default-src' | 'connect-src' | 'img-src' | 'font-src' | 'object-src' | 'base-uri' | 'form-action'}${string}`>}
+ * @type {Array<`${'worker-src' | 'default-src' | 'connect-src' | 'img-src' | 'font-src' | 'object-src' | 'base-uri' | 'form-action'}${string}`>}
  */
 const cspDirectives = [
   "default-src 'self'",
-  `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
+  "worker-src 'self'",
+  `connect-src 'self' http://127.0.0.1:11434${supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
   `img-src 'self' data:${supabaseOrigin ? ` ${supabaseOrigin}` : ''}`,
   // Vite inlines the smallest Fontsource subsets (under 4 KB) into the CSS as data: URIs.
   "font-src 'self' data:",

@@ -51,6 +51,15 @@ const sitemapUrl = withBase('sitemap-index.xml');
 // JSON-LD (schema.org). Escaping "<" keeps a title like "</script>" from ending the block.
 const graph = [
   ...(isHome ? siteGraph({ siteUrl, locale, logoUrl: favicon192 ? new URL(favicon192.src, siteUrl).href : undefined }) : []),
+  ...(!noindex && !isHome && !structuredData.length ? [{
+    '@type': 'WebPage',
+    '@id': canonical + '#page',
+    url: canonical,
+    name: title,
+    description,
+    inLanguage: htmlLang[locale],
+    isPartOf: { '@id': new URL('#website', siteUrl).href },
+  }] : []),
   ...structuredData,
 ];
 const jsonLd =
@@ -77,7 +86,7 @@ const jsonLd =
 <meta name="color-scheme" content="light dark" />
 
 <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={interLatinExt} as="font" type="font/woff2" crossorigin />
+{locale === 'tr' && <link rel="preload" href={interLatinExt} as="font" type="font/woff2" crossorigin />}
 
 {favicon && <link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />}
 {favicon48 && <link rel="icon" type="image/png" sizes="48x48" href={favicon48.src} />}

@@ -1,14 +1,3 @@
--- User profiles and avatar storage for the My Account page (src/views/AccountView.astro, src/scripts/account.ts).
---
--- * public.profiles holds optional profile details (display name, role/title, short bio, location, links,
---   AI expertise level, areas of interest, preferred models, language preference, avatar URL, and public visibility).
--- * Privacy by default (KVKK/GDPR): public_profile defaults to false, so only the owner can read or edit their
---   profile unless they opt in to public visibility for Community features.
--- * Deleting the account cascades from auth.users to public.profiles; src/scripts/account.ts also removes the
---   avatar file from storage before calling public.delete_own_account().
--- * storage.buckets row 'avatars' accepts WebP, JPEG and PNG up to 2 MB; storage.objects policies restrict writes
---   and deletes to the caller's own folder (<auth.uid()>/...).
-
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   display_name text not null default '' check (char_length(display_name) <= 60),
@@ -36,7 +25,7 @@ create table if not exists public.profiles (
 );
 
 comment on table public.profiles is
-  'User profile details and preferences for Prompt Meister accounts. Owner-managed; public only when public_profile is true.';
+  'User profile details and preferences for Prompt Meister accounts. Owner-managed with Row Level Security.';
 
 create or replace function public.profiles_guard()
 returns trigger
@@ -105,7 +94,6 @@ create policy "Users delete their own profile"
 revoke all on table public.profiles from anon, authenticated;
 grant select, insert, update, delete on table public.profiles to authenticated;
 
--- Storage bucket for user profile photos (re-encoded in the browser to 256x256 WebP/JPEG).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'avatars',

@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: Which personal data this site processes, why it processes them, and your rights under KVKK.
-updated: 2026-12-07
+updated: 2026-12-15
 ---
 
 ## Scope of this notice
@@ -25,7 +25,7 @@ This site:
 - contains no analytics tools that count visitors or track behaviour, no advertising tools, no tracking pixels and no social media plugins;
 - loads its fonts from its own server; unless you log in, no requests are sent to third-party services when pages load. The only exception is the Community page (and a Community prompt you open in the Lab): published shares are read from Supabase, and your IP address reaches Supabase while this happens.
 
-Browser storage is used only for the following: when you log in with "Remember me" ticked, the session information needed to keep you logged in (an access token and a refresh token) is written to local storage (`localStorage`); when "Remember me" is left unticked, it is written only to session storage (`sessionStorage`), which is cleared automatically when you close your browser; and when you change the light or dark theme, contrast mode, tab size or reduced-motion accessibility setting using the header button, the account drawer or the My account page, those display preferences (`pm-theme`, `pm-contrast`, `pm-tab-size`, `pm-motion`) are written to local storage. The session information is used only to provide the account service and is deleted when you press "Log out" (or close the browser when "Remember me" is unticked); display preferences are removed when you return to the default settings and, while you are signed in, sync with the preferences stored in your account profile. None of these items is used to track you. If you do not log in and do not change any display preference, nothing is stored in your browser.
+We use browser storage for sessions and display preferences. When you log in with "Remember me" ticked, the session information needed to keep you logged in (an access token and a refresh token) is written to local storage (`localStorage`); when "Remember me" is left unticked, it is written only to session storage (`sessionStorage`), which is cleared automatically when you close your browser; and when you change the light or dark theme, contrast mode, tab size or reduced-motion accessibility setting using the header button, the account drawer or the My account page, those display preferences (`pm-theme`, `pm-contrast`, `pm-tab-size`, `pm-motion`) are written to local storage. The session information is used only to provide the account service and is deleted when you press "Log out" (or close the browser when "Remember me" is unticked); display preferences are removed when you return to the default settings and, while you are signed in, sync with the preferences stored in your account profile. None of these items is used to track you. If you enable autosave in Context manager, the browser stores the project name, summary, tasks, workflow steps and replies you paste, handover settings, three previous summaries and manual snapshots in site-specific files. The source chat is excluded as a separate field. Anyone using the same browser profile can access these files. They are independent of your account and remain after logout or stopping autosave. Open a project and choose “Delete project” or clear site data to remove them.
 
 For this reason, the site does not ask for cookie consent.
 
@@ -98,7 +98,11 @@ When you write to us, the email service you use also processes your message. Tha
 
 ## Prompt Lab
 
-What you write in the Lab is processed in your browser; it is not sent to any server or AI model. If you log in and press "Save", the title, form fields, variable values (except those you mark sensitive) and your model choice are saved to your account so that they can be shown to you again (Article 5(2)(c) KVKK, Article 6(1)(b) GDPR). Saved prompts are kept on Supabase servers in Ireland (Article 9 KVKK); only you can see them, and they are not analysed or used for model training without your explicit consent. You can remove them with "Delete" or by deleting your account. Do not put personal data, passwords or API keys in your prompts.
+The optional Ollama connection contacts 127.0.0.1:11434 on this computer when you request local models. Starting a run sends the goal, constraints, decisions, current task and previous reply to that local service. With autosave enabled, replies are included in the project file.
+
+When you start the optional semantic summary in Context manager, your browser downloads MiniLM files from Hugging Face and its file delivery services. They receive your IP address and standard connection information. The files may remain in the browser HTTP cache. The download request excludes your chat text. Analysis takes place on your device.
+
+What you write in the Lab is processed in your browser. If you log in and press "Save", the title, form fields, variable values (except those you mark sensitive) and your model choice are saved to your account so that they can be shown to you again (Article 5(2)(c) KVKK, Article 6(1)(b) GDPR). Saved prompts are kept on Supabase servers in Ireland (Article 9 KVKK); only you can see them, and they are not analysed or used for model training without your explicit consent. You can remove them with "Delete" or by deleting your account. Do not put personal data, passwords or API keys in your prompts.
 
 ### When you share to Community
 

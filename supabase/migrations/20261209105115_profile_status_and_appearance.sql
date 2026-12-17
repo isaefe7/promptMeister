@@ -1,8 +1,3 @@
--- Add user status (emoji, 80-char message, busy flag, expiration, visibility) and appearance/accessibility
--- preferences (theme, contrast mode, tab size, reduced motion) to public.profiles.
---
--- Purely additive migration: existing owner-only RLS policies on public.profiles continue to govern all columns.
-
 alter table public.profiles
   add column if not exists status_emoji text not null default ''
     check (char_length(status_emoji) <= 16),

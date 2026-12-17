@@ -5,6 +5,8 @@ import { logoLockup } from '../../lib/brand';
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
+import { guides } from '../../lib/guide-catalog';
+const guide = guides[locale];
 const year = new Date().getUTCFullYear();
 
 const siteLinks = [
@@ -12,6 +14,9 @@ const siteLinks = [
   { href: pathTo('features', locale), label: t.common.nav.features },
   { href: pathTo('library', locale), label: t.common.nav.library },
   { href: pathTo('learn', locale), label: t.common.nav.learn },
+  { href: pathTo('start', locale), label: guide.nav.start },
+  { href: pathTo('workflows', locale), label: guide.nav.workflows },
+  { href: pathTo('upm', locale), label: guide.nav.upm },
   { href: pathTo('lab', locale), label: t.common.nav.lab },
   { href: pathTo('community', locale), label: t.common.nav.community },
   { href: pathTo('about', locale), label: t.common.nav.about },

@@ -1,15 +1,3 @@
--- Hardening of the unique-nickname setup (20261206140000), after review. auth.users is shared with
--- another app, so the trigger must never break an unrelated sign-up, sign-in or metadata update.
---
--- * Only nicknames that follow this site's rule are reserved: 3-20 characters, ASCII letters and digits,
---   the Turkish letters Ç ç Ğ ğ İ ı Ö ö Ş ş Ü ü, and . _ -. Anything else (another app's display name,
---   an OAuth "nickname" claim, a name sent straight to the API) is skipped, never an error.
--- * Input is NFC-normalised first, so a decomposed "C + cedilla" is the same as "Ç".
--- * The comparison key also folds 0 -> o and 1 -> l, and must keep at least 3 characters.
--- * A name held by an account that never confirmed its e-mail is released after 24 hours.
--- * Existing users' valid nicknames are backfilled (none existed when this was written).
--- Applied to the project with the Supabase MCP on 07.12.2026.
-
 create or replace function public.nickname_key(p_nickname text)
 returns text
 language sql
@@ -17,13 +5,13 @@ immutable
 set search_path = ''
 as $$
   select regexp_replace(
-    lower(translate(normalize(btrim(p_nickname), nfc), 'İIıÇçĞğÖöŞşÜüÂâÎîÛû01', 'iiiccggoossuuaaiiuuol')),
+    lower(translate(normalize(btrim(p_nickname), nfc), 'İIıÇçĞğÖöŞşÜüÂâÎîÛû01', 'iiiccggoossuuaaiiuuoi')),
     '[._-]', '', 'g'
   );
 $$;
 
 comment on function public.nickname_key(text) is
-  'Comparison key for nicknames: NFC, Turkish letters folded to ASCII, 0->o, 1->l, lower case, . _ - removed.';
+  'Comparison key for nicknames: NFC, Turkish letters folded to ASCII, 0->o, 1->i, lower case, . _ - removed.';
 
 create or replace function public.nickname_is_valid(p_nickname text)
 returns boolean
@@ -55,13 +43,11 @@ declare
   nick text := normalize(nullif(btrim(new.raw_user_meta_data ->> 'nickname'), ''), nfc);
   key text;
 begin
-  -- Not one of this site's nicknames: reserve nothing and never fail the auth write.
   if nick is null or not public.nickname_is_valid(nick) then
     return new;
   end if;
   key := public.nickname_key(nick);
 
-  -- Release the name if it is held by another account that never confirmed its e-mail within 24 hours.
   delete from public.nicknames n
   using auth.users u
   where n.user_id = u.id
@@ -105,7 +91,6 @@ $$;
 revoke all on function public.nickname_available(text) from public;
 grant execute on function public.nickname_available(text) to anon, authenticated;
 
--- Backfill existing users with a valid nickname (first one wins on a look-alike clash).
 insert into public.nicknames (user_id, nickname, nickname_key)
 select u.id, normalize(btrim(u.raw_user_meta_data ->> 'nickname'), nfc), public.nickname_key(u.raw_user_meta_data ->> 'nickname')
 from auth.users u

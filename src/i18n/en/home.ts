@@ -2,15 +2,15 @@ const home = {
   meta: {
     title: 'Prompt Meister | The new alphabet of AI',
     description:
-      'Learn the logic of talking to artificial intelligence (AI): a model-agnostic project that explains why prompts work, built first for Turkish speakers.',
+      'Learn to write prompts, reduce token use and resume projects in a new chat. Explore ready-made workflows and share your own as .upm files.',
   },
   hero: {
     title: 'The new alphabet of AI',
     lead: "Don't just ask – get the result you want and share it.",
     intro:
-      'On this site, artificial intelligence (AI) means the chat and language models that respond to the text you write. The request or instruction you write to these models is called a prompt. Rather than memorising ready-made prompts, here you learn which parts a good prompt is made of and why each part works.',
-    primaryCta: 'Explore the library',
-    secondaryCta: 'See the features',
+      'A prompt is an instruction you give an AI model. Explore examples to see how prompts work. Break a larger task into steps, set a token budget for each one and pick up your project in a new chat when you reach a usage limit.',
+    primaryCta: 'Explore workflows',
+    secondaryCta: 'Getting started',
   },
   anatomy: {
     title: 'Anatomy of a prompt',
@@ -77,75 +77,75 @@ const home = {
     ],
   },
   problems: {
-    title: 'Why is it hard to get the result you want from AI?',
-    lead: 'More often than not, the problem is not the model but how we write the request. Three obstacles stand out.',
+    title: 'What makes it hard to finish a task?',
+    lead: 'When you work on a report, you may find yourself repeating the same instructions from the first draft to the final review.',
     items: [
       {
-        title: "A ready-made prompt doesn't teach the logic",
-        text: "Copying someone else's prompt may work once. But if you don't know why it worked, you start from scratch on the next task: being handed a fish is no substitute for learning to fish.",
+        title: 'Where do I start?',
+        text: '“Write a report” leaves the audience, sources and format open to interpretation. An example can show you where to add each detail.',
       },
       {
-        title: 'Trial and error is costly',
-        text: 'Rewriting a request until the result comes out the way you want takes time. With paid tools, every new attempt also uses up credits.',
+        title: 'Longer chats leave less room',
+        text: 'Models process text in small units called tokens. Sending the same notes and instructions at every step leaves less space for new information.',
       },
       {
-        title: 'There is no common language',
-        text: 'Separate tips circulate for every model, and what you learn with one model does not carry over easily to another. We call this fragmentation the Tower of Babel problem.',
+        title: 'The chat ends mid-task',
+        text: 'When you reach a usage limit, a new chat may lack the decisions you made earlier. You have to explain what you finished and what to do next.',
       },
     ],
   },
   approach: {
-    title: 'Logic, not memorisation',
-    lead: 'Rather than handing out ready-made prompts, we aim to teach why a good prompt works. We plan to do this through six sections; for now, the Prompt Library, Learn, Prompt Lab and Community are live as previews.',
+    title: 'What would you like to do?',
+    lead: 'Explore an example, write your own prompt or choose a tool for a project already in progress.',
     items: [
       {
         id: 'library',
         title: 'Prompt Library',
-        text: 'Prompts sorted into categories. Each one explains which technique it uses and why it works.',
+        text: 'Choose an example, see why the technique works and adapt the prompt to your task.',
       },
       {
         id: 'lab',
         title: 'Prompt Lab',
-        text: 'A workspace where you will refine your own prompt step by step, right in your browser, without writing code.',
+        text: 'Define the role, goal and constraints step by step. Adapt the prompt to different models and download it as a .upm file.',
       },
       {
-        id: 'arena',
-        title: 'Arena',
-        text: 'A space where you will compare the outputs of the same prompt from different models side by side, with the same input and equivalent settings.',
+        id: 'optimize',
+        title: 'Token optimiser',
+        text: 'Find repetitions, compare token counts before and after edits and split long text to fit your budget.',
       },
       {
         id: 'learn',
         title: 'Learn',
-        text: 'Structured packages, built on instructional design, that explain the logic of talking to AI step by step.',
+        text: 'Use short lessons and examples to decide what information to give a model.',
       },
       {
-        id: 'qa',
-        title: 'Q&A',
-        text: 'A question-and-answer space focused on AI education, where you can get help from the community when you are stuck.',
+        id: 'context',
+        title: 'Context manager',
+        text: 'Bring decisions and outstanding tasks together. Prepare a handover you can paste into a new chat.',
       },
       {
         id: 'community',
         title: 'Community',
-        text: 'Where you share the prompts you built in the Lab; after an administrator approves them, everyone can see them. Version history and contribution suggestions are coming soon.',
+        text: 'Try prompts shared by others and submit your own for review.',
       },
     ],
     link: 'Explore the features in detail',
   },
   pillars: {
-    title: 'Three value pillars',
-    lead: 'We weigh everything we do against these three principles.',
+    title: 'How does this help?',
+    lead: 'Learn to build a prompt, cut repetition and move your work between models.',
     items: [
       {
-        title: 'Sustainable AI Literacy',
-        text: 'A lasting skill instead of one-off recipes: you learn to break a prompt into its parts and understand why it works. Tools may change, but this AI literacy stays with you.',
+        title: 'Build your own prompts',
+        text: 'Once you see how the role, context and task shape a reply, you can adapt an example to a different job.',
       },
       {
-        title: 'Speed and Cost Savings',
-        text: 'A well-built prompt helps you reach the result you want in fewer attempts. Fewer attempts mean less time and fewer credits used.',
+        title: 'Cut repetition',
+        text: 'Set an input budget for each step of a workflow. Carry forward just the part of the last reply that you need.',
       },
       {
-        title: 'Model-Agnostic Standardisation',
-        text: 'Model-agnostic means not tied to any particular model or provider. The patterns we teach are not written for a single tool; they are designed to work with the same logic across different models.',
+        title: 'Take your work with you',
+        text: 'Share tasks and budgets in one .upm file. To keep your replies and resume later, download the project JSON.',
       },
     ],
   },
@@ -164,16 +164,16 @@ const home = {
         id: 'what',
         question: 'What is a prompt?',
         answer: [
-          'A prompt is the request or instruction you write to an AI model. The more clearly you state what you want, in what context and in what form, the more accurate the answer you get. You can explore the parts of a good prompt one by one in the example at the top of this page.',
+          'A prompt is a request or instruction you give an AI model. “Make a three-day study plan. Allow no more than 45 minutes per day.” specifies both a goal and a time limit.',
         ],
       },
       {
         id: 'models',
-        question: 'Which models do the prompts work with?',
+        question: 'Do I need a model account to use workflows?',
         answer: [
-          'Prompts are written to general principles rather than for a single model; you can apply these principles with the same logic in most text-based chat models. Where a model-specific tip is needed, it is given separately on the prompt page under the heading “Model note”.',
-          'Outputs can vary from model to model. For important work, always check the result yourself.',
+          'Try your first workflow with a sample reply and no account. For your own work, paste replies from your chosen model or run the steps locally with a compatible Ollama model on your computer.',
         ],
+        link: { label: 'Open the getting started guide' },
       },
       {
         id: 'tested',
@@ -184,47 +184,35 @@ const home = {
         ],
       },
       {
-        id: 'schedule',
-        question: 'When will Arena, Q&A and Community open?',
+        id: 'resume',
+        question: 'How do I continue after reaching a chat limit?',
         answer: [
-          'There is no date yet. Previews of the Prompt Library, Learn, Prompt Lab and Community are live; the remaining two sections are marked “Coming soon” and will not be presented as working until they are ready.',
+          'Add your notes or conversation to Context manager. Check the summary, mark completed tasks and paste the handover into a new chat. Your provider’s usage limits still apply.',
         ],
-        link: {
-          before: 'You can read how they will work on the ',
-          label: 'Features',
-          after: ' page.',
-        },
+        link: { label: 'Open Context manager' },
       },
       {
         id: 'data',
-        question: 'Is my data collected?',
+        question: 'Where is my work saved?',
         answer: [
-          'This site does not use cookies or analytics. You do not need an account to use the site; if you create one, the name, email address and password you give at sign-up are processed, along with technical records such as log-in times and IP address for security, and session information is stored in your browser only when you log in. Search and filters in the library run only in your browser. What you write in the Prompt Lab is processed only in your browser; if you log in and choose to save it, it is stored in your account and visible only to you. When you open pages, the hosting service may keep technical access logs, such as your IP address; these logs are used only for the security and operation of the site.',
+          'If you enable autosave in Context manager, projects stay in the same browser profile. Others using that profile can access them. Download the project JSON before switching devices or clearing site data. Prompts saved to your account are stored separately.',
         ],
-        link: {
-          before: 'For details, including the technical logs kept by the hosting service, see our ',
-          label: 'Privacy Policy',
-          after: '.',
-        },
+        link: { label: 'Read the privacy policy' },
       },
       {
         id: 'contribute',
-        question: 'How can I contribute?',
+        question: 'How can I share my prompt?',
         answer: [
-          'By email, for now. If you have a prompt to suggest, a correction or an idea, write to us. Once the Community section opens, you will be able to contribute directly on the site.',
+          'Download a .upm file to share directly. To publish in Community, submit a prompt saved in your account for review. Approved submissions are public. Remove personal details before sharing.',
         ],
-        link: {
-          before: 'You will find our email address and the topics you can write to us about on the ',
-          label: 'Contact',
-          after: ' page.',
-        },
+        link: { label: 'Explore Community' },
       },
     ],
   },
   closing: {
-    text: 'Start by exploring a prompt in the library, or send us the question on your mind.',
-    libraryLink: 'Explore prompts',
-    contactLink: 'Write to us',
+    text: 'Try a workflow or learn how to share your tasks in a single .upm file.',
+    startLink: 'Try a first workflow',
+    guideLink: '.upm guide',
   },
 };
 

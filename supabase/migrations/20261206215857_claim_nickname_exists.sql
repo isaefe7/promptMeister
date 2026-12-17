@@ -1,8 +1,3 @@
--- claim_nickname: a second request from the same user that loses the race to its own first request
--- (double submit, two tabs) hits the unique user_id key. Report 'exists' in that case, not 'taken',
--- so the page treats it as done instead of telling the user the name belongs to someone else.
--- Applied to the project with the Supabase MCP on 07.12.2026.
-
 create or replace function public.claim_nickname(p_nickname text)
 returns text
 language plpgsql

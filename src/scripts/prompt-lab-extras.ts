@@ -5,6 +5,7 @@
  * DOM calls and textContent only (no innerHTML); nothing is kept in browser storage. Saving goes to Supabase for
  * signed-in visitors only (lab-store.ts), and the SDK is not loaded without a stored session.
  */
+import { prepareTransfer } from '../lib/lab-transfer';
 import { compile, listProfiles, type CompiledPrompt } from '../lib/syntaprompt/compiler/index';
 import type { CompressionLevel, IRModule } from '../lib/syntaprompt/core/index';
 import { hasStoredSession, supabaseConfig } from '../lib/auth-config';
@@ -103,8 +104,24 @@ function setup(lab: HTMLElement, box: HTMLElement) {
   let shownNames = '';
   let view: 'text' | 'messages' = 'text';
   let tokens: Tokens | undefined;
-  // Assigned further down; the form may send `lab:render` before that, so it starts undefined.
-  let saved: { onDraft(): void } | undefined;
+  // Never reuse an open record or variable values across explicit draft replacements.
+  let saved: { reset(): void } | undefined;
+  let revision = 0;
+  let workspace = 0;
+  const changed = () => lab.dispatchEvent(new Event('lab:changed'));
+  lab.addEventListener('lab:changed', () => revision++);
+  lab.addEventListener('lab:new', () => {
+    workspace++;
+    revision++;
+    values = {};
+    sensitive.clear();
+    shownNames = '';
+    q('[data-lab-x-values]').replaceChildren();
+    saved?.reset();
+    lab.dispatchEvent(new Event('lab:clean'));
+  });
+  targetEl.addEventListener('change', changed);
+  compressionEl.addEventListener('change', changed);
 
   // ---------- adapt to a model ----------
 
@@ -144,7 +161,13 @@ function setup(lab: HTMLElement, box: HTMLElement) {
     return missingValues(module.variables, filled).length === 0 ? filled : undefined;
   }
 
+  const costPanel = q('[data-lab-panel="cost"]');
+  const retryBudget = q<HTMLButtonElement>('[data-lab-x-retry]');
+  let counts: { level: CompressionLevel; tokens: number; exact: boolean }[] | undefined;
+  let calculation = 0;
+
   function renderOutput() {
+    counts = undefined;
     const notes = q('[data-lab-x-notes]');
     const buttons = box.querySelectorAll<HTMLButtonElement>('[data-lab-x-copy], [data-lab-x-download], [data-lab-x-download-upm]');
     if (!draft || !module || isEmptyDraft(draft)) {
@@ -178,33 +201,49 @@ function setup(lab: HTMLElement, box: HTMLElement) {
   };
 
   async function renderBudget() {
+    if (costPanel.hidden) return;
+    const request = ++calculation;
+    const note = q('[data-lab-x-token-note]');
+    retryBudget.hidden = true;
     const body = q('[data-lab-x-levels]');
     const text = q('[data-lab-x-budget]');
     const meter = q<HTMLProgressElement>('[data-lab-x-meter]');
     const ir = module;
-    if (!ir || !compiled) {
+    if (!counts) {
       body.replaceChildren();
       text.textContent = '';
-      q('[data-lab-x-token-note]').textContent = '';
       meter.value = 0;
-      return;
+      meter.classList.remove('is-warm', 'is-over');
+      if (!ir || !compiled) {
+        note.textContent = x.budget.empty;
+        return;
+      }
+      note.textContent = x.budget.loading;
+      try {
+        tokens ??= await import('../lib/syntaprompt/compiler/tokens');
+        if (request !== calculation || costPanel.hidden || module !== ir) return;
+        const profile = profiles.find((p) => p.id === targetEl.value) ?? profiles[0]!;
+        const inputs = currentInputs();
+        const { countTokens } = tokens;
+        counts = COMPRESSION_LEVELS.map((level) => ({
+          level,
+          ...countTokens(compile(ir, profile, { compression: level, ...(inputs ? { inputs } : {}) }).text, profile.family),
+        }));
+      } catch {
+        if (request !== calculation || costPanel.hidden) return;
+        note.textContent = x.budget.failed;
+        retryBudget.hidden = false;
+        return;
+      }
+      body.replaceChildren(
+        ...counts.map((c) => {
+          const th = el('th', { text: x.adapt.levels[c.level] });
+          th.scope = 'row';
+          return el('tr', { class: c.level === compressionEl.value ? 'is-current' : '' }, th, el('td', { text: fmt(c.tokens) }));
+        }),
+      );
+      note.textContent = counts[0]!.exact ? x.budget.exact : x.budget.approx;
     }
-    tokens ??= await import('../lib/syntaprompt/compiler/tokens');
-    if (module !== ir) return; // the draft changed while the tokeniser loaded
-    const profile = profiles.find((p) => p.id === targetEl.value) ?? profiles[0]!;
-    const inputs = currentInputs();
-    const counts = COMPRESSION_LEVELS.map((level) => ({
-      level,
-      ...tokens!.countTokens(compile(ir, profile, { compression: level, ...(inputs ? { inputs } : {}) }).text, profile.family),
-    }));
-    body.replaceChildren(
-      ...counts.map((c) => {
-        const th = el('th', { text: x.adapt.levels[c.level] });
-        th.scope = 'row';
-        return el('tr', { class: c.level === compressionEl.value ? 'is-current' : '' }, th, el('td', { text: fmt(c.tokens) }));
-      }),
-    );
-    q('[data-lab-x-token-note]').textContent = counts[0]!.exact ? x.budget.exact : x.budget.approx;
     const pin = num('[data-lab-x-pin]');
     const pout = num('[data-lab-x-pout]');
     const b = simulate({
@@ -235,11 +274,12 @@ function setup(lab: HTMLElement, box: HTMLElement) {
     module = draftToModule(draft, locale, fallbackName);
     renderValues();
     renderOutput();
-    saved?.onDraft();
+    revision++;
   });
 
   q('[data-lab-x-values]').addEventListener('input', (e) => {
     const t = e.target as HTMLInputElement;
+    changed();
     if (t.dataset.sensitive) {
       if (t.checked) sensitive.add(t.dataset.sensitive);
       else sensitive.delete(t.dataset.sensitive);
@@ -258,6 +298,10 @@ function setup(lab: HTMLElement, box: HTMLElement) {
       renderOutput();
     }),
   );
+  lab.addEventListener('lab:panel', () => {
+    if (!costPanel.hidden) void renderBudget();
+  });
+  retryBudget.addEventListener('click', () => void renderBudget());
   q('.lab-x-fields--budget').addEventListener('input', () => void renderBudget());
 
   const copyStatus = q('[data-lab-x-copy-status]');
@@ -351,6 +395,10 @@ function setup(lab: HTMLElement, box: HTMLElement) {
       refreshCharCounters(paste);
       renderPaste();
     };
+    const params = new URLSearchParams(location.search);
+    if (!sourceEl.value && location.hash==='#paste' && params.get('sample')==='upm' && !params.has('community')) {
+      setSource(paste.getAttribute('data-upm-example') ?? '');
+    }
     sourceEl.addEventListener('input', renderPasteSoon);
     const file = q<HTMLInputElement>('[data-lab-x-file]', paste);
     q('[data-lab-x-open]', paste).addEventListener('click', () => file.click());
@@ -375,8 +423,10 @@ function setup(lab: HTMLElement, box: HTMLElement) {
     });
     applyBtn.addEventListener('click', () => {
       if (!analysis.ir) return;
-      if (draft && !isEmptyDraft(draft) && !window.confirm(x.paste.replaceConfirm)) return;
+      if (draft && (draft.title.trim() || !isEmptyDraft(draft)) && !window.confirm(x.paste.replaceConfirm)) return;
+      lab.dispatchEvent(new Event('lab:new'));
       loadDraft(irToDraft(analysis.ir));
+      changed();
       announce(x.paste.applied);
       lab.dispatchEvent(new CustomEvent<string>('lab:show-panel', { detail: 'build' }));
     });
@@ -415,19 +465,29 @@ function setup(lab: HTMLElement, box: HTMLElement) {
       saveNew.hidden = !openId;
     };
 
+    const shareError = q('[data-lab-share-error]');
+    q('[data-lab-share-retry]').addEventListener('click', () => void refresh());
+    titleEl.addEventListener('input', changed);
+    let refreshId = 0;
     async function refresh() {
+      const id = ++refreshId;
+      shareError.hidden = true;
       if (!store) return;
       list.replaceChildren(el('li', { text: x.saved.loading }));
       let items: SavedSummary[];
       try {
         items = await store.list();
       } catch (err) {
+        if (id !== refreshId) return;
         list.replaceChildren();
         say(errorText(err), true);
         return;
       }
       // Share states are extra information: if they cannot be read (e.g. migration not applied yet) the list still shows.
-      const shares = new Map((await store.shares(items.map((i) => i.id)).catch(() => [])).map((sh) => [sh.source_id, sh]));
+      const states = await store.shares(items.map((i) => i.id)).catch(() => null);
+      if (id !== refreshId) return;
+      shareError.hidden = states !== null;
+      const shares = new Map(states?.map((sh) => [sh.source_id, sh] as const));
       list.replaceChildren(
         ...(items.length
           ? items.map((item) => {
@@ -446,7 +506,7 @@ function setup(lab: HTMLElement, box: HTMLElement) {
                 ...(share ? [el('span', { class: `lab-x-saved__status lab-x-saved__status--${share.status}`, text: x.saved.status[share.status] })] : []),
                 el('span', { class: 'lab-x-saved__date', text: fill(x.saved.updatedAt, { date }) }),
                 button(x.saved.open, 'btn--secondary', () => void openSaved(item)),
-                button(share ? x.saved.shareAgain : x.saved.share, 'btn--secondary', () => void shareSaved(item)),
+                ...(states ? [button(share ? x.saved.shareAgain : x.saved.share, 'btn--secondary', () => void shareSaved(item))] : []),
                 ...(share ? [button(x.saved.withdraw, 'btn--ghost', () => void withdrawShare(item))] : []),
                 button(x.saved.remove, 'btn--ghost', () => void removeSaved(item)),
               );
@@ -481,15 +541,17 @@ function setup(lab: HTMLElement, box: HTMLElement) {
 
     async function openSaved(item: SavedSummary) {
       if (!store) return;
-      if (draft && !isEmptyDraft(draft) && !window.confirm(fill(x.saved.openConfirm, { title: item.title }))) return;
+      if (draft && (draft.title.trim() || !isEmptyDraft(draft)) && !window.confirm(fill(x.saved.openConfirm, { title: item.title }))) return;
       try {
+        const requested = ++revision;
         const p = await store.get(item.id);
+        if (revision !== requested) return;
+        lab.dispatchEvent(new Event('lab:new'));
         openId = p.id;
         openTitle = p.title;
         titleEl.value = p.title;
         values = Object.fromEntries(Object.entries(p.variables ?? {}).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
-        sensitive.clear();
-        shownNames = '';
+
         if (profiles.some((pr) => pr.id === p.target)) targetEl.value = p.target;
         if ((COMPRESSION_LEVELS as readonly string[]).includes(p.compression)) compressionEl.value = p.compression;
         loadDraft(sanitizeDraft(p.draft));
@@ -517,7 +579,9 @@ function setup(lab: HTMLElement, box: HTMLElement) {
     }
 
     async function save(asNew: boolean) {
-      if (!store || !draft || !module) return;
+      if (!store || !draft || !module || saveBtn.disabled) return;
+      const startedIn = workspace;
+      const savedRevision = revision;
       if (isEmptyDraft(draft)) return say(x.saved.errors.empty, true);
       const title = (titleEl.value.trim() || draft.title.trim()).slice(0, 200);
       if (!title) {
@@ -534,21 +598,25 @@ function setup(lab: HTMLElement, box: HTMLElement) {
         target: targetEl.value,
         compression: compressionEl.value,
       };
-      saveBtn.disabled = true;
+      saveBtn.disabled = saveNew.disabled = true;
       say(x.saved.saving);
       try {
         const updating = !!openId && !asNew;
         const row = updating ? await store.update(openId!, input) : await store.create(input);
+        if (workspace !== startedIn) return await refresh();
+        if (savedRevision === revision) {
+          if (![...sensitive].some((name) => values[name])) lab.dispatchEvent(new Event('lab:clean'));
+          titleEl.value = row.title;
+        }
         say(updating ? x.saved.updatedOk : x.saved.savedOk);
         openId = row.id;
         openTitle = row.title;
-        titleEl.value = row.title;
         showEditing();
         await refresh();
       } catch (err) {
         say(errorText(err), true);
       } finally {
-        saveBtn.disabled = false;
+        saveBtn.disabled = saveNew.disabled = false;
       }
     }
 
@@ -576,15 +644,36 @@ function setup(lab: HTMLElement, box: HTMLElement) {
     }
 
     return {
-      /** An empty form means a fresh start: the next save is a new entry. */
-      onDraft() {
-        if (draft && isEmptyDraft(draft) && openId) {
-          openId = undefined;
-          titleEl.value = '';
-          showEditing();
-        }
+      reset() {
+        openId = undefined;
+        openTitle = '';
+        titleEl.value = '';
+        say('');
+        showEditing();
       },
     };
+  }
+
+  lab.dispatchEvent(new Event('lab:refresh'));
+  const initialRevision = revision;
+  const template = new URLSearchParams(location.search).get('template');
+  const opener = window.opener;
+  if (opener && template && location.hash === '#adapt') {
+    const receive = (event: MessageEvent) => {
+      if (event.origin !== location.origin || event.source !== opener || event.data?.type !== 'lab:fields') return;
+      window.removeEventListener('message', receive);
+      if (!draft || revision !== initialRevision || isEmptyDraft(draft)) return;
+      const fields = event.data.fields;
+      if (!fields || typeof fields !== 'object' || !Object.values(fields).every((v) => typeof v === 'string')) return;
+      const transfer = prepareTransfer(draft, fields);
+      lab.dispatchEvent(new Event('lab:new'));
+      values = transfer.values;
+      for (const [key, value] of Object.entries(values)) if (value.trim()) sensitive.add(key);
+      loadDraft(transfer.draft);
+      changed();
+    };
+    window.addEventListener('message', receive);
+    opener.postMessage({ type: 'lab:ready', template }, location.origin);
   }
 
   // ?community=<id> (from the Community page): load that approved share into the form.
@@ -592,7 +681,8 @@ function setup(lab: HTMLElement, box: HTMLElement) {
   if (communityId && supabaseConfig) {
     void fetchApprovedById(supabaseConfig, communityId)
       .then((shared) => {
-        if (!shared) return;
+        if (!shared || initialRevision !== revision || !draft || !isEmptyDraft(draft)) return;
+        lab.dispatchEvent(new Event('lab:new'));
         if (profiles.some((pr) => pr.id === shared.target)) targetEl.value = shared.target;
         loadDraft({ ...shared.draft, title: shared.draft.title || shared.title });
         lab.dispatchEvent(new CustomEvent<string>('lab:show-panel', { detail: 'build' }));
@@ -600,8 +690,7 @@ function setup(lab: HTMLElement, box: HTMLElement) {
       .catch(() => undefined);
   }
 
-  // The form may have rendered before this script ran: ask it to render once more.
-  lab.querySelector('[data-lab-form]')?.dispatchEvent(new Event('input'));
+
 }
 
 export function initPromptLabExtras() {

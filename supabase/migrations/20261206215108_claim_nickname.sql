@@ -1,14 +1,3 @@
--- Nicknames for accounts that have none (Google/GitHub sign-ins, accounts made before nicknames).
--- Owner decision 07.12.2026: a signed-in user without a nickname must choose one before using the site.
---
--- * public.nicknames is the source of truth for a user's nickname (the site reads it from there).
--- * The trigger on auth.users now reserves a name only when an e-mail/password account is created
---   (INSERT with provider "email"). Google/GitHub write their own claims into the user metadata on every
---   sign-in; a provider "nickname" claim must never block or change anything.
--- * public.claim_nickname() lets a signed-in user without a reserved name pick one, once. Same rule and
---   look-alike key as at sign-up; the name cannot be changed afterwards (owner decision 06.12.2026).
--- Applied to the project with the Supabase MCP on 07.12.2026.
-
 create or replace function public.sync_nickname()
 returns trigger
 language plpgsql
@@ -19,7 +8,6 @@ declare
   nick text;
   key text;
 begin
-  -- Only e-mail/password sign-ups carry a nickname chosen on this site's form.
   if tg_op <> 'INSERT' or coalesce(new.raw_app_meta_data ->> 'provider', 'email') <> 'email' then
     return new;
   end if;
@@ -56,7 +44,6 @@ create trigger on_auth_user_nickname
   after insert on auth.users
   for each row execute function public.sync_nickname();
 
--- Returns 'ok', 'taken', 'invalid', 'exists' (already has one) or 'unauthenticated'.
 create or replace function public.claim_nickname(p_nickname text)
 returns text
 language plpgsql

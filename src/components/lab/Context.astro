@@ -1,0 +1,242 @@
+---
+import { getLocale } from '../../i18n';
+import tr from '../../i18n/tr/context';
+import en from '../../i18n/en/context';
+import Workflow from './Workflow.astro';
+import { fields } from '../../lib/context';
+const places = ['projects','source','summary','tasks','workflow','handover'] as const;
+const t = getLocale(Astro) === 'en' ? en : tr;
+---
+<section class="lab-panel ctx" id="context" data-lab-panel="context" hidden data-context={JSON.stringify(t)} aria-labelledby="ctx-heading">
+  <header><h2 id="ctx-heading">{t.title}</h2><p>{t.lead}</p></header>
+  <nav id="ctx-nav" aria-label={t.sections.label}>
+    <div class="jump-links">
+      {places.map(place=><button type="button" data-ctx-jump={place}>{t.sections[place]}</button>)}
+    </div>
+    <div class="jump-picker">
+      <select id="ctx-destination" aria-label={t.sections.label} class="input">
+        {places.map(place=><option value={place}>{t.sections[place]}</option>)}
+      </select>
+      <button type="button" id="ctx-go">{t.sections.go}</button>
+    </div>
+    <button type="button" data-ctx-jump="projects" id="ctx-save-state" hidden>
+      <span data-save-symbol aria-hidden="true"></span><span data-save-label></span>
+    </button>
+  </nav>
+  <section id="projects" data-ctx-place="projects">
+    <h3>{t.project.title}</h3>
+    <div class="row">
+      <label>{t.name}<input class="input" id="ctx-name" maxlength="120" autocomplete="off" /></label>
+      <button type="button" class="btn btn--primary btn--sm" id="pm-start">{t.project.start}</button>
+      <button type="button" class="btn btn--secondary btn--sm" id="pm-stop" hidden>{t.project.leave}</button>
+      <button type="button" class="btn btn--secondary btn--sm" id="pm-list">{t.project.list}</button>
+      <button type="button" class="btn btn--ghost btn--sm" id="pm-new">{t.project.close}</button>
+    </div>
+    <small>{t.project.about}</small>
+    <div class="row">
+      <strong id="pm-mode">{t.project.draft}</strong>
+      <output id="pm-status"></output>
+      <button type="button" class="btn btn--secondary btn--sm" hidden id="pm-retry">{t.project.retry}</button>
+      <button type="button" class="btn btn--ghost btn--sm" hidden id="pm-delete">{t.project.remove}</button>
+    </div>
+    <div id="pm-undo" hidden>
+      <label>{t.project.backups}<select class="input" id="pm-backups"></select></label>
+      <button type="button" class="btn btn--secondary btn--sm" id="pm-revert">{t.restore}</button>
+    </div>
+    <div id="pm-library" hidden>
+      <label>{t.project.pick}<select class="input" id="pm-picker"></select></label>
+      <button type="button" class="btn btn--secondary btn--sm" id="pm-open">{t.project.open}</button>
+    </div>
+    <output id="pm-message"></output>
+    <div class="row" id="ctx-resume" hidden>
+      <button type="button" class="btn btn--secondary btn--sm" id="wf-jump">{t.flow.jump}</button>
+      <span id="ctx-resume-step"></span>
+    </div>
+  </section>
+  <section data-ctx-place="source">
+    <h3><span>01</span>{t.step1}</h3>
+    <div class="row">
+      <button type="button" class="btn btn--secondary btn--sm" id="ctx-open">{t.open}</button>
+      <input hidden type="file" accept=".upm,.txt,.md,.markdown,.json" id="ctx-file" aria-label={t.open} />
+      <button type="button" class="btn btn--secondary btn--sm" id="ctx-example">{t.sample}</button>
+      <button type="button" class="btn btn--ghost btn--sm" id="ctx-clear">{t.clear}</button>
+    </div>
+    <small><strong>{t.upm}</strong> · {t.allowed}</small>
+    <label hidden id="ctx-picker">{t.chat}<select class="input" id="ctx-chat"></select></label>
+    <label>{t.source}<textarea class="input" rows="6" id="ctx-source" autocomplete="off"></textarea></label>
+    <small>{t.hint}</small>
+    <div class="row"><button type="button" class="btn btn--primary btn--sm" id="ctx-extract">{t.extract}</button>
+    <output id="ctx-info"></output></div>
+    <details class="semantic">
+      <summary>{t.ai.title}</summary>
+      <p>{t.ai.note}</p>
+      <small>{t.ai.scope}</small>
+      <div class="row">
+        <button type="button" class="btn btn--secondary btn--sm" id="ai-run">{t.ai.run}</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="ai-cancel" hidden>{t.ai.cancel}</button>
+        <output id="ai-status"></output>
+      </div>
+      <div hidden id="ai-review">
+        <p>{t.ai.review}</p>
+        <div id="ai-rows"></div>
+        <div class="row">
+          <button type="button" class="btn btn--primary btn--sm" id="ai-apply">{t.ai.apply}</button>
+          <output id="ai-total"></output>
+        </div>
+      </div>
+    </details>
+  </section>
+  <section data-ctx-place="summary">
+    <h3><span>02</span>{t.step2}</h3>
+    <div class="grid">
+      {fields.map(key => <label>{t.fields[key]}<textarea id={'ctx-' + key} class="input" rows="3" autocomplete="off"></textarea></label>)}
+    </div>
+    <section class="task-box" data-ctx-place="tasks">
+      <h4>{t.project.tasks}</h4>
+      <small>{t.project.hint}</small>
+      <div id="pm-progress" hidden>
+        <progress id="pm-bar" aria-label={t.project.tasks}></progress>
+        <output id="pm-total"></output>
+        <p id="pm-next"></p>
+        <div id="pm-tasks"></div>
+        <small id="pm-more" hidden>{t.project.more}</small>
+      </div>
+    </section>
+    <div class="row">
+      <button type="button" class="btn btn--secondary btn--sm" id="ctx-snapshot">{t.snapshot}</button>
+      <button type="button" class="btn btn--secondary btn--sm" id="ctx-save">{t.save}</button>
+    </div>
+    <div class="row" hidden id="ctx-history">
+      <label>{t.versions}<select id="ctx-versions" class="input"></select></label>
+      <button type="button" class="btn btn--ghost btn--sm" id="ctx-restore">{t.restore}</button>
+    </div>
+    <small>{t.privacy}</small><output id="ctx-status"></output>
+  </section>
+  <Workflow t={t} />
+  <section data-ctx-place="handover">
+    <h3><span>04</span>{t.step3}</h3>
+    <div class="grid">
+      <label>{t.budget}<input class="input" type="number" min="64" max="100000" required value="1500" id="ctx-budget" /></label>
+      <label>{t.style}<select class="input" id="ctx-style"><option value="markdown">Markdown</option><option value="text">{t.text}</option></select></label>
+    </div>
+    <label><input type="checkbox" id="ctx-plan" /> {t.plan}</label>
+    <small>{t.guide}</small>
+    <div class="row"><button type="button" class="btn btn--primary" id="ctx-generate">{t.generate}</button></div>
+    <output id="ctx-count"></output>
+    <details hidden id="ctx-excluded"><summary>{t.omitted} (<span id="ctx-number"></span>)</summary><p id="ctx-list"></p></details>
+    <div hidden id="ctx-result">
+      <label>{t.out}<textarea readonly class="input" rows="12" id="ctx-out"></textarea></label>
+      <div class="row">
+        <button type="button" class="btn btn--primary btn--sm" id="ctx-copy">{t.copy}</button>
+        <button type="button" class="btn btn--secondary btn--sm" id="ctx-upm">{t.upmSave}</button>
+        <button type="button" class="btn btn--secondary btn--sm" id="ctx-download">{t.download}</button>
+        <button type="button" class="btn btn--secondary btn--sm" id="ctx-optimise">{t.optimise}</button>
+        <output id="ctx-copied"></output>
+      </div>
+    </div>
+  </section>
+</section>
+<script>
+  import { initContext } from '../../scripts/context';
+  initContext();
+</script>
+<style>
+  .ctx {
+    container-type: inline-size;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    padding: clamp(1rem, 3vw, 2rem);
+    box-shadow: var(--shadow-card);
+  }
+  #ctx-nav {
+    position:sticky;
+    top:var(--header-height);
+    z-index:3;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.4rem;
+    background:var(--color-surface);
+    padding-block:.45rem;
+    border-bottom:1px solid var(--color-rule);
+  }
+  #ctx-nav button {
+    border:0;
+    background:transparent;
+    cursor:pointer;
+    min-height:2.75rem;
+    border-radius:var(--radius-pill);
+    padding:.35rem .65rem;
+    font-size:.875rem;
+    font-weight:600;
+    color:var(--color-ink-nav);
+  }
+  #ctx-nav button:hover { background:var(--color-hover-surface); }
+  #ctx-nav button[aria-current], #ctx-nav #ctx-go {
+    background:var(--color-accent-soft);
+    color:var(--color-on-accent-soft);
+  }
+  #ctx-nav #ctx-go { flex:none; min-width:2.75rem; white-space:nowrap; }
+  [data-save-symbol] { display:none; }
+  @container (max-width: 23rem) {
+    .jump-picker .input { padding-inline:.45rem; font-size:.875rem; }
+    #ctx-nav #ctx-save-state { flex:none; width:2.75rem; }
+    [data-save-label] { display:none; }
+    [data-save-symbol] { display:inline-block; font-size:1.15rem; color:var(--color-on-accent-soft); }
+    [data-error] [data-save-symbol] { color:var(--color-error); }
+  }
+  #ctx-nav #ctx-save-state { font-size:.8rem; padding-inline:.35rem; max-width:38%; }
+  #ctx-nav #ctx-save-state[data-error] { color:var(--color-error); }
+  .jump-links { display:none; }
+  .jump-picker { display:flex; min-width:0; gap:.35rem; align-items:center; flex:1; }
+  .jump-picker .input { margin:0; min-width:0; max-width:18rem; font-size:.94rem; }
+  .ctx :global(:is(h3,h4,input,textarea,select,button,summary,a):not(#ctx-nav *)) { scroll-margin-top:4.75rem; }
+  @container (min-width: 46rem) {
+    .jump-links { display:flex; flex-wrap:wrap; }
+    .jump-picker { display:none; }
+  }
+  @media (max-height: 27rem) { #ctx-nav { position:static; } }
+  .ctx > section { padding-block: 1.4rem; border-top: 1px solid var(--color-rule); }
+  header { margin-bottom: 1.2rem; }
+  h3 { display:flex; align-items:center; gap:.75rem; margin:0 0 1rem; }
+  h3 span { font: 600 .85rem var(--font-mono); background: var(--color-code-bg); color: var(--color-code-accent); padding:.45rem; border-radius:.5rem; }
+  label, small, output:not(:empty) { display:block; margin-block:.6rem; min-width:0; }
+  label { font-weight:600; font-size:.93rem; }
+  .input { display:block; margin-top:.35rem; width:100%; font-weight:400; }
+  textarea.input { resize:vertical; line-height:1.5; height:auto; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-top:.65rem; }
+  .row label, button { max-width:100%; }
+  .grid { display:grid; gap:0 1rem; grid-template-columns:minmax(0,1fr); }
+  details { padding:.75rem; border:1px solid var(--color-rule); border-radius:.5rem; }
+  summary { cursor:pointer; }
+  #projects .row label { flex:1 1 15rem; }
+  #projects .row:first-of-type { align-items:end; }
+  #projects .row:first-of-type label { margin:0; }
+  #pm-library { max-width:100%; }
+  #pm-mode { background:var(--color-code-bg); color:var(--color-code-accent); padding:.35rem .55rem; border-radius:.5rem; font-size:.85rem; }
+  .task-box { border:1px solid var(--color-rule); padding:1rem; border-radius:.75rem; margin-block:1rem; }
+  #pm-bar { width:100%; accent-color:var(--color-accent); }
+  #pm-tasks { max-height:22rem; overflow:auto; }
+  #pm-tasks :global(div) { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; border-top:1px solid var(--color-rule); }
+  #pm-tasks :global(label) { flex:1 1 9rem; padding-block:.65rem; min-width:0; cursor:pointer; }
+  #pm-tasks :global(input) { accent-color:var(--color-accent); }
+  #pm-tasks :global(label:has(:checked)) { text-decoration:line-through; }
+  #pm-next { font-weight:600; margin-bottom:.75rem; }
+  .semantic { margin-top:1rem; }
+  .semantic summary { font-weight:600; }
+  .semantic p { margin-block:.75rem; }
+  #ai-rows { max-height:26rem; overflow:auto; }
+  #ai-rows :global(article) { padding:.75rem .25rem; border-top:1px solid var(--color-rule); }
+  #ai-rows :global(label) { display:block; margin-bottom:.5rem; }
+  #ai-rows :global(select) { width:100%; max-width:16rem; }
+  #ai-rows :global(small) { display:block; font-weight:600; }
+  #ctx-list { white-space:pre-wrap; overflow-wrap:anywhere; max-height:15rem; overflow:auto; }
+  [hidden] { display:none!important; }
+  @container (min-width: 36rem) {
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .grid label:last-child:nth-child(odd) { grid-column:1/-1; }
+  }
+</style>

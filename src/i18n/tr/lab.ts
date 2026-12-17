@@ -52,8 +52,8 @@ const lab = {
   title: 'Prompt Laboratuvarı',
   lead: 'Kendi promptunuzu parça parça kuracağınız ve eksik kalan noktaları anında göreceğiniz çalışma alanı. Sıfırdan başlayabilir ya da Prompt Kütüphanesi’ndeki bir şablonu yükleyip kendi işinize uyarlayabilirsiniz.',
   notice: {
-    title: 'Tarayıcı içi önizleme: verileriniz hiçbir yere gönderilmez',
-    body: 'Bu çalışma alanında yazdıklarınız yalnızca açık olan tarayıcı sekmesinde işlenir; hiçbir sunucuya gönderilmez ve kaydedilmez; yalnızca giriş yapıp “Kaydet”e basarsanız hesabınıza kaydedilir. Sayfayı kapatmadan önce promptunuzu kopyalayın ya da Markdown (.md) dosyası olarak indirin. Çoklu model denemesi (Arena bağlantısı) yakında eklenecek.',
+    title: 'Tarayıcıda çalışma',
+    body: 'Oturum açıp Kaydet’e basarak promptunuzu hesabınıza kaydedebilirsiniz. Bağlam yöneticisinde isteğe bağlı proje kaydı bu tarayıcı profilinde tutulur. Site verilerini temizlemeden önce yedek indirin.',
   },
   noJs: {
     body: 'Prompt Laboratuvarı tarayıcıda etkileşimli çalıştığı için JavaScript gerektirir. Hazır şablonları incelemek için Prompt Kütüphanesi’ne, ilkeleri okumak için Öğren bölümüne geçebilirsiniz.',
@@ -64,6 +64,7 @@ const lab = {
     label: 'Başlangıç şablonu',
     blankOption: 'Boş çalışma alanı (sıfırdan kur)',
     loadButton: 'Şablonu yükle',
+    replaceConfirm: 'Mevcut çalışmanız değiştirilecek. Kaydedilmemiş değişikliklerden vazgeçmek istiyor musunuz?',
     clearButton: 'Tümünü temizle',
     loadedAnnouncement: (name: string) => `"${name}" şablonu çalışma alanına yüklendi.`,
     clearedAnnouncement: 'Çalışma alanı temizlendi.',
@@ -154,6 +155,8 @@ const lab = {
       build: { name: 'Promptu kur', hint: 'Parça parça yazın, kontrol listesinden geçirin' },
       paste: { name: 'Hazır promptu ayrıştır', hint: 'Yapıştırın, parçalara ayırıp forma aktarın' },
       adapt: { name: 'Modele uyarla', hint: 'Seçtiğiniz modelin düzenine çevirin' },
+      context: { name: 'Bağlam yöneticisi', hint: 'Kaldığın yerden devam et' },
+      optimize: { name: 'Token optimizasyonu', hint: 'Tekrarları bulun, uzun metni bölün' },
       cost: { name: 'Token ve maliyet', hint: 'Bağlam doluluğu ve fiyat hesabı' },
       saved: { name: 'Kayıtlı promptlarım', hint: 'Kaydedin, açın, paylaşın' },
     },
@@ -214,6 +217,10 @@ const lab = {
       downloadUpm: '.upm indir',
     },
     budget: {
+      empty: 'Hesaplama için önce bir prompt yazın veya şablon yükleyin.',
+      loading: 'Token sayıları hesaplanıyor…',
+      failed: 'Token sayıları hesaplanamadı. Taslağınız bu sekmede duruyor.',
+      retry: 'Yeniden dene',
       heading: 'Token ve maliyet',
       lead: 'Modeller metni token adı verilen parçalar hâlinde okur ve ücretlendirir. Sayılar uyarlanmış prompt içindir.',
       level: 'Sıkıştırma',
@@ -259,6 +266,8 @@ const lab = {
       updatedAt: 'Son değişiklik: {date}',
       loading: 'Kayıtlar yükleniyor…',
       share: 'Toplulukta paylaş',
+      shareUnavailable: 'Paylaşım durumları alınamadı.',
+      retryShares: 'Yeniden dene',
       shareAgain: 'Yeniden paylaş',
       withdraw: 'Paylaşımı geri çek',
       shareConfirm:

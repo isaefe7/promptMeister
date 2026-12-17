@@ -17,8 +17,9 @@ const community: typeof tr = {
   list: {
     loading: 'Loading shared prompts…',
     empty: 'Nothing has been published yet. You can be the first: save a prompt in the Lab and press “Share to Community”.',
-    error: 'The shared prompts could not be loaded. Check your connection and reload the page.',
+    error: 'The shared prompts could not be loaded. Check your connection and try again.',
     notConfigured: 'Community is not available at the moment.',
+    retry: 'Try again',
     searchLabel: 'Search shared prompts',
     searchPlaceholder: 'Title, author or text',
     count: '{n} shared prompts',

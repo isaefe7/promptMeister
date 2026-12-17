@@ -5,6 +5,11 @@ const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const config = { url: 'https://x.supabase.co', anonKey: 'anon' };
 
 describe('community api', () => {
+  it('matches English I and Turkish dotted and dotless I on the appropriate pages', () => {
+    const [row] = parseCommunityRows([{ id: ID, author: 'Işık', title: 'Invoice İzin', draft: {} }]);
+    expect(searchText(row!, 'en-GB')).toContain('invoice');
+    expect(searchText(row!, 'tr-TR')).toContain('izin isik');
+  });
   it('keeps only well-formed rows and reduces drafts', () => {
     const rows = parseCommunityRows([
       { id: ID, author: 'ayse', title: 'T', draft: { role: 'R', evil: 1 }, target: 'claude', reviewed_at: '2026-12-07' },

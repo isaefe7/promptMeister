@@ -1,7 +1,7 @@
 ---
 title: Gizlilik Politikası
 description: Bu sitede hangi kişisel verilerin işlendiği, neden işlendiği ve KVKK kapsamındaki haklarınız.
-updated: 2026-12-07
+updated: 2026-12-15
 ---
 
 ## Bu metnin kapsamı
@@ -25,7 +25,7 @@ Bu site:
 - ziyaretçi sayan ya da davranış izleyen analitik araçlar, reklam araçları, izleme pikselleri veya sosyal medya eklentileri içermez;
 - yazı tiplerini kendi sunucusundan yükler; oturum açmadığınız sürece sayfalar açılırken üçüncü taraf hizmetlere istek gönderilmez. Tek istisna Topluluk sayfasıdır (ve Topluluk'tan Laboratuvar'da açtığınız bir prompt): yayımlanmış paylaşımlar Supabase'den okunur, bu sırada IP adresiniz Supabase'e ulaşır.
 
-Tarayıcı depolama alanına yalnızca şunlar yazılır: giriş yaparken "Beni hatırla" seçeneğini işaretlerseniz oturumunuzun açık kalması için gereken oturum bilgisi (erişim anahtarı ve yenileme anahtarı) yerel depolama (`localStorage`) alanına, işaretlemezseniz yalnızca tarayıcıyı kapatana kadar geçerli olan oturum depolama (`sessionStorage`) alanına yazılır; başlıktaki düğmeyle, hesap çekmecesinden ya da Hesabım sayfasından açık/koyu temayı, kontrast modunu, sekme genişliğini veya hareket azaltma erişilebilirlik tercihini değiştirdiğinizde bu görünüm tercihleri (`pm-theme`, `pm-contrast`, `pm-tab-size`, `pm-motion`) yerel depolamaya yazılır. Oturum bilgisi yalnızca hesap hizmetini sunmak için kullanılır ve "Çıkış Yap" düğmesine bastığınızda (veya "Beni hatırla" kapalıysa tarayıcıyı kapattığınızda) silinir; görünüm tercihleri varsayılan ayarlara döndüğünüzde silinir ve oturum açtıysanız hesabınızdaki profil tercihleriyle eşlenir. Bunların hiçbiri sizi izlemek için kullanılmaz. Giriş yapmaz ve görünüm tercihi seçmezseniz tarayıcınızda hiçbir bilgi saklanmaz.
+Oturum ve görünüm tercihleri için tarayıcı depolamasını kullanırız. Giriş yaparken "Beni hatırla" seçeneğini işaretlerseniz oturumunuzun açık kalması için gereken oturum bilgisi (erişim anahtarı ve yenileme anahtarı) yerel depolama (`localStorage`) alanına, işaretlemezseniz yalnızca tarayıcıyı kapatana kadar geçerli olan oturum depolama (`sessionStorage`) alanına yazılır; başlıktaki düğmeyle, hesap çekmecesinden ya da Hesabım sayfasından açık/koyu temayı, kontrast modunu, sekme genişliğini veya hareket azaltma erişilebilirlik tercihini değiştirdiğinizde bu görünüm tercihleri (`pm-theme`, `pm-contrast`, `pm-tab-size`, `pm-motion`) yerel depolamaya yazılır. Oturum bilgisi yalnızca hesap hizmetini sunmak için kullanılır ve "Çıkış Yap" düğmesine bastığınızda (veya "Beni hatırla" kapalıysa tarayıcıyı kapattığınızda) silinir; görünüm tercihleri varsayılan ayarlara döndüğünüzde silinir ve oturum açtıysanız hesabınızdaki profil tercihleriyle eşlenir. Bunların hiçbiri sizi izlemek için kullanılmaz. Bağlam yöneticisinde otomatik kayıt açarsanız proje adı, özet, görevler, iş akışı adımları ve yapıştırdığınız yanıtlar, aktarım ayarları, son üç otomatik özet ve elle sakladığınız sürümler tarayıcının siteye özel dosya alanında tutulur. Kaynak sohbet ayrı olarak kaydedilmez. Bu kayıtlar hesaba bağlı değildir. Aynı tarayıcı profilini kullananlar kayıtlara erişebilir. Çıkış yapmak veya otomatik kaydı durdurmak projeyi silmez. Projeyi açıp “Projeyi sil” düğmesini kullanabilir veya site verilerini temizleyebilirsiniz.
 
 Bu nedenle sitede çerez izni istenmez.
 
@@ -98,7 +98,11 @@ Bize yazdığınızda sizin kullandığınız e-posta hizmeti de mesajınızı i
 
 ## Prompt Laboratuvarı
 
-Laboratuvar'da yazdıklarınız tarayıcınızda işlenir; hiçbir sunucuya ya da YZ modeline gönderilmez. Giriş yapıp "Kaydet"e basarsanız başlık, form alanları, değişken değerleri (hassas işaretlediğiniz değerler hariç) ve model seçiminiz, size yeniden gösterilmek amacıyla hesabınıza kaydedilir (KVKK m.5/2-(c), GDPR m.6/1-(b)). Kayıtlar Supabase'in İrlanda'daki sunucularında tutulur (KVKK m.9); yalnızca siz görürsünüz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz. "Sil" düğmesiyle ya da hesabınızı silerek kaldırabilirsiniz. Promptlarınıza kişisel veri, parola ya da API anahtarı yazmayın.
+İş akışındaki Ollama bağlantısı isteğe bağlıdır. Yerel modelleri aradığınızda tarayıcı bu bilgisayardaki 127.0.0.1:11434 adresine bağlanır. Çalıştırmayı başlattığınızda hedef, kısıtlar, kararlar, adımın görevi ve önceki yanıt yerel Ollama hizmetine gönderilir. Otomatik kayıt açıksa yanıtlar proje dosyasına eklenir.
+
+Bağlam yöneticisinde isteğe bağlı anlamsal özeti başlattığınızda tarayıcınız Hugging Face ve dosya dağıtım hizmetlerinden MiniLM dosyalarını indirir. Bu hizmetler IP adresinizi ve standart bağlantı bilgilerinizi görür. Dosyalar tarayıcının HTTP önbelleğinde kalabilir. Sohbet metniniz model indirme isteğine eklenmez. Analiz cihazınızda yapılır.
+
+Laboratuvar'da yazdıklarınız tarayıcınızda işlenir. Giriş yapıp "Kaydet"e basarsanız başlık, form alanları, değişken değerleri (hassas işaretlediğiniz değerler hariç) ve model seçiminiz, size yeniden gösterilmek amacıyla hesabınıza kaydedilir (KVKK m.5/2-(c), GDPR m.6/1-(b)). Kayıtlar Supabase'in İrlanda'daki sunucularında tutulur (KVKK m.9); yalnızca siz görürsünüz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz. "Sil" düğmesiyle ya da hesabınızı silerek kaldırabilirsiniz. Promptlarınıza kişisel veri, parola ya da API anahtarı yazmayın.
 
 ### Toplulukta paylaştığınızda
 

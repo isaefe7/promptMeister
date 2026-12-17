@@ -241,3 +241,26 @@ export function evaluateLabDraft(
     approxTokens: estimateTokens(assembled),
   };
 }
+
+/** A saved draft read back from the database, reduced to the LabDraft shape (strings only). */
+export function sanitizeDraft(raw: unknown): LabDraft {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const s = (k: string) => (typeof o[k] === 'string' ? (o[k] as string) : '');
+  const examples = Array.isArray(o.examples)
+    ? (o.examples as unknown[])
+        .filter((e): e is Record<string, unknown> => !!e && typeof e === 'object')
+        .slice(0, 6)
+        .map((e) => ({ input: typeof e.input === 'string' ? e.input : '', output: typeof e.output === 'string' ? e.output : '' }))
+    : [];
+  return {
+    title: s('title'),
+    role: s('role'),
+    context: s('context'),
+    instructions: s('instructions'),
+    examples,
+    constraints: s('constraints'),
+    outputFormat: s('outputFormat'),
+    exitPath: s('exitPath'),
+    input: s('input'),
+  };
+}

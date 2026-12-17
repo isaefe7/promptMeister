@@ -8,9 +8,10 @@ const t = getDictionary(locale);
 const faq = t.home.faq;
 
 const linkRoutes: Record<string, RouteKey> = {
-  schedule: 'features',
+  models: 'start',
+  resume: 'lab',
   data: 'privacy',
-  contribute: 'contact',
+  contribute: 'community',
 };
 ---
 
@@ -32,7 +33,7 @@ const linkRoutes: Record<string, RouteKey> = {
                   <p>{paragraph}</p>
                 ))}
                 {item.link && route && (
-                  <p>{item.link.before}<a href={pathTo(route, locale)}>{item.link.label}</a>{item.link.after}</p>
+                  <p><a href={pathTo(route, locale) + (item.id === 'resume' ? '#context' : '')}>{item.link.label}</a></p>
                 )}
               </div>
             </details>

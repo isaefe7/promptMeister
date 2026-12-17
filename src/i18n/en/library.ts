@@ -65,7 +65,9 @@ const library = {
       copyFailed: 'Could not copy. Select the text and copy it by hand.',
       placeholderNote:
         'Before you copy, check whether any variables are still in curly brackets.',
-      openInLab: 'Open and edit in Prompt Lab',
+      transfer: 'Open with my values in a new tab',
+      transferError: 'Transfer failed. Allow new tabs and try again.',
+      openInLab: 'Open template in Prompt Lab',
     },
     why: {
       heading: 'Why does it work?',

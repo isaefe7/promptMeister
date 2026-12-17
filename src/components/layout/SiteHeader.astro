@@ -14,10 +14,13 @@ interface Props {
 const { languageLinks } = Astro.props;
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
+import { guides } from '../../lib/guide-catalog';
+const guide = guides[locale];
 const current = normalizePathname(Astro.url.pathname);
 
 const items: { route: RouteKey; label: string; hash?: string }[] = [
   { route: 'features', label: t.common.nav.features },
+  { route: 'workflows', label: guide.nav.workflows },
   { route: 'library', label: t.common.nav.library },
   { route: 'learn', label: t.common.nav.learn },
   { route: 'lab', label: t.common.nav.lab },
@@ -405,6 +408,10 @@ const links = items.map((item) => {
       background-color var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out),
       box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  @media (min-width:82rem) and (max-width:86rem) {
+    .site-nav__link { padding-inline:.5rem; }
   }
 
   .site-nav__link--soon {

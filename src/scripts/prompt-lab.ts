@@ -41,6 +41,7 @@ export interface LabClientStrings {
   exampleOutputLabel: string;
   removeExample: string;
   loadedTemplate: string;
+  replaceConfirm: string;
   clearedAnnouncement: string;
   statusLabels: Record<LabCheckStatus, string>;
   checks: Record<LabCheckId, Record<LabCheckStatus, string>>;
@@ -173,6 +174,7 @@ function setupLab(root: HTMLElement) {
     removeBtn.className = 'btn btn--ghost btn--sm';
     removeBtn.textContent = strings.removeExample;
     removeBtn.addEventListener('click', () => {
+      markDirty(true);
       row.remove();
       renumberExamples();
       render();
@@ -183,6 +185,18 @@ function setupLab(root: HTMLElement) {
     examplesContainer.append(row);
     renumberExamples();
   };
+
+  let dirty = false;
+  const warnOnLeave = (event: BeforeUnloadEvent) => {
+    event.preventDefault();
+  };
+  function markDirty(next: boolean) {
+    dirty = next;
+    if (dirty) window.addEventListener('beforeunload', warnOnLeave);
+    else window.removeEventListener('beforeunload', warnOnLeave);
+  }
+  root.addEventListener('lab:clean', () => markDirty(false));
+  root.addEventListener('lab:changed', () => markDirty(true));
 
   const readDraft = (): LabDraft => {
     const examples = Array.from(examplesContainer.querySelectorAll<HTMLElement>('[data-example-row]')).map((row) => ({
@@ -224,8 +238,9 @@ function setupLab(root: HTMLElement) {
     refreshCharCounters(form);
   };
 
-  const syncTemplateUrl = (templateKey: string) => {
+  const syncTemplateUrl = (templateKey: string, removeCommunity = true) => {
     const url = new URL(window.location.href);
+    if (templateKey || removeCommunity) url.searchParams.delete('community');
     if (templateKey && byKey.has(templateKey)) url.searchParams.set('template', templateKey);
     else url.searchParams.delete('template');
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
@@ -296,7 +311,18 @@ function setupLab(root: HTMLElement) {
     );
   };
 
+  let currentTemplate = '';
   const applyStarter = (key: string, shouldAnnounce: boolean) => {
+    if (shouldAnnounce) {
+      const hasWork = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')]
+        .some((control) => control.value.trim());
+      if ((hasWork || dirty) && !window.confirm(strings.replaceConfirm)) {
+        starterSelect.value = currentTemplate;
+        return false;
+      }
+      root.dispatchEvent(new Event('lab:new'));
+    }
+    currentTemplate = key;
     const match = byKey.get(key);
     if (match) {
       starterSelect.value = match.key;
@@ -316,22 +342,22 @@ function setupLab(root: HTMLElement) {
   };
 
   form.addEventListener('submit', (event) => event.preventDefault());
-  form.addEventListener('input', () => render());
+  form.addEventListener('input', () => {
+    markDirty(true);
+    render();
+  });
 
   loadBtn?.addEventListener('click', () => {
     applyStarter(starterSelect.value, true);
   });
 
-  starterSelect.addEventListener('change', () => {
-    applyStarter(starterSelect.value, true);
-  });
-
   clearBtn?.addEventListener('click', () => {
-    applyStarter('', true);
+    if (applyStarter('', true) === false) return;
     field('title')?.focus();
   });
 
   addExampleBtn?.addEventListener('click', () => {
+    markDirty(true);
     addExampleRow();
     const inputs = examplesContainer.querySelectorAll<HTMLTextAreaElement>('[data-example-input]');
     inputs[inputs.length - 1]?.focus();
@@ -341,6 +367,7 @@ function setupLab(root: HTMLElement) {
   wrapInputBtn?.addEventListener('click', () => {
     const inputControl = field('input');
     if (!inputControl) return;
+    markDirty(true);
     const tag = strings.defaultInputTag;
     const current = inputControl.value.trim();
     if (current === '') {
@@ -370,6 +397,7 @@ function setupLab(root: HTMLElement) {
 
   // Add-ons put a draft into the form (a pasted prompt split into parts, a saved prompt) with this event.
   root.addEventListener('lab:load-draft', (event) => {
+    currentTemplate = '';
     const draft = (event as CustomEvent<LabDraft>).detail;
     starterSelect.value = '';
     writeDraft(draft);
@@ -377,6 +405,7 @@ function setupLab(root: HTMLElement) {
     render();
   });
 
+  root.addEventListener('lab:refresh', render);
   initCharCounters(form);
 
   // Load ?template=<translationKey> when opened from a Prompt Library card.
@@ -385,7 +414,7 @@ function setupLab(root: HTMLElement) {
   if (requestedTemplate && byKey.has(requestedTemplate)) {
     applyStarter(requestedTemplate, false);
   } else {
-    syncTemplateUrl('');
+    syncTemplateUrl('', false);
     render();
   }
 }

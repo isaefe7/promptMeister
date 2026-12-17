@@ -53,8 +53,8 @@ const lab: typeof labTr = {
   title: 'Prompt Lab',
   lead: 'A browser workspace for building your prompt part by part and spotting missing pieces straight away. Start from a blank canvas or load any template from the Prompt Library and adapt it to your task.',
   notice: {
-    title: 'In-browser preview: your text never leaves this tab',
-    body: 'Everything you write here is processed only inside this browser tab; nothing is sent to any server or saved, unless you log in and press “Save”, which saves it to your account. Copy your prompt or download it as a Markdown (.md) file before closing the page. Multi-model testing (Arena link) is coming soon.',
+    title: 'Working in your browser',
+    body: 'Use Save while signed in to store a prompt in your account. Context manager offers optional project autosave in this browser profile. Download a backup before clearing site data.',
   },
   noJs: {
     body: 'The Prompt Lab runs interactively in your browser and requires JavaScript. You can still browse ready-made templates in the Prompt Library or study core principles in Learn.',
@@ -65,6 +65,7 @@ const lab: typeof labTr = {
     label: 'Starting template',
     blankOption: 'Blank workspace (start from scratch)',
     loadButton: 'Load template',
+    replaceConfirm: 'Replace your current work and discard unsaved changes?',
     clearButton: 'Clear all',
     loadedAnnouncement: (name: string) => `Loaded "${name}" into the workspace.`,
     clearedAnnouncement: 'Cleared the workspace.',
@@ -155,6 +156,8 @@ const lab: typeof labTr = {
       build: { name: 'Build a prompt', hint: 'Write it part by part, run the checklist' },
       paste: { name: 'Split an existing prompt', hint: 'Paste it, split it, move it into the form' },
       adapt: { name: 'Adapt to a model', hint: 'Convert it to your model’s layout' },
+      context: { name: 'Context manager', hint: 'Resume a previous chat' },
+      optimize: { name: 'Token optimiser', hint: 'Find repeats and split long text' },
       cost: { name: 'Tokens and cost', hint: 'Context window use and price' },
       saved: { name: 'My saved prompts', hint: 'Save, open and share' },
     },
@@ -215,6 +218,10 @@ const lab: typeof labTr = {
       downloadUpm: 'Download .upm',
     },
     budget: {
+      empty: 'Write a prompt or load a template to see token counts.',
+      loading: 'Calculating token counts…',
+      failed: 'Could not calculate token counts. Your draft is still in this tab.',
+      retry: 'Try again',
       heading: 'Tokens and cost',
       lead: 'Models read and charge for text in pieces called tokens. The counts are for the adapted prompt.',
       level: 'Compression',
@@ -260,6 +267,8 @@ const lab: typeof labTr = {
       updatedAt: 'Last changed: {date}',
       loading: 'Loading your saved prompts…',
       share: 'Share to Community',
+      shareUnavailable: 'Sharing status is unavailable.',
+      retryShares: 'Try again',
       shareAgain: 'Share again',
       withdraw: 'Withdraw share',
       shareConfirm:
