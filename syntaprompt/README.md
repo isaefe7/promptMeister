@@ -1,5 +1,9 @@
 # SyntaPrompt
 
+> Prompt Meister deposunun içinde bağımsız bir pnpm çalışma alanı (26.12.2026'da `isaefe7/SyntaPrompt` deposundan taşındı).
+> Komutları bu klasörde çalıştırın. `packages/core` ya da `packages/compiler` değişince depo kökünde
+> `node scripts/sync-syntaprompt.mjs` ile sitedeki kopyayı güncelleyin.
+
 Doğal dildeki promptları taşınabilir, model için optimize edilmiş `.upm` dosyalarına derleyen açık standart ve araç seti.
 
 - Entropi tabanlı semantik sıkıştırma

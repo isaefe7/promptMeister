@@ -62,7 +62,8 @@ Model kapasiteleri API için örnek değerlerdir ve sohbet aboneliği limitlerin
 | `src/content/lessons/<dil>/` | Öğren bölümü yapılandırılmış eğitim paketleri (YAML). Çeviriler `translationKey` ile bağlanır. |
 | `src/content/legal/<dil>/` | Gizlilik Politikası (Markdown) |
 | `src/lib/` | Saf mantık (arama, prompt birleştirme, Prompt Laboratuvarı kalite kontrolü, filtre durumu, mailto, auth doğrulama) ve testleri; tarayıcıdaki Supabase istemcisi `supabase.ts` |
-| `src/lib/syntaprompt/` | SyntaPrompt prompt derleyicisinin kopyası (Prompt Laboratuvarı'nda yapıştır ve modele uyarla). Elle düzenlenmez; `node scripts/sync-syntaprompt.mjs <SyntaPrompt yolu>` ile güncellenir |
+| `src/lib/syntaprompt/` | SyntaPrompt prompt derleyicisinin kopyası (Prompt Laboratuvarı'nda yapıştır ve modele uyarla). Elle düzenlenmez; kaynağı `syntaprompt/packages/` içindedir, `node scripts/sync-syntaprompt.mjs` ile güncellenir |
+| `syntaprompt/` | SyntaPrompt araç seti (26.12.2026'da ayrı depodan taşındı): `.upm` belirtimi, derleyici, `upm` CLI, MCP sunucusu, tarayıcı eklentisi, değerlendirme ve sıkıştırma servisi. Siteden bağımsız bir pnpm çalışma alanıdır; site derlemesine girmez. Kullanım: [syntaprompt/README.md](syntaprompt/README.md) |
 | `src/styles/` | Tasarım değişkenleri (`tokens.css`, tüm renkler burada) ve genel stiller |
 | `src/assets/brand/` | Logo dosyaları; nasıl ekleneceği klasördeki README'de |
 
