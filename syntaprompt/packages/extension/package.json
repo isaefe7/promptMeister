@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "@syntaprompt/compiler": "workspace:*",
-    "@syntaprompt/core": "workspace:*"
+    "@syntaprompt/core": "workspace:*",
+    "@syntaprompt/registry": "workspace:*"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.10",

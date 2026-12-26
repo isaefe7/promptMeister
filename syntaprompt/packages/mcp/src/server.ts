@@ -1,15 +1,18 @@
 /**
  * SyntaPrompt MCP server (roadmap stage 12).
  * Prompts: every valid .upm under the served directories, its variables as arguments, compiled for the target model.
- * Tools: upm_list, upm_parse, upm_compile, upm_validate, upm_count.
+ * Tools: upm_list, upm_parse, upm_compile, upm_validate, upm_count; registry_search and registry_pull read the
+ * Prompt Meister Community registry (approved prompts, no sign-in).
  */
-import { watch, readFileSync, type FSWatcher } from 'node:fs';
+import { existsSync, watch, readFileSync, writeFileSync, type FSWatcher } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { compile, listProfiles, parsePrompt } from '@syntaprompt/compiler';
 import { countTokens } from '@syntaprompt/compiler/tokens';
 import { check, formatDiagnostic, type CompressionLevel, type UpmDocument } from '@syntaprompt/core';
+import { formatAddress, pullRegistry, registryFromEnv, searchRegistry, type RegistryConfig } from '@syntaprompt/registry';
 import { displayPath, loadLibrary, resolveInside, type Library } from './library.js';
 
 export const VERSION = '0.1.0';
@@ -25,6 +28,10 @@ export interface ServerOptions {
   watch?: boolean;
   /** Diagnostics sink; stdout belongs to the protocol, so the default is stderr. */
   log?: (line: string) => void;
+  /** Community registry to search and pull from (default: Prompt Meister, or $SYNTAPROMPT_REGISTRY_URL/_KEY); false = no registry tools. */
+  registry?: RegistryConfig | false;
+  /** HTTP client for the registry (tests pass a fake). */
+  fetch?: typeof fetch;
 }
 
 export interface SyntaPromptServer {
@@ -49,7 +56,8 @@ export function createServer(options: ServerOptions = {}): SyntaPromptServer {
     {
       instructions:
         'Prompts here are .upm (Universal Prompt Module) files from the user\'s directories, compiled for the target model. ' +
-        'Use upm_parse to turn a natural-language prompt into .upm, upm_compile to compile one for a model, upm_validate to check a file.',
+        'Use upm_parse to turn a natural-language prompt into .upm, upm_compile to compile one for a model, upm_validate to check a file. ' +
+        'registry_search finds approved Community prompts on Prompt Meister by words or tag; registry_pull gets one by its @author/slug address.',
     },
   );
   // McpServer installs the prompts/list and prompts/get handlers on the first registerPrompt(). The directory may be
@@ -241,6 +249,70 @@ export function createServer(options: ServerOptions = {}): SyntaPromptServer {
         return text(`target             ${LEVELS.map((l) => l.padStart(7).slice(-7)).join(' ')}\n${raw}${rows.join('\n')}`);
       }),
   );
+
+  const registry = options.registry === false ? undefined : (options.registry ?? registryFromEnv());
+  const http = options.fetch ?? fetch;
+  if (registry) {
+    server.registerTool(
+      'registry_search',
+      {
+        title: 'Search the Community registry',
+        description:
+          'Searches approved Community prompts on Prompt Meister (title, author, address and prompt text). Returns their @author/slug addresses for registry_pull.',
+        inputSchema: {
+          query: z.string().max(200).optional().describe('Words to search for; empty lists the newest prompts'),
+          tag: z.string().max(30).optional().describe('Only prompts with this tag (e.g. kod, ozet, e-posta, egitim)'),
+          limit: z.number().int().min(1).max(50).optional().describe('Default 20'),
+        },
+        annotations: { readOnlyHint: true, openWorldHint: true },
+      },
+      async (a) => {
+        try {
+          const items = await searchRegistry(registry, { query: a.query ?? '', ...(a.tag ? { tag: a.tag } : {}), limit: a.limit ?? 20 }, http);
+          if (!items.length) return text('No approved prompts found.');
+          return text(items.map((i) => `${i.address} (v${i.version}) — ${i.title}${i.tags.length ? ` [${i.tags.join(', ')}]` : ''}; written for ${i.target}`).join('\n'));
+        } catch (err) {
+          return text((err as Error).message, true);
+        }
+      },
+    );
+
+    server.registerTool(
+      'registry_pull',
+      {
+        title: 'Get a Community prompt',
+        description:
+          'Gets an approved Community prompt by its address (@author/slug, or @author/slug@2 for version 2) as a .upm module, or compiled for a target model. ' +
+          'With save: true it is also written as <slug>.upm into the first served directory, so it becomes one of this server\'s prompts.',
+        inputSchema: {
+          address: z.string().max(100).describe('@author/slug or @author/slug@<version>'),
+          target: z.enum(targetIds).optional().describe('Compile for this model instead of returning the .upm text'),
+          compression: z.enum(LEVELS).optional(),
+          save: z.boolean().optional().describe('Write <slug>.upm into the first served directory'),
+          overwrite: z.boolean().optional().describe('With save: replace an existing file'),
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      },
+      async (a) => {
+        try {
+          const { prompt, upm } = await pullRegistry(registry, a.address, http);
+          const where = formatAddress({ author: prompt.author, slug: prompt.slug, version: prompt.version });
+          const notes = [`${where}: "${prompt.title}"${prompt.version === prompt.latest ? '' : ` (latest is v${prompt.latest})`}, written for ${prompt.target}.`];
+          if (a.save) {
+            const file = join(resolve(roots[0]!), `${prompt.slug}.upm`);
+            if (existsSync(file) && !a.overwrite) return text(`${displayPath(roots, file)} exists; pass overwrite: true to replace it.`, true);
+            writeFileSync(file, upm, 'utf8');
+            reload();
+            notes.push(`Saved as ${displayPath(roots, file)}; it is now served as a prompt.`);
+          }
+          const body = a.target ? compile(moduleOf(upm).document, a.target, { compression: a.compression ?? compression }).text : upm;
+          return { content: [{ type: 'text', text: body }, { type: 'text', text: notes.join('\n') }] };
+        } catch (err) {
+          return text((err as Error).message, true);
+        }
+      },
+    );
+  }
 
   reload();
 

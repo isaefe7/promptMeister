@@ -160,3 +160,58 @@ describe('upm cli', () => {
     expect(bad.err).toMatch(/step "tur": Router "tur" answered "\?"/);
   });
 });
+
+describe('registry commands', () => {
+  const draft = { title: 'Haftalık rapor', role: 'Editörsün.', instructions: 'Özetle: {{metin}}', constraints: 'MUST NOT: Uydurma' };
+  const row = { author: 'ayşe', slug: 'haftalik-rapor', title: 'Haftalık rapor', tags: ['ozet'], target: 'claude', version: 2, reviewed_at: '2026-12-07' };
+  function registry(io: IO) {
+    const calls: { url: string; body: unknown }[] = [];
+    io.env = { SYNTAPROMPT_REGISTRY_URL: 'https://r.supabase.co', SYNTAPROMPT_REGISTRY_KEY: 'pk' };
+    io.fetch = (async (url: string, init: RequestInit) => {
+      const body = JSON.parse(init.body as string) as Record<string, unknown>;
+      calls.push({ url, body });
+      if (url.endsWith('/registry_search')) return new Response(JSON.stringify(body.p_query === 'yok' ? [] : [row]));
+      if (body.p_slug === 'yok') return new Response('null');
+      return new Response(JSON.stringify({ ...row, version: (body.p_version as number | null) ?? 2, latest: 2, draft, versions: [] }));
+    }) as unknown as typeof fetch;
+    return calls;
+  }
+
+  it('searches the registry', async () => {
+    const { run, io } = memory();
+    const calls = registry(io);
+    const r = await run('search', 'haftalık', 'rapor', '--tag', 'ozet', '--limit', '5');
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^@ayşe\/haftalik-rapor\s+v2\s+Haftalık rapor\s+\[ozet\]\n$/);
+    expect(r.err).toContain('upm pull @ayşe/haftalik-rapor');
+    expect(calls[0]).toEqual({ url: 'https://r.supabase.co/rest/v1/rpc/registry_search', body: { p_query: 'haftalık rapor', p_tag: 'ozet', p_limit: 5, p_offset: 0 } });
+    expect((await run('search', 'yok')).err).toMatch(/No approved prompts found/);
+    expect(JSON.parse((await run('search', '--json')).out)[0].address).toBe('@ayşe/haftalik-rapor');
+  });
+
+  it('pulls a prompt as a valid .upm file', async () => {
+    const { run, io, fs } = memory();
+    const calls = registry(io);
+    const r = await run('pull', '@ayşe/haftalik-rapor');
+    expect(r.code).toBe(0);
+    expect(r.err).toBe('@ayşe/haftalik-rapor@2 (latest) → haftalik-rapor.upm\n');
+    expect((await run('validate', 'haftalik-rapor.upm')).code).toBe(0);
+    expect(fs.get('haftalik-rapor.upm')).toContain('x-source: "@ayşe/haftalik-rapor@2"');
+    expect((await run('pull', '@ayşe/haftalik-rapor')).err).toMatch(/exists \(use --force/);
+    const old = await run('pull', '@ayşe/haftalik-rapor@1', '-o', '-');
+    expect(old.out).toContain('version: 1.0.0');
+    expect(old.err).toBe('@ayşe/haftalik-rapor@1 (latest is v2)\n');
+    expect(calls.at(-1)!.body).toEqual({ p_author: 'ayşe', p_slug: 'haftalik-rapor', p_version: 1 });
+  });
+
+  it('explains bad addresses and missing prompts', async () => {
+    const { run, io } = memory();
+    registry(io);
+    const bad = await run('pull', 'haftalik-rapor');
+    expect(bad.code).toBe(2);
+    expect(bad.err).toMatch(/Not a registry address/);
+    const missing = await run('pull', '@ayşe/yok');
+    expect(missing.code).toBe(1);
+    expect(missing.err).toMatch(/@ayşe\/yok is not in the registry/);
+  });
+});

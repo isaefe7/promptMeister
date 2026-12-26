@@ -29,6 +29,12 @@ Bir klasördeki `.upm` dosyalarını Claude Desktop, Claude Code, Cursor veya VS
 ChatGPT, Claude veya Gemini sayfasına bir `.upm` bırak → değişkenleri doldur → o sitenin modeline derlenmiş prompt
 sohbet kutusuna girer. Kurulum: [packages/extension/README.md](packages/extension/README.md).
 
+## Topluluk kayıt defteri
+
+Prompt Meister Laboratuvarı'nda paylaşılıp yönetici onayından geçen promptların bir adresi (`@yazar/slug`) ve
+numaralı sürümleri var. `upm search özet` ile aranır, `upm pull @yazar/slug` ile `.upm` olarak indirilir; MCP
+sunucusunda `registry_search` / `registry_pull`. Ayrıntı: [packages/registry/README.md](packages/registry/README.md).
+
 ## Hızlı başlangıç
 
 ```bash
@@ -40,4 +46,4 @@ node packages/cli/dist/bin.js run examples/destek-talebi.upm --url http://localh
 ```
 
 Paketler: `packages/core` (format, doğrulama, şablon), `packages/compiler` (ayrıştırıcı, transpiler, sıkıştırma, LLM ayrıştırıcı, workflow çalıştırıcısı `runWorkflow`),
-`packages/cli` (`upm` komutu), `packages/web` (web uygulaması), `packages/mcp` (MCP sunucusu), `packages/extension` (tarayıcı eklentisi), `packages/eval` (değerlendirme), `services/compressor` (entropi sıkıştırma servisi).
+`packages/cli` (`upm` komutu), `packages/registry` (Topluluk kayıt defteri istemcisi), `packages/web` (web uygulaması), `packages/mcp` (MCP sunucusu), `packages/extension` (tarayıcı eklentisi), `packages/eval` (değerlendirme), `services/compressor` (entropi sıkıştırma servisi).

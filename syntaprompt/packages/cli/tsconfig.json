@@ -7,7 +7,8 @@
     "paths": {
       "@syntaprompt/core": ["../core/src/index.ts"],
       "@syntaprompt/compiler": ["../compiler/src/index.ts"],
-      "@syntaprompt/compiler/tokens": ["../compiler/src/tokens.ts"]
+      "@syntaprompt/compiler/tokens": ["../compiler/src/tokens.ts"],
+      "@syntaprompt/registry": ["../registry/src/index.ts"]
     }
   },
   "include": ["src", "test"]

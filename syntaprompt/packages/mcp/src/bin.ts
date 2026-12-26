@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * syntaprompt-mcp [dir...] [--target <id>] [--compress <level>] [--no-watch]
+ * syntaprompt-mcp [dir...] [--target <id>] [--compress <level>] [--no-watch] [--no-registry]
  * Serves the .upm files under the given directories over stdio.
  */
 import { parseArgs } from 'node:util';
@@ -14,6 +14,7 @@ const { values, positionals } = parseArgs({
     target: { type: 'string', short: 't' },
     compress: { type: 'string', short: 'c' },
     'no-watch': { type: 'boolean' },
+    'no-registry': { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
     version: { type: 'boolean', short: 'v' },
   },
@@ -21,8 +22,9 @@ const { values, positionals } = parseArgs({
 
 if (values.help) {
   process.stderr.write(`syntaprompt-mcp ${VERSION}
-Usage: syntaprompt-mcp [dir...] [--target claude|gpt|…] [--compress light|balanced|aggressive] [--no-watch]
-Serves every .upm file under the directories (default: current directory) as an MCP prompt over stdio.\n`);
+Usage: syntaprompt-mcp [dir...] [--target claude|gpt|…] [--compress light|balanced|aggressive] [--no-watch] [--no-registry]
+Serves every .upm file under the directories (default: current directory) as an MCP prompt over stdio.
+registry_search / registry_pull read approved Prompt Meister Community prompts; --no-registry turns them off.\n`);
   process.exit(0);
 }
 if (values.version) {
@@ -41,6 +43,7 @@ try {
     ...(values.target ? { target: values.target } : {}),
     ...(values.compress ? { compression: values.compress as 'light' } : {}),
     watch: !values['no-watch'],
+    ...(values['no-registry'] ? { registry: false as const } : {}),
   });
   await app.server.connect(new StdioServerTransport());
   const stop = () => void app.close().finally(() => process.exit(0));

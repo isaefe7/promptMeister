@@ -8,9 +8,14 @@ Tools: `upm_list`, `upm_parse` (natural language → `.upm`), `upm_compile` (a f
 model's layout; `step`, `variables`, `format: messages`), `upm_validate`, `upm_count` (tokens per target and
 compression level). Tool paths are limited to the served directories, symlinks included.
 
+Community registry: `registry_search` (words and/or tag) and `registry_pull` (`@author/slug`, or `@author/slug@2` for
+version 2; as `.upm` text or compiled with `target`; `save: true` writes `<slug>.upm` into the first served directory,
+so it becomes a prompt) read approved Prompt Meister Community prompts. No sign-in; turn them off with
+`--no-registry`. Another project: `SYNTAPROMPT_REGISTRY_URL` and `SYNTAPROMPT_REGISTRY_KEY`.
+
 ```bash
 pnpm --filter @syntaprompt/mcp build
-node packages/mcp/dist/bin.js ~/prompts --target claude [--compress light] [--no-watch]
+node packages/mcp/dist/bin.js ~/prompts --target claude [--compress light] [--no-watch] [--no-registry]
 ```
 
 The server speaks stdio; logs go to stderr. Until the package is published, point clients at the built file

@@ -1,7 +1,7 @@
 {
   "name": "@syntaprompt/cli",
   "version": "0.1.0",
-  "description": "upm: parse, validate, compile, fill, count and export UPM (.upm) prompt files.",
+  "description": "upm: parse, validate, compile, fill, count, run, search and pull UPM (.upm) prompt files.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@syntaprompt/compiler": "workspace:*",
-    "@syntaprompt/core": "workspace:*"
+    "@syntaprompt/core": "workspace:*",
+    "@syntaprompt/registry": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

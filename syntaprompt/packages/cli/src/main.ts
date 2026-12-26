@@ -24,6 +24,7 @@ import {
   type Diagnostic,
   type Inputs,
 } from '@syntaprompt/core';
+import { formatAddress, parseAddress, pullRegistry, registryFromEnv, RegistryError, searchRegistry, COMMUNITY_URL } from '@syntaprompt/registry';
 
 export interface IO {
   stdout(text: string): void;
@@ -34,7 +35,7 @@ export interface IO {
   exists(path: string): boolean;
   /** Environment variables (API keys). Default: none. */
   env?: Record<string, string | undefined>;
-  /** HTTP client for OpenAI-compatible servers (tests pass a fake). */
+  /** HTTP client for OpenAI-compatible servers and the registry (tests pass a fake). */
   fetch?: typeof fetch;
   /** Cancels `upm run` (Ctrl-C). */
   signal?: AbortSignal;
@@ -71,6 +72,10 @@ Commands:
       --concurrency <n> (default 4)  --max-tokens <n>
       --json                    full result (every step) as JSON
       -q, --quiet               no progress on stderr
+  search [words]              Search the Prompt Meister Community registry (approved prompts)
+      --tag <tag>  --limit <n> (default 20)  --json
+  pull <@author/prompt[@n]>   Download a Community prompt as .upm (latest or version n)
+      -o, --out <file|->        default: <prompt>.upm  --force (overwrite)  --json (metadata)
   init [file.upm]             Create a starter file (--workflow, --name <name>, --force)
   targets                     List target profiles
 
@@ -107,6 +112,10 @@ export async function main(argv: string[], io: IO): Promise<number> {
         return cmdExport(rest, io);
       case 'run':
         return await cmdRun(rest, io);
+      case 'search':
+        return await cmdSearch(rest, io);
+      case 'pull':
+        return await cmdPull(rest, io);
       case 'init':
         return cmdInit(rest, io);
       case 'targets':
@@ -428,6 +437,60 @@ function cmdExport(argv: string[], io: IO): number {
   const out = values.out ?? (file === '-' ? 'prompt.upm.md' : file.replace(/\.upm$/i, '') + '.upm.md');
   io.write(out, source); // byte-identical copy (SPEC §1)
   io.stderr(`→ ${out}\n`);
+  return 0;
+}
+
+async function cmdSearch(argv: string[], io: IO): Promise<number> {
+  const { values, positionals } = args(argv, { tag: { type: 'string' }, limit: { type: 'string' }, json: { type: 'boolean' } });
+  const limit = positiveInt(values.limit, '--limit') ?? 20;
+  const items = await searchRegistry(registryFromEnv(io.env ?? {}), { query: positionals.join(' '), ...(values.tag ? { tag: values.tag } : {}), limit }, io.fetch ?? fetch);
+  if (values.json) {
+    io.stdout(JSON.stringify(items, null, 2) + '\n');
+    return 0;
+  }
+  if (items.length === 0) {
+    io.stderr(`No approved prompts found. Browse ${COMMUNITY_URL}\n`);
+    return 0;
+  }
+  const width = Math.min(48, Math.max(...items.map((i) => i.address.length)));
+  for (const i of items) {
+    io.stdout(`${i.address.padEnd(width)}  v${String(i.version).padEnd(3)} ${i.title}${i.tags.length ? `  [${i.tags.join(', ')}]` : ''}\n`);
+  }
+  io.stderr(`Download one with: upm pull ${items[0]!.address}\n`);
+  return 0;
+}
+
+async function cmdPull(argv: string[], io: IO): Promise<number> {
+  const { values, positionals } = args(argv, { out: { type: 'string', short: 'o' }, force: { type: 'boolean' }, json: { type: 'boolean' } });
+  const raw = one(positionals, '@author/prompt address');
+  let address;
+  try {
+    address = parseAddress(raw);
+  } catch (err) {
+    throw new UsageError((err as Error).message);
+  }
+  const out = values.out ?? `${address.slug}.upm`;
+  if (out !== '-' && io.exists(out) && !values.force) throw new UsageError(`${out} exists (use --force to overwrite, or -o <file>).`);
+  let pulled;
+  try {
+    pulled = await pullRegistry(registryFromEnv(io.env ?? {}), address, io.fetch ?? fetch);
+  } catch (err) {
+    if (err instanceof RegistryError && err.code === 'not_found') {
+      io.stderr(`upm: ${err.message}\n`);
+      return 1;
+    }
+    throw err;
+  }
+  const { prompt, upm } = pulled;
+  if (out === '-') io.stdout(upm);
+  else io.write(out, upm);
+  if (values.json) {
+    const { draft: _draft, ...meta } = prompt;
+    io.stderr(JSON.stringify({ ...meta, file: out === '-' ? null : out }, null, 2) + '\n');
+  } else {
+    const latest = prompt.version === prompt.latest ? 'latest' : `latest is v${prompt.latest}`;
+    io.stderr(`${formatAddress({ author: prompt.author, slug: prompt.slug, version: prompt.version })} (${latest})${out === '-' ? '' : ` → ${out}`}\n`);
+  }
   return 0;
 }
 

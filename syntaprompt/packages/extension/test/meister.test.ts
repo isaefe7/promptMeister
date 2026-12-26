@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { check } from '@syntaprompt/core';
-import { draftToUpm, fresh, getSaved, listCommunity, MeisterError, sanitizeDraft, signIn, type Session } from '../src/meister.js';
+import { draftToUpm, fresh, getCommunity, getSaved, listCommunity, MeisterError, sanitizeDraft, signIn, type Session } from '../src/meister.js';
 
 const cfg = { url: 'https://p.supabase.co', key: 'sb_publishable_x' };
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
@@ -49,11 +49,28 @@ describe('Lab draft to .upm', () => {
 });
 
 describe('REST', () => {
-  it('lists approved Community prompts with the publishable key', async () => {
-    const { f, calls } = fake([[/community_prompts/, 200, [{ id: ID, title: 'T', author: 'ayse', reviewed_at: 'd' }, { id: 'bad', title: 'x' }]]]);
-    expect(await listCommunity(cfg, f)).toEqual([{ id: ID, title: 'T', author: 'ayse', date: 'd' }]);
-    expect(calls[0]!.url).toContain('status=eq.approved');
+  it('lists approved Community prompts through the registry with the publishable key', async () => {
+    const { f, calls } = fake([
+      [
+        /rpc\/registry_search/,
+        200,
+        [
+          { author: 'ayse', slug: 'rapor', title: 'T', tags: [], target: 'gpt', version: 2, reviewed_at: 'd' },
+          { author: 'x', slug: 'Bad', title: 'x' },
+        ],
+      ],
+    ]);
+    expect(await listCommunity(cfg, f)).toEqual([{ id: '@ayse/rapor', title: 'T (v2)', author: 'ayse', date: 'd' }]);
+    expect(JSON.parse(String(calls[0]!.init.body))).toMatchObject({ p_limit: 200 });
     expect((calls[0]!.init.headers as Record<string, string>).apikey).toBe('sb_publishable_x');
+  });
+  it('gets a Community prompt by address and refuses anything else', async () => {
+    const { f, calls } = fake([[/rpc\/registry_get/, 200, { author: 'ayse', slug: 'rapor', title: 'T', version: 1, draft: { instructions: 'Yaz' } }]]);
+    expect(await getCommunity(cfg, '@ayse/rapor', f)).toMatchObject({ title: 'T', draft: { instructions: 'Yaz' } });
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ p_author: 'ayse', p_slug: 'rapor', p_version: null });
+    await expect(getCommunity(cfg, ID, f)).rejects.toMatchObject({ code: 'invalid' });
+    await expect(getCommunity(cfg, '@ayse/yok', fake([[/registry_get/, 200, null]]).f)).rejects.toMatchObject({ code: 'invalid' });
+    expect(calls).toHaveLength(1);
   });
   it('reads saved prompts with the user token and rejects bad ids', async () => {
     const s: Session = { access_token: 'tok', refresh_token: 'r', expires_at: 9e9, email: 'a@b.c' };

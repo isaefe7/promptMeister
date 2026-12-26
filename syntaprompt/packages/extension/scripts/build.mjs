@@ -18,6 +18,7 @@ const out = here('../dist/');
 const alias = [
   { find: '@syntaprompt/compiler', replacement: here('../../compiler/src/index.ts') },
   { find: '@syntaprompt/core', replacement: here('../../core/src/index.ts') },
+  { find: '@syntaprompt/registry', replacement: here('../../registry/src/index.ts') },
 ];
 
 rmSync(out, { recursive: true, force: true });

@@ -10,12 +10,19 @@ import { createServer, type SyntaPromptServer } from '../src/server.js';
 const EXAMPLES = new URL('../../../examples/', import.meta.url).pathname;
 const opened: { app: SyntaPromptServer; client: Client; dir: string }[] = [];
 
-async function start(files: string[], options: { target?: string; watch?: boolean } = {}) {
+async function start(files: string[], options: { target?: string; watch?: boolean; fetch?: typeof fetch } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'upm-mcp-'));
   mkdirSync(join(dir, 'sub'));
   for (const f of files) copyFileSync(join(EXAMPLES, f), join(dir, 'sub', f));
   const logs: string[] = [];
-  const app = createServer({ roots: [dir], watch: options.watch ?? false, log: (l) => logs.push(l), ...(options.target ? { target: options.target } : {}) });
+  const app = createServer({
+    roots: [dir],
+    watch: options.watch ?? false,
+    log: (l) => logs.push(l),
+    ...(options.target ? { target: options.target } : {}),
+    registry: options.fetch ? { url: 'https://r.supabase.co', key: 'pk' } : false,
+    ...(options.fetch ? { fetch: options.fetch } : {}),
+  });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '0' });
   await Promise.all([app.server.connect(a), client.connect(b)]);
@@ -124,5 +131,51 @@ describe('tools', () => {
     expect(count).toMatch(/claude .*\(approx\.\)/);
     const bad = await client.callTool({ name: 'upm_count', arguments: {} });
     expect(bad.isError).toBe(true);
+  });
+});
+
+describe('registry', () => {
+  const row = { author: 'ayşe', slug: 'haftalik-rapor', title: 'Haftalık rapor', tags: ['ozet'], target: 'claude', version: 2, reviewed_at: '2026-12-07' };
+  const draft = { title: 'Haftalık rapor', role: 'Editörsün.', instructions: 'Özetle: {{metin}}', constraints: 'MUST NOT: Uydurma' };
+  const fake = (async (url: string, init: RequestInit) => {
+    const body = JSON.parse(init.body as string) as Record<string, unknown>;
+    if (url !== 'https://r.supabase.co/rest/v1/rpc/registry_search' && url !== 'https://r.supabase.co/rest/v1/rpc/registry_get') return new Response('{}', { status: 404 });
+    if (url.endsWith('registry_search')) return new Response(JSON.stringify(body.p_tag === 'yok' ? [] : [row]));
+    if (body.p_slug === 'yok') return new Response('null');
+    return new Response(JSON.stringify({ ...row, version: (body.p_version as number | null) ?? 2, latest: 2, draft, versions: [] }));
+  }) as unknown as typeof fetch;
+
+  it('has no registry tools when turned off', async () => {
+    const { client } = await start([]);
+    expect((await client.listTools()).tools.map((t) => t.name)).not.toContain('registry_search');
+  });
+
+  it('searches and pulls Community prompts', async () => {
+    const { client } = await start([], { fetch: fake });
+    expect(textOf(await client.callTool({ name: 'registry_search', arguments: { query: 'rapor' } }))).toBe(
+      '@ayşe/haftalik-rapor (v2) — Haftalık rapor [ozet]; written for claude',
+    );
+    expect(textOf(await client.callTool({ name: 'registry_search', arguments: { tag: 'yok' } }))).toBe('No approved prompts found.');
+    const upm = textOf(await client.callTool({ name: 'registry_pull', arguments: { address: '@ayşe/haftalik-rapor@1' } }));
+    expect(upm).toContain('version: 1.0.0');
+    expect(upm).toContain('(latest is v2)');
+    const compiled = textOf(await client.callTool({ name: 'registry_pull', arguments: { address: '@ayşe/haftalik-rapor', target: 'claude' } }));
+    expect(compiled).toContain('<constraints>');
+    const missing = await client.callTool({ name: 'registry_pull', arguments: { address: '@ayşe/yok' } });
+    expect(missing.isError).toBe(true);
+    expect(textOf(missing)).toMatch(/not in the registry/);
+    const bad = await client.callTool({ name: 'registry_pull', arguments: { address: '../etc' } });
+    expect(bad.isError).toBe(true);
+  });
+
+  it('saves a pulled prompt into the served directory and serves it', async () => {
+    const { client } = await start([], { fetch: fake });
+    const r = await client.callTool({ name: 'registry_pull', arguments: { address: '@ayşe/haftalik-rapor', save: true } });
+    expect(textOf(r)).toMatch(/Saved as haftalik-rapor\.upm/);
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toEqual(['haftalik-rapor']);
+    const again = await client.callTool({ name: 'registry_pull', arguments: { address: '@ayşe/haftalik-rapor', save: true } });
+    expect(again.isError).toBe(true);
+    expect(textOf(again)).toMatch(/exists; pass overwrite: true/);
+    expect((await client.callTool({ name: 'registry_pull', arguments: { address: '@ayşe/haftalik-rapor', save: true, overwrite: true } })).isError).toBeFalsy();
   });
 });

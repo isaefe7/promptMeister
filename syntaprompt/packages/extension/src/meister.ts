@@ -1,11 +1,10 @@
 /**
- * Prompt Meister connection: approved Community prompts (public) and the signed-in user's saved Lab prompts,
- * read from Prompt Meister's Supabase project over REST. Runs in the background service worker only (it holds the
+ * Prompt Meister connection: approved Community prompts (public, through the registry functions of
+ * @syntaprompt/registry) and the signed-in user's saved Lab prompts, read from Prompt Meister's Supabase project. Runs in the background service worker only (it holds the
  * host permission; chat pages' CSP would block these requests from a content script).
  * The publishable key is public by design (the website ships it too); Row Level Security decides what it can read.
  */
-import { compile } from '@syntaprompt/compiler';
-import { fromIR, serialize, VARIABLE_NAME_RE, type IRConstraint, type IRModule } from '@syntaprompt/core';
+import { getRegistry, parseAddress, RegistryError, searchRegistry } from '@syntaprompt/registry';
 
 declare const __MEISTER_URL__: string | undefined;
 declare const __MEISTER_KEY__: string | undefined;
@@ -21,20 +20,8 @@ export const MEISTER: MeisterConfig | undefined =
     ? { url: __MEISTER_URL__, key: __MEISTER_KEY__ }
     : undefined;
 
-/** The Lab form as saved by Prompt Meister (src/lib/prompt-lab.ts there). */
-export interface LabDraft {
-  title: string;
-  role: string;
-  context: string;
-  instructions: string;
-  examples: { input: string; output: string }[];
-  constraints: string;
-  outputFormat: string;
-  exitPath: string;
-  input: string;
-}
-
 export interface MeisterItem {
+  /** Community: the @author/slug address; saved prompts: the row id. */
   id: string;
   title: string;
   /** Community: the author's nickname; saved prompts: undefined. */
@@ -53,98 +40,9 @@ export interface Session {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isId = (id: unknown): id is string => typeof id === 'string' && UUID.test(id);
 
-// ---------- Lab draft -> .upm ----------
+// ---------- Lab draft -> .upm (shared with the CLI and MCP server) ----------
 
-const str = (o: Record<string, unknown>, k: string) => (typeof o[k] === 'string' ? (o[k] as string) : '');
-
-/** Untrusted JSON -> LabDraft (strings only, at most 6 examples). */
-export function sanitizeDraft(raw: unknown): LabDraft {
-  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  const examples = Array.isArray(o.examples)
-    ? (o.examples as unknown[])
-        .filter((e): e is Record<string, unknown> => !!e && typeof e === 'object')
-        .slice(0, 6)
-        .map((e) => ({ input: str(e, 'input'), output: str(e, 'output') }))
-    : [];
-  return {
-    title: str(o, 'title'),
-    role: str(o, 'role'),
-    context: str(o, 'context'),
-    instructions: str(o, 'instructions'),
-    examples,
-    constraints: str(o, 'constraints'),
-    outputFormat: str(o, 'outputFormat'),
-    exitPath: str(o, 'exitPath'),
-    input: str(o, 'input'),
-  };
-}
-
-const lines = (raw: string) =>
-  raw
-    .split(/\r?\n/)
-    .map((l) => l.trim().replace(/^(?:[-*•]+|\d+[.)])\s+/, '').trim())
-    .filter(Boolean);
-
-const LEVEL = /^(MUST NOT|SHOULD NOT|MUST|SHOULD|MAY)\s*:\s*/;
-const constraint = (line: string): IRConstraint => {
-  const m = LEVEL.exec(line);
-  return m ? { level: m[1] as IRConstraint['level'], text: line.slice(m[0].length).trim() } : { level: 'MUST', text: line };
-};
-
-function slug(s: string): string {
-  const folded = s
-    .replace(/[İIı]/g, 'i')
-    .replace(/[Çç]/g, 'c')
-    .replace(/[Ğğ]/g, 'g')
-    .replace(/[Öö]/g, 'o')
-    .replace(/[Şş]/g, 's')
-    .replace(/[Üü]/g, 'u')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40)
-    .replace(/-+$/, '');
-  return folded || 'prompt';
-}
-
-/**
- * The same conversion as Prompt Meister's draftToModule (src/lib/lab-compiler.ts there): task lines become numbered
- * steps, constraint lines may start with a level ("MUST NOT: …"), the exit path is a MUST constraint, the input joins
- * the context. Keep the two in step.
- */
-export function draftToModule(draft: LabDraft, name: string, lang?: string): IRModule {
-  const join = (parts: string[]) => parts.map((p) => p.trim()).filter(Boolean).join('\n\n');
-  const steps = lines(draft.instructions);
-  const constraints = lines(draft.constraints).map(constraint);
-  if (draft.exitPath.trim()) constraints.push({ level: 'MUST', text: draft.exitPath.trim() });
-  const all = [draft.role, draft.context, draft.instructions, draft.constraints, draft.outputFormat, draft.exitPath, draft.input, ...draft.examples.flatMap((e) => [e.input, e.output])].join('\n');
-  const names = [...new Set([...all.matchAll(/\{\{\s*([^{}\s]+)\s*\}\}/g)].map((m) => m[1]!))].filter((n) => VARIABLE_NAME_RE.test(n));
-  const context = join([draft.context, draft.input]);
-  return {
-    meta: { upm: '0.1', id: slug(name), name, ...(lang ? { lang } : {}) },
-    variables: Object.fromEntries(names.map((n) => [n, { type: 'text' as const }])),
-    shared: {
-      ...(draft.role.trim() ? { role: draft.role.trim() } : {}),
-      ...(steps.length ? { goal: steps.length === 1 ? steps[0]! : steps.map((s, i) => `${i + 1}. ${s}`).join('\n') } : {}),
-      ...(context ? { context } : {}),
-      constraints,
-      examples: draft.examples.filter((e) => e.input.trim() || e.output.trim()).map((e) => ({ input: e.input.trim(), output: e.output.trim() })),
-      ...(draft.outputFormat.trim() ? { output: { text: draft.outputFormat.trim() } } : {}),
-      extra: [],
-    },
-    steps: [],
-  };
-}
-
-/** A Lab draft as .upm text, ready for the panel. Returns undefined when the draft has no task. */
-export function draftToUpm(raw: unknown, name: string, lang = 'tr'): string | undefined {
-  const draft = sanitizeDraft(raw);
-  const ir = draftToModule(draft, draft.title.trim() || name, lang);
-  if (!ir.shared.goal) return undefined;
-  // Compiling once proves the module is well formed before the panel validates it.
-  compile(ir, 'generic');
-  return serialize(fromIR(ir));
-}
+export { draftToModule, draftToUpm, sanitizeDraft, type LabDraft } from '@syntaprompt/registry';
 
 // ---------- REST ----------
 
@@ -172,20 +70,30 @@ const headers = (cfg: MeisterConfig, token?: string): Record<string, string> => 
   accept: 'application/json',
 });
 
+const registryError = (err: unknown): MeisterError =>
+  err instanceof RegistryError
+    ? new MeisterError(err.code === 'network' ? 'network' : err.code === 'address' || err.code === 'not_found' || err.code === 'invalid' ? 'invalid' : 'server')
+    : new MeisterError('server');
+
+/** Approved Community prompts through the registry (public.registry_search), newest first. */
 export async function listCommunity(cfg: MeisterConfig, f: typeof fetch = fetch): Promise<MeisterItem[]> {
-  const rows = await call(cfg, '/rest/v1/community_prompts?select=id,title,author,reviewed_at&status=eq.approved&order=reviewed_at.desc&limit=200', { headers: headers(cfg) }, f);
-  return Array.isArray(rows)
-    ? rows.flatMap((r: Record<string, unknown>) =>
-        isId(r.id) && typeof r.title === 'string' ? [{ id: r.id, title: r.title, author: typeof r.author === 'string' ? r.author : '', date: String(r.reviewed_at ?? '') }] : [],
-      )
-    : [];
+  try {
+    const items = await searchRegistry(cfg, { limit: 200 }, f);
+    return items.map((i) => ({ id: i.address, title: i.version > 1 ? `${i.title} (v${i.version})` : i.title, author: i.author, date: i.publishedAt }));
+  } catch (err) {
+    throw registryError(err);
+  }
 }
 
-export async function getCommunity(cfg: MeisterConfig, id: string, f: typeof fetch = fetch): Promise<{ title: string; draft: unknown } | undefined> {
-  if (!isId(id)) throw new MeisterError('invalid');
-  const rows = await call(cfg, `/rest/v1/community_prompts?select=title,draft&status=eq.approved&id=eq.${id}&limit=1`, { headers: headers(cfg) }, f);
-  const r = Array.isArray(rows) ? (rows[0] as Record<string, unknown> | undefined) : undefined;
-  return r && typeof r.title === 'string' ? { title: r.title, draft: r.draft } : undefined;
+/** One approved Community prompt by its @author/slug address (public.registry_get). */
+export async function getCommunity(cfg: MeisterConfig, address: string, f: typeof fetch = fetch): Promise<{ title: string; draft: unknown } | undefined> {
+  try {
+    parseAddress(address);
+    const p = await getRegistry(cfg, address, f);
+    return { title: p.title, draft: p.draft };
+  } catch (err) {
+    throw registryError(err);
+  }
 }
 
 export async function listSaved(cfg: MeisterConfig, s: Session, f: typeof fetch = fetch): Promise<MeisterItem[]> {
