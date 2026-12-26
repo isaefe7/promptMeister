@@ -16,10 +16,10 @@ create table storage.buckets(id text primary key,name text,public boolean,file_s
 create function storage.foldername(text) returns text[] language sql as 'select null::text[]';
 `;
 
-it('preserves the thirteen applied migration IDs and their SQL', () => {
+it('preserves the fourteen applied migration IDs and their SQL', () => {
   const history: { version: string; name: string; digest: string }[] =
     JSON.parse(readFileSync('supabase/checks/history.json', 'utf8'));
-  expect(history).toHaveLength(13);
+  expect(history).toHaveLength(14);
   const dir = 'supabase/migrations/';
   const names = history.map(row => row.version + '_' + row.name + '.sql');
   expect(readdirSync(dir).filter(f => f.endsWith('.sql')).sort().slice(0, names.length)).toEqual(names);
@@ -65,8 +65,8 @@ it('replays the Prompt Meister baseline and all subsequent migrations in memory'
     expect(await rows('select public.is_admin() as ok')).toEqual([{ ok: false }]);
     await db.exec("insert into public.lab_prompts(title,draft) values ('private','{}'), ('published','{}')");
     await db.exec(`reset role;
-      insert into public.community_prompts(source_id,user_id,author,title,draft,status)
-      select id,user_id,'Alice',title,draft,case when title='published' then 'approved' else 'pending' end
+      insert into public.community_prompts(source_id,user_id,author,slug,title,draft,status)
+      select id,user_id,'Alice',title,title,draft,case when title='published' then 'approved' else 'pending' end
       from public.lab_prompts;
       set role authenticated;`);
     expect(await rows('select title from public.community_prompts')).toHaveLength(2);
@@ -79,6 +79,87 @@ it('replays the Prompt Meister baseline and all subsequent migrations in memory'
     await db.exec('reset role; set role anon');
     expect(await rows('select title from public.community_prompts')).toEqual([{ title: 'published' }]);
     await db.exec('reset role');
+    expect(await rows("select proname from pg_proc where pronamespace='public'::regnamespace and prosecdef and (has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute'))")).toEqual([]);
+  } finally {
+    await db.close();
+  }
+}, 60000);
+
+it('versions, reviews and publishes community prompts without exposing private data', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(bootstrap);
+    const dir = 'supabase/migrations/';
+    const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+    const registry = files.find((f) => f.endsWith('_community_registry.sql'))!;
+    for (const f of files.filter((f) => f < registry)) await db.exec(readFileSync(dir + f, 'utf8'));
+    const [alice, bob, carol] = [1, 2, 3].map((n) => `10000000-0000-4000-8000-00000000000${n}`);
+    await db.exec(`
+      grant usage on schema auth to anon, authenticated;
+      create or replace function auth.uid() returns uuid language sql stable
+        as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+      insert into auth.users(id) values ('${alice}'), ('${bob}'), ('${carol}');
+      insert into public.admins(user_id) values ('${bob}');
+      insert into public.nicknames(user_id,nickname,nickname_key) values ('${alice}','Alice','alice');
+    `);
+    const rows = async (sql: string) => (await db.query<Record<string, unknown>>(sql)).rows;
+    const as = (uid?: string) => db.exec(`reset role; set test.uid = '${uid ?? ''}'; set role ${uid ? 'authenticated' : 'anon'};`);
+    // Shares that exist before the migration keep their state; equal titles get distinct addresses.
+    await as(alice);
+    await db.exec(`insert into public.lab_prompts(title,draft) values ('Işık Raporu','{"role":"Eski"}'), ('Işık raporu','{}')`);
+    await db.exec(`reset role; insert into public.community_prompts(source_id,user_id,author,title,draft,status)
+      select id,user_id,'Alice',title,draft,case when title='Işık Raporu' then 'approved' else 'pending' end from public.lab_prompts;`);
+    await db.exec(readFileSync(dir + registry, 'utf8'));
+    expect(await rows('select status, version from public.community_prompts order by version')).toEqual([{ status: 'pending', version: 0 }, { status: 'approved', version: 1 }]);
+    expect((await rows('select slug from public.community_prompts order by slug')).map((r) => r.slug)).toEqual(['isik-raporu', 'isik-raporu-2']);
+    const [{ source, slug }] = await rows("select source_id as source, slug from public.community_prompts where status='approved'") as [{ source: string; slug: string }];
+
+    await as();
+    for (const q of ['isik', 'IŞIK', 'ışık', 'eski']) expect(await rows(`select slug from public.registry_search('${q}')`), q).toEqual([{ slug }]);
+    for (const q of ['%', '_', 'yok']) expect(await rows(`select slug from public.registry_search('${q}')`), q).toEqual([]);
+    await expect(rows('select user_id from public.community_prompts')).rejects.toThrow();
+    await expect(rows('select reviewed_by from public.community_prompt_versions')).rejects.toThrow();
+    await expect(rows('select review_note from public.community_prompt_versions')).rejects.toThrow();
+    await expect(rows(`select public.share_lab_prompt('${source}')`)).rejects.toThrow();
+
+    // A new version waits while the approved one stays public.
+    await as(alice);
+    await db.exec(`update public.lab_prompts set draft='{"role":"Yeni"}' where id='${source}'`);
+    await expect(rows(`select public.share_lab_prompt('${source}','{bilinmeyen}')`)).rejects.toThrow('invalid_tags');
+    await expect(rows(`select public.share_lab_prompt('${source}','{kod,kod}')`)).rejects.toThrow('invalid_tags');
+    await rows(`select public.share_lab_prompt('${source}','{kod}')`);
+    await rows(`select public.share_lab_prompt('${source}','{kod,veri}')`);
+    const waiting = await rows("select id from public.community_prompt_versions where status='pending' and tags @> '{kod}'");
+    expect(waiting).toHaveLength(1);
+    const id = waiting[0]!.id;
+    await expect(rows(`select public.review_community_version('${id}','approved')`)).rejects.toThrow('not_admin');
+    const get = async (v = 'null') => (await rows(`select public.registry_get('@alice','${slug}',${v}) as p`))[0]!.p as { version: number; draft: { role: string }; versions: unknown[] } | null;
+    await as(carol);
+    expect(await rows("select id from public.community_prompt_versions where status='pending'")).toEqual([]);
+    await expect(rows(`select public.share_lab_prompt('${source}')`)).rejects.toThrow('not_found');
+    await as();
+    expect(await get()).toMatchObject({ version: 1, draft: { role: 'Eski' } });
+
+    await as(bob);
+    await rows(`select public.review_community_version('${id}','approved')`);
+    await as();
+    expect(await get()).toMatchObject({ version: 2, draft: { role: 'Yeni' } });
+    expect((await get())!.versions).toHaveLength(2);
+    expect(await get('1')).toMatchObject({ version: 1, draft: { role: 'Eski' } });
+    expect(await get('9')).toBeNull();
+    expect(await rows("select slug from public.registry_search(null,'veri')")).toEqual([{ slug }]);
+
+    // Taking a prompt down hides every version; the author can then withdraw it entirely.
+    await as(bob);
+    const pkg = (await rows(`select id from public.community_prompts where slug='${slug}'`))[0]!.id;
+    await rows(`select public.review_community_prompt('${pkg}','rejected','not')`);
+    await as();
+    expect(await get()).toBeNull();
+    expect(await rows('select id from public.community_prompt_versions')).toEqual([]);
+    await as(alice);
+    await db.exec(`delete from public.community_prompts where id='${pkg}'`);
+    await db.exec('reset role');
+    expect(await rows(`select 1 from public.community_prompt_versions where prompt_id='${pkg}'`)).toEqual([]);
     expect(await rows("select proname from pg_proc where pronamespace='public'::regnamespace and prosecdef and (has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute'))")).toEqual([]);
   } finally {
     await db.close();
