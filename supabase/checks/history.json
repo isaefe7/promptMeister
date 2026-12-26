@@ -63,5 +63,10 @@
     "version": "20261217192411",
     "name": "restrict_prompt_rpc_access",
     "digest": "6e2a6bb7cfa1ff667428607ee425cc81"
+  },
+  {
+    "version": "20261226070349",
+    "name": "community_registry",
+    "digest": "8d62cf08d15811e9c70942ffdb6dcf9c"
   }
 ]

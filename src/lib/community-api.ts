@@ -1,7 +1,7 @@
 /**
  * Public reads of Community through Supabase's REST API with the public anon key, without loading the Supabase SDK:
  * the registry functions public.registry_search() and public.registry_get() (supabase/migrations/
- * 20261226090000_community_registry.sql) and, for the Lab's "open in Lab" link, one approved prompt or version by id.
+ * 20261226070349_community_registry.sql) and, for the Lab's "open in Lab" link, one approved prompt or version by id.
  * Row Level Security and column grants decide what anon can read; every response is untrusted and reshaped here.
  */
 import type { SupabaseConfig } from './auth-config';

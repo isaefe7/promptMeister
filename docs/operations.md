@@ -26,13 +26,9 @@ GitHub üzerinde derlemeden sonra `npm run test:browser` çalışır. Yerelde Go
 
 15 Aralık 2026'da canlı geçmişte bulunan 10 kaydın sürüm numaraları ve SQL metinleri yerel dizine alındı. Mevcut iki özelliğin eksik geçmiş satırları, lab_prompts (20261207150000) ve community_sharing (20261207160000), tek işlemde eklendi. Bunlar yerel sürüm kimlikleridir. İlk uygulama saatleri bilinmiyor. Uygulama SQL'i üretimde tekrar çalıştırılmadı. Önceki 10 satır korundu.
 
-İlk 12 sürüm uzlaştırıldı. 17 Aralık 2026 tarihli restrict_prompt_rpc_access ile geçmiş 13 sürüme ulaştı. `supabase/checks/history.json` dosyası sürüm, ad ve SQL karşılaştırma özetini içerir. Satır sonları LF olarak normalleştirilir ve sondaki satır sonları hesaba katılmaz. Yeni geçişler son sürümün arkasına eklenir. Eski dosyalar değiştirilmez.
+İlk 12 sürüm uzlaştırıldı. 17 Aralık 2026 tarihli restrict_prompt_rpc_access ile geçmiş 13 sürüme ulaştı. 26 Aralık 2026 tarihli community_registry ile 14 sürüm oldu. `supabase/checks/history.json` dosyası sürüm, ad ve SQL karşılaştırma özetini içerir. Satır sonları LF olarak normalleştirilir ve sondaki satır sonları hesaba katılmaz. Yeni geçişler son sürümün arkasına eklenir. Eski dosyalar değiştirilmez.
 
 `npm test` bu geçmişi denetler ve tüm geçişleri bellekteki PGlite üzerinde çalıştırır. Test için asgari Auth, Storage ve diğer uygulamaya ait user_schedules tablosu temsili olarak oluşturulur. Bağımsız bir Supabase kurulumu için diğer uygulamanın ön koşulları ayrıca ele alınmalıdır. Canlı veritabanı bu testlere bağlanmaz. Beş tablonun sütunları ve 11 fonksiyonun normalleştirilmiş gövdesi baseline.sql ile karşılaştırılır. Uzlaştırma sırasında üç tablo için ayrıca 48 katalog kaydı karşılaştırıldı. Bu bir tam veritabanı yedeği değildir.
-
-### Bekleyen geçiş: topluluk kayıt defteri
-
-`20261226090000_community_registry.sql` canlı veritabanına henüz uygulanmadı. Önce geçişi uygulayın, sonra siteyi yayımlayın: yeni Topluluk sayfası `registry_search` olmadan çalışmaz. Eski site geçişten sonra da çalışır. Uygulandıktan sonra dosya adını canlı geçmişteki sürüm numarasıyla eşleştirin ve `supabase/checks/history.json` dosyasına ekleyin.
 
 ## Güvenlik kontrolleri
 

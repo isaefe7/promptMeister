@@ -1,5 +1,5 @@
 /**
- * Community tags: the fixed list seeded in supabase/migrations/20261226090000_community_registry.sql
+ * Community tags: the fixed list seeded in supabase/migrations/20261226070349_community_registry.sql
  * (public.community_tags). A test checks both lists match; add a tag in both places.
  */
 export interface CommunityTag {

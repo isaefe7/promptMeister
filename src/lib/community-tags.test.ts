@@ -4,7 +4,7 @@ import { cleanTags, COMMUNITY_TAGS, communityAddress, tagName } from './communit
 
 describe('community tags', () => {
   it('match the list seeded in the migration', () => {
-    const sql = readFileSync(new URL('../../supabase/migrations/20261226090000_community_registry.sql', import.meta.url), 'utf8');
+    const sql = readFileSync(new URL('../../supabase/migrations/20261226070349_community_registry.sql', import.meta.url), 'utf8');
     const seeded = [...sql.matchAll(/^\s*\('([a-z0-9-]+)', '([^']+)', '([^']+)', \d+\)/gm)].map(([, slug, tr, en]) => ({ slug, tr, en }));
     expect(seeded).toEqual([...COMMUNITY_TAGS]);
   });

@@ -16,10 +16,10 @@ create table storage.buckets(id text primary key,name text,public boolean,file_s
 create function storage.foldername(text) returns text[] language sql as 'select null::text[]';
 `;
 
-it('preserves the thirteen applied migration IDs and their SQL', () => {
+it('preserves the fourteen applied migration IDs and their SQL', () => {
   const history: { version: string; name: string; digest: string }[] =
     JSON.parse(readFileSync('supabase/checks/history.json', 'utf8'));
-  expect(history).toHaveLength(13);
+  expect(history).toHaveLength(14);
   const dir = 'supabase/migrations/';
   const names = history.map(row => row.version + '_' + row.name + '.sql');
   expect(readdirSync(dir).filter(f => f.endsWith('.sql')).sort().slice(0, names.length)).toEqual(names);
