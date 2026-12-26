@@ -30,6 +30,10 @@ GitHub üzerinde derlemeden sonra `npm run test:browser` çalışır. Yerelde Go
 
 `npm test` bu geçmişi denetler ve tüm geçişleri bellekteki PGlite üzerinde çalıştırır. Test için asgari Auth, Storage ve diğer uygulamaya ait user_schedules tablosu temsili olarak oluşturulur. Bağımsız bir Supabase kurulumu için diğer uygulamanın ön koşulları ayrıca ele alınmalıdır. Canlı veritabanı bu testlere bağlanmaz. Beş tablonun sütunları ve 11 fonksiyonun normalleştirilmiş gövdesi baseline.sql ile karşılaştırılır. Uzlaştırma sırasında üç tablo için ayrıca 48 katalog kaydı karşılaştırıldı. Bu bir tam veritabanı yedeği değildir.
 
+### Bekleyen geçiş: topluluk kayıt defteri
+
+`20261226090000_community_registry.sql` canlı veritabanına henüz uygulanmadı. Önce geçişi uygulayın, sonra siteyi yayımlayın: yeni Topluluk sayfası `registry_search` olmadan çalışmaz. Eski site geçişten sonra da çalışır. Uygulandıktan sonra dosya adını canlı geçmişteki sürüm numarasıyla eşleştirin ve `supabase/checks/history.json` dosyasına ekleyin.
+
 ## Güvenlik kontrolleri
 
 13. geçiş, altı ayrıcalıklı fonksiyonu pm_internal şemasına taşır. Bu şema Data API listesine eklenmemelidir. Dışarıdaki fonksiyonlar çağıranın yetkilerini kullanır. Ziyaretçi yalnızca kullanıcı adının uygunluğunu sorabilir. Yönetici tablosu doğrudan istemci erişimine kapalıdır. Topluluk okuma kuralları ziyaretçi ve üye için ayrılmıştır. Testlerde yazar, başka üye, yönetici ve ziyaretçi verileri yerel olarak üretilir.
