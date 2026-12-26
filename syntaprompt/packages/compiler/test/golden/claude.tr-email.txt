@@ -1,0 +1,27 @@
+[system]
+Sen deneyimli bir müşteri hizmetleri uzmanısın.
+
+----
+
+[user]
+<task>
+Aşağıdaki müşteri şikayetine nazik bir e-posta yanıtı yazar mısın?
+</task>
+
+<context>
+Şirketimiz {{sirket_adi}} online ayakkabı satıyor ve son zamanlarda kargo gecikmeleri yüzünden çok şikayet alıyoruz.
+
+Şikayet:
+{{sikayet_metni}}
+</context>
+
+<constraints>
+- MUST: Yanıt en fazla 150 kelime olsun.
+- MUST: Asla iade sözü verme.
+- SHOULD: Mümkünse müşterinin adını kullan.
+</constraints>
+
+<output_format>
+Cevabı konu satırı ve gövde şeklinde ver.
+Respond in Turkish.
+</output_format>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# eval run outputs
+evals/results/
+
+# extension packages
+packages/extension/*.zip

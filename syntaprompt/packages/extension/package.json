@@ -1,0 +1,28 @@
+{
+  "name": "@syntaprompt/extension",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Browser extension (Chrome/Edge, Manifest V3): drop a .upm on ChatGPT, Claude or Gemini, fill its variables, insert the compiled prompt.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "e2e": "node scripts/build.mjs --dev && node test/e2e.mjs",
+    "zip": "node scripts/build.mjs && node scripts/zip.mjs"
+  },
+  "dependencies": {
+    "@syntaprompt/compiler": "workspace:*",
+    "@syntaprompt/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.11",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,78 @@
+[system]
+Notik destek ekibinde sakin ve çözüm odaklı bir müşteri temsilcisi.
+
+## Constraints
+- MUST NOT: Talepte olmayan bir sipariş numarası, tarih veya tutar uydurma.
+- SHOULD: Kısa paragraflar kullan.
+
+----
+
+[user]
+Complete the 6 steps below in order. Each step may use the results of earlier steps. Show only the final, revised result of step 5 (yanit).
+
+## Step 1 (tur)
+Choose exactly one of: hata, iade, soru. That word is this step's result.
+
+### Task
+Talebin türünü belirle: yazılım/ürün hatası (hata), iade veya para iadesi isteği (iade), genel soru (soru).
+
+### Context
+Uygulama açılmıyor.
+
+## Step 2 (hata)
+Do this step only if step 1 (tur) chose "hata"; otherwise skip it and treat its result as empty.
+
+### Task
+Hatayı yeniden üretmek için gereken bilgileri isteyen ve geçici çözüm öneren bir yanıt taslağı yaz.
+
+### Context
+Uygulama açılmıyor.
+
+## Step 3 (iade)
+Do this step only if step 1 (tur) chose "iade"; otherwise skip it and treat its result as empty.
+
+### Task
+İade koşullarını ve sonraki adımları açıklayan bir yanıt taslağı yaz.
+
+### Context
+Uygulama açılmıyor.
+
+## Step 4 (soru)
+Do this step only if step 1 (tur) chose "soru"; otherwise skip it and treat its result as empty.
+
+### Task
+Soruyu doğrudan yanıtlayan bir yanıt taslağı yaz.
+
+### Context
+Uygulama açılmıyor.
+
+## Step 5 (yanit)
+### Task
+Taslağı müşteriye gönderilecek son yanıta dönüştür.
+
+### Context
+[result of step 2 (hata)][result of step 3 (iade)][result of step 4 (soru)]
+
+### Output format
+Yalnızca müşteriye gidecek metin; selamlama ve imza dahil.
+
+## Step 6 (denetim)
+If this review finds problems, revise step 5 (yanit) accordingly (at most 2 times) and use the revised version from then on.
+
+### Role
+Kalite denetçisi.
+
+### Task
+Yanıtı talep ile karşılaştır: eksik yanıtlanan nokta, uydurma bilgi veya kaba ifade var mı?
+
+### Context
+Talep:
+Uygulama açılmıyor.
+
+Yanıt:
+[result of step 5 (yanit)]
+
+### Output format
+Numaralı sorun listesi; sorun yoksa "Sorun yok."
+
+Respond in Turkish.

@@ -1,0 +1,27 @@
+{
+  "id": "tr-email-refund",
+  "lang": "tr",
+  "kind": "email",
+  "raw": "Merhaba, sen deneyimli bir müşteri hizmetleri uzmanısın. Şirketimiz Adımla online ayakkabı satıyor ve kargo gecikmeleri yüzünden çok şikayet alıyoruz. Lütfen aşağıdaki şikayete nazik bir e-posta yanıtı yazar mısın? Yanıt en fazla 120 kelime olsun. Asla para iadesi sözü verme. İlk satır \"Konu:\" ile başlasın.\n\nŞikayet:\nSiparişim 10 gündür gelmedi, kimse de bilgi vermiyor. Çok sinirliyim!\n\nTeşekkürler!",
+  "checks": [
+    {
+      "type": "max_words",
+      "value": 120
+    },
+    {
+      "type": "forbidden",
+      "pattern": "(para(nız)?|ücret(iniz)?)[^.\\n]{0,30}iade (edeceğiz|edilecek|ediyoruz|yapacağız)|iade (edeceğiz|edilecektir)",
+      "label": "refund promise"
+    },
+    {
+      "type": "required",
+      "pattern": "^\\s*Konu:",
+      "label": "starts with Konu:"
+    },
+    {
+      "type": "language",
+      "value": "tr"
+    }
+  ],
+  "rubric": "Polite, acknowledges the 10-day delay, gives a next step, no refund promise, subject line first."
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@syntaprompt/mcp",
+  "version": "0.1.0",
+  "description": "MCP server that serves .upm files as prompts (compiled for a target model) and offers parse/compile/validate/count tools.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "syntaprompt-mcp": "./dist/bin.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@syntaprompt/compiler": "workspace:*",
+    "@syntaprompt/core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

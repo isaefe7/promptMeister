@@ -1,0 +1,31 @@
+{
+  "id": "en-formal-rewrite",
+  "lang": "en",
+  "kind": "rewrite",
+  "raw": "ok so i need this message rewritten so it sounds professional, it's going to our client. keep it short, under 60 words. don't add any new promises.\n\nmessage: \"hey guys, we're gonna be late with the release, prob 2 weeks, the api stuff took longer lol. sorry!!\"",
+  "checks": [
+    {
+      "type": "max_words",
+      "value": 60
+    },
+    {
+      "type": "forbidden",
+      "pattern": "\\b(gonna|wanna|lol|guys|prob)\\b",
+      "label": "informal words"
+    },
+    {
+      "type": "required",
+      "pattern": "\\b(2|two)\\b",
+      "label": "keeps 2 weeks"
+    },
+    {
+      "type": "forbidden",
+      "pattern": "\\bguarantee|\\bpromise|\\bensure",
+      "label": "new promise"
+    },
+    {
+      "type": "language",
+      "value": "en"
+    }
+  ]
+}

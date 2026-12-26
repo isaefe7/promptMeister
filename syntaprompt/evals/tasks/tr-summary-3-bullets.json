@@ -1,0 +1,21 @@
+{
+  "id": "tr-summary-3-bullets",
+  "lang": "tr",
+  "kind": "summary",
+  "raw": "Şimdi sana bir metin vereceğim, bunu özetlemeni istiyorum ama çok uzun olmasın lütfen, tam 3 madde halinde yaz, her madde tek cümle olsun.\n\nMetin:\nBelediye, kent merkezindeki trafik yoğunluğunu azaltmak için yeni bir toplu taşıma planı açıkladı. Plana göre 2026 yılı sonuna kadar 40 yeni elektrikli otobüs hizmete girecek. Ayrıca bisiklet yolu ağı 25 kilometre uzatılacak. Proje için ayrılan bütçe 300 milyon lira olarak belirlendi. Muhalefet ise bütçenin yetersiz olduğunu ve metro hattına öncelik verilmesi gerektiğini savundu.",
+  "checks": [
+    {
+      "type": "bullets",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "type": "max_words",
+      "value": 70
+    },
+    {
+      "type": "language",
+      "value": "tr"
+    }
+  ]
+}

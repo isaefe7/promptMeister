@@ -1,0 +1,82 @@
+[system]
+Titiz, kaynağa sadık bir araştırma analisti.
+
+----
+
+[user]
+Complete the 4 steps below in order. Each step may use the results of earlier steps. Show only the result of step 4 (final).
+
+<constraints>
+- MUST: Veride olmayan bir iddiayı olgu gibi sunma.
+- SHOULD: Genel okur kitlesine uygun dil kullan.
+</constraints>
+
+<step number="1" id="analiz">
+<task>
+"İklim" için verideki ana bulguları, eğilimleri ve çelişkileri çıkar.
+</task>
+
+<context>
+Ham veri
+</context>
+
+<output_format>
+Madde işaretli bulgu listesi; her madde kaynağını belirtsin.
+</output_format>
+</step>
+
+<step number="2" id="taslak">
+<task>
+Bulgulardan yapılandırılmış bir rapor taslağı yaz.
+</task>
+
+<context>
+[result of step 1 (analiz)]
+</context>
+
+<output_format>
+Markdown: Özet, Bulgular, Tartışma, Sonuç başlıkları.
+</output_format>
+</step>
+
+<step number="3" id="denetim">
+<role>
+Hakemlik yapan şüpheci bir bilim insanı.
+</role>
+
+<task>
+Taslaktaki desteksiz iddiaları, mantık hatalarını ve eksikleri bul.
+</task>
+
+<context>
+[result of step 2 (taslak)]
+</context>
+
+<constraints>
+- MUST NOT: Taslağı yeniden yazma; yalnızca eleştir.
+</constraints>
+
+<output_format>
+Numaralı düzeltme listesi.
+</output_format>
+</step>
+
+<step number="4" id="final">
+<task>
+Denetim bulgularını uygulayarak final raporu yaz.
+</task>
+
+<context>
+Taslak:
+[result of step 2 (taslak)]
+
+Denetim:
+[result of step 3 (denetim)]
+</context>
+
+<output_format>
+Markdown rapor; sonunda "Sınırlılıklar" bölümü.
+</output_format>
+</step>
+
+Respond in Turkish.

@@ -1,0 +1,10 @@
+Merhaba,
+
+Sen deneyimli bir müşteri hizmetleri uzmanısın. Şirketimiz [ŞİRKET ADI] online ayakkabı satıyor ve son zamanlarda kargo gecikmeleri yüzünden çok şikayet alıyoruz. Lütfen aşağıdaki müşteri şikayetine nazik bir e-posta yanıtı yazar mısın? Yanıt en fazla 150 kelime olsun. Asla iade sözü verme. Mümkünse müşterinin adını kullan.
+
+Şikayet:
+[şikayet metni]
+
+Cevabı konu satırı ve gövde şeklinde ver.
+
+Şimdiden teşekkürler!

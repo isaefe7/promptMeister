@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SyntaPrompt settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1><i>Synta</i><b>Prompt</b><span data-i18n="heading"> settings</span></h1>
+
+      <section aria-labelledby="h-account">
+        <h2 id="h-account" data-i18n="account">Prompt Meister account</h2>
+        <p class="hint" data-i18n="accountHint">
+          Sign in to open the prompts you saved in the Prompt Meister Lab from the panel. Approved Community prompts
+          need no sign-in. Your password is typed only on this page and goes straight to Prompt Meister.
+        </p>
+        <p id="not-configured" data-i18n="notConfigured" hidden>This build has no Prompt Meister connection.</p>
+        <div id="signed-in" hidden>
+          <p><span data-i18n="signedInAs">Signed in: </span><strong id="email"></strong></p>
+          <button type="button" id="logout" data-i18n="logout">Sign out</button>
+        </div>
+        <form id="login" hidden>
+          <label><span data-i18n="email">E-mail</span> <input id="login-email" type="email" autocomplete="username" required /></label>
+          <label><span data-i18n="password">Password</span> <input id="login-password" type="password" autocomplete="current-password" required /></label>
+          <button type="submit" class="primary" data-i18n="login">Sign in</button>
+          <p class="hint" data-i18n="oauthHint">
+            If you created your account with Google or GitHub you have no password; this version cannot sign in with
+            those yet. You can still use the Community list.
+          </p>
+        </form>
+        <p id="account-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="h-settings">
+        <h2 id="h-settings" data-i18n="chatPages">Chat pages</h2>
+        <label class="check"><input type="checkbox" id="float" /> <span data-i18n="floatToggle">Show the “Improve” button next to the chat box</span></label>
+        <p class="hint" data-i18n="shortcut">Shortcut: Alt+Shift+P (change it at chrome://extensions/shortcuts).</p>
+        <label class="lang"><span data-i18n="language">Language</span>
+          <select id="lang">
+            <option value="auto" data-i18n="langAuto">Browser language</option>
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+          </select>
+        </label>
+      </section>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "id": "tr-report-workflow",
+  "lang": "tr",
+  "kind": "workflow",
+  "raw": "Bir satış raporu hazırlamam gerekiyor.\n\nAdım 1: Aşağıdaki veriyi analiz et ve en çok ve en az satan ürünü bul.\nVeri:\nÇay: 120 adet\nKahve: 340 adet\nKurabiye: 85 adet\nSandviç: 210 adet\n\nAdım 2: Bulgulardan kısa bir rapor yaz. Rapor \"Özet\" ve \"Öneri\" başlıklarını içermeli, toplam en fazla 120 kelime olsun.",
+  "checks": [
+    {
+      "type": "required",
+      "pattern": "Özet",
+      "label": "Özet heading"
+    },
+    {
+      "type": "required",
+      "pattern": "Öneri",
+      "label": "Öneri heading"
+    },
+    {
+      "type": "required",
+      "pattern": "Kahve",
+      "label": "best seller"
+    },
+    {
+      "type": "required",
+      "pattern": "Kurabiye",
+      "label": "worst seller"
+    },
+    {
+      "type": "max_words",
+      "value": 120
+    },
+    {
+      "type": "language",
+      "value": "tr"
+    }
+  ]
+}

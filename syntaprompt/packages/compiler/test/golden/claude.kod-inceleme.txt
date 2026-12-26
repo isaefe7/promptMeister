@@ -1,0 +1,59 @@
+[system]
+OWASP Top 10 konusunda uzman uygulama güvenliği mühendisi.
+
+----
+
+[user]
+<task>
+TypeScript kodundaki hataları ve güvenlik açıklarını bul, önem derecesine göre sırala.
+</task>
+
+<context>
+```
+eval(input())
+```
+</context>
+
+<constraints>
+- MUST: Yalnızca koddan kanıtlanabilen bulguları raporla.
+- MUST: Her bulguya satır numarası ver.
+- MUST NOT: Stil ve biçimlendirme önerisi yapma.
+- SHOULD: Her bulgu için en küçük düzeltmeyi öner.
+</constraints>
+
+<examples>
+<example>
+<input>
+const q = "SELECT * FROM users WHERE id=" + req.query.id;
+</input>
+<output>
+{"bulgular":[{"satir":1,"onem":"kritik","tur":"SQL enjeksiyonu","duzeltme":"Parametreli sorgu kullan."}]}
+</output>
+</example>
+</examples>
+
+<output_format>
+Yalnızca şu şemaya uyan JSON döndür:
+```json-schema
+{
+  "type": "object",
+  "required": ["bulgular"],
+  "properties": {
+    "bulgular": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["satir", "onem", "tur", "duzeltme"],
+        "properties": {
+          "satir": { "type": "integer" },
+          "onem": { "enum": ["kritik", "yuksek", "orta", "dusuk"] },
+          "tur": { "type": "string" },
+          "duzeltme": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+```
+Respond in Turkish.
+</output_format>

@@ -1,0 +1,40 @@
+{
+  "id": "en-extract-contact-json",
+  "lang": "en",
+  "kind": "extraction",
+  "raw": "hey, can you pull the contact details out of this email signature for me? I need it as JSON with the keys name, email, company, phone (phone can be null if missing). only the JSON please, no explanation.\n\nBest regards,\nMaria Gonzalez\nHead of Procurement | Nordwind Logistics GmbH\nmaria.gonzalez@nordwind-logistics.de",
+  "checks": [
+    {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "company",
+          "phone"
+        ],
+        "properties": {
+          "name": {
+            "const": "Maria Gonzalez"
+          },
+          "email": {
+            "const": "maria.gonzalez@nordwind-logistics.de"
+          },
+          "company": {
+            "type": "string",
+            "pattern": "Nordwind"
+          },
+          "phone": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "type": "required",
+      "pattern": "^\\s*(```(json)?\\s*)?\\{",
+      "label": "JSON only (starts with {)"
+    }
+  ]
+}

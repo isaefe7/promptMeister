@@ -1,0 +1,16 @@
+{
+  "id": "tr-sentiment-label",
+  "lang": "tr",
+  "kind": "classification",
+  "raw": "Aşağıdaki müşteri yorumunun duygusunu sınıflandırır mısın? Sadece şu etiketlerden birini yaz, başka hiçbir şey yazma: olumlu, olumsuz, nötr.\n\nYorum: \"Ürün zamanında geldi ama kutusu ezilmişti, yine de çalışıyor sanırım.\"",
+  "checks": [
+    {
+      "type": "one_of",
+      "values": [
+        "olumlu",
+        "olumsuz",
+        "nötr"
+      ]
+    }
+  ]
+}

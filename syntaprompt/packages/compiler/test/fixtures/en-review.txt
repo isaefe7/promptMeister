@@ -1,0 +1,13 @@
+Hi! You are a senior backend engineer specializing in security. I want you to review the following Python function for bugs and security issues, and keep it short, no more than 10 bullet points.
+
+```python
+def get_user(id):
+    return db.execute("SELECT * FROM users WHERE id=" + id)
+```
+
+Rules:
+- Only report issues you can prove from the code
+- Never suggest style changes
+- Give line numbers
+
+Return the result as JSON with fields "line", "severity", "fix". Thanks in advance!

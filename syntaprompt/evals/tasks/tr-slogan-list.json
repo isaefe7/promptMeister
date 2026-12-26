@@ -1,0 +1,26 @@
+{
+  "id": "tr-slogan-list",
+  "lang": "tr",
+  "kind": "brainstorm",
+  "raw": "Kahve dükkanım için slogan lazım :) Mahallede öğrenciler çok, samimi bir şey olsun. Bana 5 tane slogan önerir misin? Numaralı liste halinde ver, her biri en fazla 6 kelime olsun, emoji kullanma.",
+  "checks": [
+    {
+      "type": "bullets",
+      "min": 5,
+      "max": 5
+    },
+    {
+      "type": "max_words",
+      "value": 45
+    },
+    {
+      "type": "forbidden",
+      "pattern": "[\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}]",
+      "label": "emoji"
+    },
+    {
+      "type": "language",
+      "value": "tr"
+    }
+  ]
+}

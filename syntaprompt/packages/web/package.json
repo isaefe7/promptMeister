@@ -1,0 +1,26 @@
+{
+  "name": "@syntaprompt/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SyntaPrompt web app: raw prompt -> structure preview -> compiled prompt for a target model, all in the browser.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@syntaprompt/compiler": "workspace:*",
+    "@syntaprompt/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

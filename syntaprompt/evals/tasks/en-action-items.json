@@ -1,0 +1,36 @@
+{
+  "id": "en-action-items",
+  "lang": "en",
+  "kind": "extraction",
+  "raw": "Here are my messy meeting notes, can you turn them into a bullet list of action items? Each bullet should start with the owner's name followed by a colon. Don't include anything that isn't an action item.\n\nnotes: talked about Q3 roadmap, Priya will send the budget draft by friday. some debate on hiring. Tom to book the venue for the offsite. Lee mentioned the CI is flaky - Lee will investigate. weather was nice lol",
+  "checks": [
+    {
+      "type": "bullets",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "type": "required",
+      "pattern": "^\\s*(?:[-*•]|\\d+[.)])\\s*\\**Priya\\**:",
+      "label": "Priya bullet",
+      "flags": "imu"
+    },
+    {
+      "type": "required",
+      "pattern": "^\\s*(?:[-*•]|\\d+[.)])\\s*\\**Tom\\**:",
+      "label": "Tom bullet",
+      "flags": "imu"
+    },
+    {
+      "type": "required",
+      "pattern": "^\\s*(?:[-*•]|\\d+[.)])\\s*\\**Lee\\**:",
+      "label": "Lee bullet",
+      "flags": "imu"
+    },
+    {
+      "type": "forbidden",
+      "pattern": "weather|hiring|roadmap",
+      "label": "non-action items"
+    }
+  ]
+}
