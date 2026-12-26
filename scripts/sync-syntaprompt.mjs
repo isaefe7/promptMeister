@@ -1,23 +1,22 @@
 /**
- * Copies the SyntaPrompt prompt compiler (https://github.com/isaefe7/SyntaPrompt) into src/lib/syntaprompt/.
+ * Copies the SyntaPrompt prompt compiler (syntaprompt/ in this repository) into src/lib/syntaprompt/.
  * Only the browser-safe parts are copied: the .upm format (core) and the parser, transpiler, compression and
  * token counting (compiler). The LLM clients, workflow runner and entropy service client are left out:
  * the Prompt Laboratuvarı makes no model calls.
  *
- * Usage: node scripts/sync-syntaprompt.mjs [path to a SyntaPrompt checkout]   (default ../SyntaPrompt)
- * Do not edit the copied files by hand; change SyntaPrompt and sync again.
+ * Usage: node scripts/sync-syntaprompt.mjs
+ * Do not edit the copied files by hand; change syntaprompt/packages and sync again.
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const source = resolve(process.argv[2] ?? join(root, '..', 'SyntaPrompt'));
+const source = join(root, 'syntaprompt');
 const target = join(root, 'src/lib/syntaprompt');
 
 if (!existsSync(join(source, 'packages/core/src')) || !existsSync(join(source, 'packages/compiler/src'))) {
-  console.error(`Not a SyntaPrompt checkout: ${source}`);
+  console.error(`SyntaPrompt packages not found in ${source}`);
   process.exit(1);
 }
 
@@ -58,15 +57,9 @@ export { estimateTokens, recommendLevel } from './estimate.js';
 `,
 );
 
-let commit = 'unknown';
-try {
-  commit = execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-} catch {
-  // not a git checkout
-}
 writeFileSync(
   join(target, 'SOURCE.md'),
-  `# SyntaPrompt (copied)\n\nSource: https://github.com/isaefe7/SyntaPrompt, commit \`${commit}\`.\n` +
-    'Update with `node scripts/sync-syntaprompt.mjs <path to SyntaPrompt>`; do not edit these files by hand.\n',
+  '# SyntaPrompt (copied)\n\nSource: `syntaprompt/packages/core` and `syntaprompt/packages/compiler` in this repository.\n' +
+    'Update with `node scripts/sync-syntaprompt.mjs`; do not edit these files by hand. CI fails when the copy is out of date.\n',
 );
-console.log(`Synced SyntaPrompt ${commit.slice(0, 7)} into ${relative(root, target)}`);
+console.log(`Synced SyntaPrompt into ${relative(root, target)}`);

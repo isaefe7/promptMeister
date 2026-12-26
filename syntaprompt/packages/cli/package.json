@@ -1,0 +1,30 @@
+{
+  "name": "@syntaprompt/cli",
+  "version": "0.1.0",
+  "description": "upm: parse, validate, compile, fill, count, run, search and pull UPM (.upm) prompt files.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "upm": "./dist/bin.js"
+  },
+  "main": "./dist/main.js",
+  "types": "./dist/main.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@syntaprompt/compiler": "workspace:*",
+    "@syntaprompt/core": "workspace:*",
+    "@syntaprompt/registry": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

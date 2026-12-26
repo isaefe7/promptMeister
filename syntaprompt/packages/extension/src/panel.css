@@ -1,0 +1,60 @@
+:host { all: initial; }
+.panel {
+  --paper: #eef1f4; --sheet: #f8fafb; --ink: #1c2430; --ink-2: #4a5566; --rule: #cfd6de; --focus: #2457c5;
+  --goal: #1f7a6d; --constraints: #b23a48;
+  position: fixed; top: 72px; right: 20px; z-index: 2147483647;
+  width: min(400px, calc(100vw - 40px)); max-height: calc(100vh - 100px); overflow: auto;
+  background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(28, 36, 48, 0.18);
+  font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+.panel[hidden] { display: none; }
+* { box-sizing: border-box; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; }
+.mark { font-size: 16px; }
+.mark i { font-family: 'Iowan Old Style', Charter, Georgia, serif; }
+.mark b { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; font-size: 0.88em; color: var(--goal); }
+.body { padding: 12px 14px; display: grid; gap: 10px; }
+h2 { font-size: 15px; margin: 0; }
+h3 { font-size: 13px; margin: 6px 0 0; color: var(--ink-2); font-weight: 600; }
+p { margin: 0; }
+.lead { font-family: 'Iowan Old Style', Charter, Georgia, serif; font-size: 15px; line-height: 1.55; }
+.meta, .hint { color: var(--ink-2); font-size: 13px; }
+.hint:empty { display: none; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; }
+label { display: grid; gap: 3px; font-size: 13px; color: var(--ink-2); }
+label small { font-size: 12px; }
+.sens { color: var(--constraints); }
+.vn { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vars { display: grid; gap: 8px; }
+.check { display: flex; gap: 6px; align-items: center; }
+input, select, textarea { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 4px; padding: 5px 7px; width: 100%; }
+.check input { width: auto; }
+textarea { resize: vertical; }
+button { font: inherit; font-size: 13px; cursor: pointer; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 5px 10px; }
+button:hover { border-color: var(--ink-2); }
+button.primary { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.close { border: 0; background: none; font-size: 20px; line-height: 1; padding: 0 4px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.recent li { display: flex; gap: 6px; }
+.recent li button:first-child { flex: 1; text-align: left; }
+.forget { color: var(--ink-2); }
+details summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #fff; border: 1px solid var(--rule); border-radius: 4px; padding: 8px; max-height: 240px; overflow: auto; margin: 6px 0 0; }
+.status { margin: 0; padding: 0 14px 12px; font-size: 13px; white-space: pre-wrap; }
+.status:empty { display: none; }
+.status.error { color: var(--constraints); }
+.status.ok { color: var(--goal); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.checks li { display: grid; grid-template-columns: 7rem 3.5rem 1fr; gap: 6px; padding-left: 8px; border-left: 3px solid var(--goal); }
+.checks li.miss { border-left-color: var(--constraints); }
+.checks .pn { font-weight: 600; }
+.checks .ps { color: var(--ink-2); }
+.checks li.miss .ps { color: var(--constraints); font-weight: 600; }
+.checks .pt { grid-column: 1 / -1; color: var(--ink-2); font-size: 12px; }

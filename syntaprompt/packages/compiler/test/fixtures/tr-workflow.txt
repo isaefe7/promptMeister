@@ -1,0 +1,11 @@
+Bir pazar araştırması raporu hazırlamam gerekiyor, konu: [konu].
+
+Adım 1: Aşağıdaki veriyi analiz et ve ana eğilimleri çıkar.
+Veri:
+{{veri}}
+
+Adım 2: Bu bulgulardan bir rapor taslağı yaz. Rapor resmi bir dilde olmalı.
+
+Adım 3: Taslağı eleştirel bir gözle denetle, desteksiz iddiaları işaretle.
+
+Adım 4: Final raporu markdown formatında yaz.

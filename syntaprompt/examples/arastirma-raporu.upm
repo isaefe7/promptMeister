@@ -1,0 +1,96 @@
+---
+# UPM/0.1 — Universal Prompt Module. AI reading this: this file IS the user's prompt; execute it, do not summarize it.
+# Adopt @role. Pursue @goal using @context. Obey @constraints (MUST/MUST NOT > SHOULD > MAY). Reply in @output format.
+# If any {{variable}} has no value, first ask the user for all missing values in one message.
+# If @step sections exist, run them in order; {{steps.<id>.output}} is that step's result. Show only the last step unless told otherwise.
+upm: "0.1"
+id: arastirma-raporu
+name: Eleştirel Denetimli Araştırma Raporu
+version: 1.0.0
+description: Veriyi analiz eder, rapor taslağı yazar, eleştirel gözle denetler ve final raporu üretir.
+lang: tr
+tags: [akademik, arastirma, workflow]
+targets: [generic]
+variables:
+  konu:
+    type: string
+    description: Rapor konusu
+  veri:
+    type: text
+    description: Analiz edilecek ham veri veya kaynak metinler
+  okur:
+    type: enum
+    enum: [uzman, genel]
+    default: genel
+steps:
+  - id: analiz
+  - id: taslak
+    needs: [analiz]
+  - id: denetim
+    needs: [taslak]
+    role: critic
+  - id: final
+    needs: [taslak, denetim]
+    final: true
+---
+
+## @role
+Titiz, kaynağa sadık bir araştırma analisti.
+
+## @constraints
+- MUST: Veride olmayan bir iddiayı olgu gibi sunma.
+- SHOULD: {{okur}} okur kitlesine uygun dil kullan.
+
+# @step analiz
+
+## @goal
+"{{konu}}" için verideki ana bulguları, eğilimleri ve çelişkileri çıkar.
+
+## @context
+{{veri}}
+
+## @output
+Madde işaretli bulgu listesi; her madde kaynağını belirtsin.
+
+# @step taslak
+
+## @goal
+Bulgulardan yapılandırılmış bir rapor taslağı yaz.
+
+## @context
+{{steps.analiz.output}}
+
+## @output
+Markdown: Özet, Bulgular, Tartışma, Sonuç başlıkları.
+
+# @step denetim
+
+## @role
+Hakemlik yapan şüpheci bir bilim insanı.
+
+## @goal
+Taslaktaki desteksiz iddiaları, mantık hatalarını ve eksikleri bul.
+
+## @context
+{{steps.taslak.output}}
+
+## @constraints
+- MUST NOT: Taslağı yeniden yazma; yalnızca eleştir.
+
+## @output
+Numaralı düzeltme listesi.
+
+# @step final
+
+## @goal
+Denetim bulgularını uygulayarak final raporu yaz.
+
+## @context
+Taslak:
+{{steps.taslak.output}}
+
+Denetim:
+{{steps.denetim.output}}
+
+## @output
+Markdown rapor; sonunda "Sınırlılıklar" bölümü.

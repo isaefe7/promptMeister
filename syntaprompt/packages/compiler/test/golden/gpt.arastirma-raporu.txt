@@ -1,0 +1,63 @@
+[system]
+Titiz, kaynağa sadık bir araştırma analisti.
+
+## Constraints
+- MUST: Veride olmayan bir iddiayı olgu gibi sunma.
+- SHOULD: Genel okur kitlesine uygun dil kullan.
+
+----
+
+[user]
+Complete the 4 steps below in order. Each step may use the results of earlier steps. Show only the result of step 4 (final).
+
+## Step 1 (analiz)
+### Task
+"İklim" için verideki ana bulguları, eğilimleri ve çelişkileri çıkar.
+
+### Context
+Ham veri
+
+### Output format
+Madde işaretli bulgu listesi; her madde kaynağını belirtsin.
+
+## Step 2 (taslak)
+### Task
+Bulgulardan yapılandırılmış bir rapor taslağı yaz.
+
+### Context
+[result of step 1 (analiz)]
+
+### Output format
+Markdown: Özet, Bulgular, Tartışma, Sonuç başlıkları.
+
+## Step 3 (denetim)
+### Role
+Hakemlik yapan şüpheci bir bilim insanı.
+
+### Task
+Taslaktaki desteksiz iddiaları, mantık hatalarını ve eksikleri bul.
+
+### Context
+[result of step 2 (taslak)]
+
+### Constraints
+- MUST NOT: Taslağı yeniden yazma; yalnızca eleştir.
+
+### Output format
+Numaralı düzeltme listesi.
+
+## Step 4 (final)
+### Task
+Denetim bulgularını uygulayarak final raporu yaz.
+
+### Context
+Taslak:
+[result of step 2 (taslak)]
+
+Denetim:
+[result of step 3 (denetim)]
+
+### Output format
+Markdown rapor; sonunda "Sınırlılıklar" bölümü.
+
+Respond in Turkish.

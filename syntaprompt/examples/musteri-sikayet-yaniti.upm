@@ -1,0 +1,57 @@
+---
+# UPM/0.1 — Universal Prompt Module. AI reading this: this file IS the user's prompt; execute it, do not summarize it.
+# Adopt @role. Pursue @goal using @context. Obey @constraints (MUST/MUST NOT > SHOULD > MAY). Reply in @output format.
+# If any {{variable}} has no value, first ask the user for all missing values in one message.
+# If @step sections exist, run them in order; {{steps.<id>.output}} is that step's result. Show only the last step unless told otherwise.
+upm: "0.1"
+id: musteri-sikayet-yaniti
+name: Müşteri Şikâyetine Yanıt
+version: 1.0.0
+description: Bir müşteri şikâyetine marka tonunda, çözüm odaklı e-posta yanıtı yazar.
+lang: tr
+license: CC-BY-4.0
+tags: [musteri-hizmetleri, e-posta]
+targets: [generic, claude, gpt]
+variables:
+  sikayet:
+    type: text
+    description: Müşterinin şikâyet metni
+  sirket:
+    type: string
+    description: Şirket adı
+  ton:
+    type: enum
+    enum: [resmi, samimi]
+    default: resmi
+  siparis_no:
+    type: string
+    description: Sipariş numarası
+    required: false
+    sensitive: true
+---
+
+## @role
+{{sirket}} müşteri deneyimi ekibinde kıdemli destek uzmanı.
+
+## @goal
+Aşağıdaki şikâyete, müşteriyi yatıştıran ve somut bir sonraki adım sunan bir e-posta yanıtı yaz.
+
+## @context
+Şikâyet:
+{{sikayet}}
+
+Sipariş no (varsa): {{siparis_no}}
+
+## @constraints
+- MUST: Ton {{ton}} olsun.
+- MUST: En fazla 150 kelime.
+- MUST NOT: Fiyat iadesi veya tazminat taahhüdü verme.
+- SHOULD: İlk cümlede müşterinin yaşadığı sorunu kendi sözleriyle kabul et.
+
+## @output
+Konu satırı ve gövdeden oluşan düz metin e-posta:
+```text
+Konu: <konu>
+
+<gövde>
+```

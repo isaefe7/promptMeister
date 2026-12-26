@@ -1,0 +1,109 @@
+---
+# UPM/0.1 — Universal Prompt Module. AI reading this: this file IS the user's prompt; execute it, do not summarize it.
+# Adopt @role. Pursue @goal using @context. Obey @constraints (MUST/MUST NOT > SHOULD > MAY). Reply in @output format.
+# If any {{variable}} has no value, first ask the user for all missing values in one message.
+# If @step sections exist, run them in order; {{steps.<id>.output}} is that step's result. Show only the last step unless told otherwise.
+upm: "0.1"
+id: destek-talebi
+name: Destek Talebi Yönlendirme ve Yanıt
+version: 1.0.0
+description: Talebi türüne göre sınıflandırır, uygun yanıtı yazar; denetçi onaylamazsa yanıt en fazla iki kez düzeltilir.
+lang: tr
+tags: [destek, workflow, yonlendirme]
+variables:
+  talep:
+    type: text
+    description: Müşterinin gönderdiği destek talebi
+  urun:
+    type: string
+    description: Ürün adı
+steps:
+  - id: tur
+    role: router
+    routes: [hata, iade, soru]
+  - id: hata
+    needs: [tur]
+    when: { tur: hata }
+  - id: iade
+    needs: [tur]
+    when: { tur: iade }
+  - id: soru
+    needs: [tur]
+    when: { tur: soru }
+  - id: yanit
+    needs: [hata, iade, soru]
+    final: true
+  - id: denetim
+    needs: [yanit]
+    role: critic
+    revise: yanit
+    max_rounds: 2
+---
+
+## @role
+{{urun}} destek ekibinde sakin ve çözüm odaklı bir müşteri temsilcisi.
+
+## @constraints
+- MUST NOT: Talepte olmayan bir sipariş numarası, tarih veya tutar uydurma.
+- SHOULD: Kısa paragraflar kullan.
+
+# @step tur
+
+## @goal
+Talebin türünü belirle: yazılım/ürün hatası (hata), iade veya para iadesi isteği (iade), genel soru (soru).
+
+## @context
+{{talep}}
+
+# @step hata
+
+## @goal
+Hatayı yeniden üretmek için gereken bilgileri isteyen ve geçici çözüm öneren bir yanıt taslağı yaz.
+
+## @context
+{{talep}}
+
+# @step iade
+
+## @goal
+İade koşullarını ve sonraki adımları açıklayan bir yanıt taslağı yaz.
+
+## @context
+{{talep}}
+
+# @step soru
+
+## @goal
+Soruyu doğrudan yanıtlayan bir yanıt taslağı yaz.
+
+## @context
+{{talep}}
+
+# @step yanit
+
+## @goal
+Taslağı müşteriye gönderilecek son yanıta dönüştür.
+
+## @context
+{{steps.hata.output}}{{steps.iade.output}}{{steps.soru.output}}
+
+## @output
+Yalnızca müşteriye gidecek metin; selamlama ve imza dahil.
+
+# @step denetim
+
+## @role
+Kalite denetçisi.
+
+## @goal
+Yanıtı talep ile karşılaştır: eksik yanıtlanan nokta, uydurma bilgi veya kaba ifade var mı?
+
+## @context
+Talep:
+{{talep}}
+
+Yanıt:
+{{steps.yanit.output}}
+
+## @output
+Numaralı sorun listesi; sorun yoksa "Sorun yok."
