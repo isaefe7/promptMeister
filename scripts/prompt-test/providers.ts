@@ -35,11 +35,11 @@ export class ProviderError extends Error {
 type Env = Record<string, string | undefined>;
 type Json = Record<string, any>;
 
-export const KEY_NAMES: Record<Exclude<Provider, 'ollama'>, string> = {
+export const KEY_NAMES = {
   anthropic: 'ANTHROPIC_API_KEY',
   gemini: 'GEMINI_API_KEY',
   openai: 'OPENAI_API_KEY',
-};
+} as const satisfies Record<Exclude<Provider, 'ollama'>, string>;
 
 function keyFor(provider: Exclude<Provider, 'ollama'>, env: Env): string {
   const key = env[KEY_NAMES[provider]];

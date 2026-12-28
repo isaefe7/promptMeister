@@ -288,7 +288,55 @@ html.js .nojs-only {
   margin-block-start: 0.4em;
 }
 
+/* Library results and learning packages */
+.card-lift {
+  position: relative;
+  transition:
+    transform 280ms var(--ease-out),
+    border-color 220ms ease,
+    box-shadow 280ms var(--ease-out);
+}
+
+.card-lift:is(.prompt-card, .package-card):is(:hover, :has(:focus-visible)) {
+  border-color: var(--color-rule-strong);
+  box-shadow: 0 17px 36px var(--shadow-color-popover);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :root:not([data-motion='reduce']) .card-lift:is(:hover, :has(:focus-visible)) {
+    transform: translateY(-6px);
+  }
+
+  /* Keep the original bottom edge under the pointer while the card rises. */
+  :root:not([data-motion='reduce']) .package-card.card-lift:hover::before {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: calc(6px + var(--border-width));
+  }
+
+  :root:not([data-motion='reduce']) .card-lift:hover .prompt-card__link::after {
+    bottom: calc(-6px - var(--border-width));
+  }
+}
+
 /* ---------- Buttons ---------- */
+.btn,
+.writing-action {
+  --press-transition: scale 210ms var(--ease-out);
+}
+
+.writing-action {
+  transition: var(--press-transition);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce']) :is(.btn, .writing-action):active:not(:disabled, [aria-disabled='true']) {
+    --press-transition: scale 85ms ease-out;
+    scale: 0.96;
+  }
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -310,7 +358,8 @@ html.js .nojs-only {
     color var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
+    transform var(--duration-base) var(--ease-out),
+    var(--press-transition);
 }
 
 .btn svg {
@@ -403,6 +452,65 @@ html.js .nojs-only {
   opacity: 0.5;
   box-shadow: none;
   cursor: not-allowed;
+}
+
+.copy-notice {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: .6875rem;
+  width: max-content;
+  max-width: calc(100% - 18px);
+  padding: .5625rem .75rem;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: .75rem;
+  color: var(--color-ink);
+  background: var(--color-elevated);
+  box-shadow: var(--shadow-popover);
+  font-size: .8125rem;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.copy-notice > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.copy-notice[data-error] > span {
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.copy-notice button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce']) .copy-notice {
+    animation: copy-appear 240ms var(--ease-out);
+  }
+}
+
+@keyframes copy-appear {
+  from { opacity: 0; transform: translateY(9px) scale(.985); }
 }
 
 /* ---------- Form Controls ---------- */
@@ -519,6 +627,72 @@ select.input {
   color: var(--color-error);
   border-color: var(--color-error);
   font-weight: 700;
+}
+
+/* Keep closing disclosures visible only for the fade, never interactive. */
+@media (prefers-reduced-motion: no-preference) {
+  :root.js:not([data-motion='reduce']) [data-lang-panel] {
+    --disclosure-time: 160ms;
+  }
+
+  :root.js:not([data-motion='reduce']) :is([data-account-drawer], [data-account-backdrop]) {
+    --disclosure-time: 220ms;
+  }
+
+  :root.js:not([data-motion='reduce']) :is([data-lang-panel], [data-account-drawer], [data-account-backdrop]) {
+    transition: opacity var(--disclosure-time) cubic-bezier(.22, .8, .28, 1),
+      display var(--disclosure-time) allow-discrete;
+  }
+
+  :root.js:not([data-motion='reduce']) :is(
+    [data-lang-switcher]:not([data-open]) [data-lang-panel],
+    [data-account-drawer][hidden],
+    [data-account-backdrop][hidden]
+  ) {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: calc(var(--disclosure-time) * .72);
+    transition-timing-function: ease-in;
+  }
+
+  @starting-style {
+    :root.js:not([data-motion='reduce']) :is([data-lang-panel], [data-account-drawer], [data-account-backdrop]) {
+      opacity: 0;
+    }
+  }
+}
+
+/* Native same-origin navigation keeps full page loads and history intact. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  /* Only the page crossfades. Show the destination header immediately. */
+  ::view-transition-group(site-header),
+  ::view-transition-old(site-header),
+  ::view-transition-new(site-header),
+  :root[data-motion='reduce']::view-transition-group(root),
+  :root[data-motion='reduce']::view-transition-old(root),
+  :root[data-motion='reduce']::view-transition-new(root) {
+    animation: none;
+  }
+
+  ::view-transition-old(site-header),
+  :root[data-motion='reduce']::view-transition-old(root) {
+    opacity: 0;
+  }
+
+  :root:not([data-motion='reduce'])::view-transition-group(root),
+  :root:not([data-motion='reduce'])::view-transition-old(root),
+  :root:not([data-motion='reduce'])::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-in-out;
+  }
 }
 
 /* ---------- Safe Progressive Fade-Up Motion ---------- */

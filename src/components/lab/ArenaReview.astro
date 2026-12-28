@@ -1,0 +1,75 @@
+---
+import { getLocale } from '../../i18n';
+import tr from '../../i18n/tr/arena';
+import en from '../../i18n/en/arena';
+const t = getLocale(Astro) === 'en' ? en : tr;
+---
+<dialog data-review aria-labelledby="review-title">
+  <div class="review-head">
+    <h2 id="review-title" tabindex="-1" autofocus>{t.review}</h2>
+    <button type="button" class="btn btn--secondary btn--sm" data-end>{t.closeReview}</button>
+  </div>
+  <div class="review-body">
+    <p>{t.blindNote} {t.session}</p>
+    <details><summary>{t.prompt}</summary><p class="text" data-question></p></details>
+    <p>{t.rule}</p>
+    <p role="status" data-verdict tabindex="-1"></p>
+    <div class="responses">
+      {['A','B'].map(side => (
+        <article>
+          <h3>{t.reply} {side}</h3>
+          <strong data-identity></strong>
+          <p data-settings></p>
+          <p data-warning></p>
+          <p class="text response" tabindex="0" data-content></p>
+          {t.criteria.map((criterion,index) => (
+            <fieldset>
+              <legend><span class="visually-hidden">{t.reply} {side} </span>{criterion}</legend>
+              <div class="marks">
+                {[0,1,2].map(mark => (
+                  <label>
+                    <input type="radio" name={`arena-${side}-${index}`} value={mark} autocomplete="off" />
+                    {mark}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </article>
+      ))}
+    </div>
+    <div class="actions">
+      <span role="status" data-rated></span>
+      <button type="button" class="btn btn--primary btn--sm" data-reveal disabled>{t.reveal}</button>
+    </div>
+  </div>
+</dialog>
+<style>
+  dialog {
+    color:var(--color-ink); background:var(--color-surface);
+    width:min(66rem,96vw); max-width:96vw; max-height:92dvh; margin:auto;
+    border:1px solid var(--color-rule); border-radius:var(--radius-panel); padding:0;
+    overscroll-behavior:contain; overflow-wrap:anywhere;
+  }
+  dialog::backdrop {background:rgb(0 0 0 / 55%)}
+  .review-head,.actions {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem}
+  .review-head {position:sticky; top:0; z-index:1; background:var(--color-surface); padding:1rem; border-bottom:1px solid var(--color-rule)}
+  h2 {font-size:1.25rem}
+  .review-body,.responses,article {display:grid; gap:1rem; min-width:0; grid-template-columns:minmax(0,1fr)}
+  .review-body {padding:clamp(.8rem,2vw,1.5rem)}
+  article {align-content:start; border-radius:var(--radius-control); padding:1rem; border:1px solid var(--color-rule)}
+  .text {white-space:pre-wrap}
+  .response {max-height:38dvh; overflow:auto; padding:.85rem; background:var(--color-code-bg); border-radius:var(--radius-control)}
+  fieldset {min-width:0; border:none; padding:0; margin:0}
+  legend,summary {font-weight:600; font-size:.92rem}
+  summary,label {cursor:pointer}
+  .marks {display:flex; gap:.4rem; margin-top:.5rem}
+  label {display:flex; flex:1; gap:.35rem; align-items:center; justify-content:center; min-height:44px; border-radius:var(--radius-control); border:1px solid var(--color-input-border)}
+  label:has(:checked) {color:var(--color-link); background:var(--color-accent-soft); border-color:currentColor; font-weight:700}
+  label:has(:focus-visible) {outline:2px solid var(--color-link); outline-offset:2px}
+  .review-body :is(input,button,[tabindex]) {scroll-margin-top:9rem}
+  [data-verdict]:not(:empty) {padding:1rem; background:var(--color-code-bg); font-weight:600}
+  [data-warning] {font-weight:600}
+  p:empty,strong:empty {display:none}
+  @media(min-width:44rem) {.responses {grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

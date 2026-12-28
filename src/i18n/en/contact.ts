@@ -3,31 +3,34 @@ import type { ContactTopic } from '../../components/contact/topics';
 interface TopicText {
   label: string;
   description: string;
+  placeholder: string;
 }
 
 const topics: Record<ContactTopic, TopicText> = {
   genel: {
     label: 'General question',
-    description:
-      'Anything on your mind about the project, this site or something you are stuck on while working with AI.',
+    description: 'Ask about the project, the website or AI.',
+    placeholder: 'Write your question here…',
   },
   'prompt-onerisi': {
     label: 'Prompt suggestion',
-    description:
-      'A new prompt for the Prompt Library, or a correction to an existing one. Telling us what the prompt is for and which technique it relies on makes it easier to review.',
+    description: 'Suggest a new prompt or a change to an existing one.',
+    placeholder: 'Share your prompt and its purpose…',
   },
   'is-birligi': {
     label: 'Collaboration',
-    description: 'Ideas for joint projects in education, content creation or community work.',
+    description: 'Tell us about an education, content or community project.',
+    placeholder: 'Describe your project and how we could work together…',
   },
   'hata-bildirimi': {
     label: 'Bug report',
-    description:
-      'A broken link, incorrect information or an accessibility problem. Including the page address and the browser you use helps us find the problem.',
+    description: 'Include the page URL, your browser and what you expected.',
+    placeholder: 'What happened and on which page?',
   },
   'basin-ve-medya': {
     label: 'Press and media',
-    description: 'Requests for information, comment and interviews about the project.',
+    description: 'Include your publication and any deadline.',
+    placeholder: 'Describe your request for information or an interview…',
   },
 };
 
@@ -38,25 +41,22 @@ const contact = {
       'Reach us by email or through the contact form with your questions, prompt suggestions and ideas for collaboration.',
   },
   title: 'Contact',
-  lead: 'We welcome your questions about artificial intelligence (AI), your prompt suggestions and your ideas for collaboration. A prompt is the written instruction that tells an AI tool what you want; if you have one you would like to share, you can add it to your message.',
+  lead: 'Choose a topic and write your message. Review and send the draft in your email app.',
   topics: {
-    heading: 'What can you write to us about?',
-    intro: 'You will find the same topics in the Topic field of the form.',
+    heading: 'Choose a topic',
     items: topics,
   },
   form: {
     heading: 'Prepare your message',
-    intro:
-      'Choose a topic and write your message. The form opens a draft in your email program with the subject and text filled in; you can check and change the draft before you send it.',
     noScript:
-      'The form works when JavaScript is running in your browser. If JavaScript is turned off, write to us directly at the email address at the top of this page.',
-    topicLabel: 'Topic',
+      'The form works when JavaScript is running in your browser. If JavaScript is turned off, write to us directly at the email address on this page.',
+    addName: 'Add your name (optional)',
     nameLabel: 'Your name',
     optional: '(optional)',
     nameHint: 'If you enter it, it is added to the end of the message.',
     messageLabel: 'Your message',
     messageHint: (min: string, max: string) =>
-      `At least ${min} and at most ${max} characters. Do not include passwords, API keys (secret codes used to access a service) or anyone else's personal data.`,
+      `${min}–${max} characters. Keep passwords, API keys and other people’s personal data out of your message.`,
     counter: (count: string, max: string) => `${count} / ${max}`,
     counterOver: (count: string, max: string, over: string) => `${count} / ${max}, ${over} characters over`,
     counterNearLive: (remaining: string) => `${remaining} characters left.`,
@@ -65,7 +65,6 @@ const contact = {
     errorPrefix: 'Error:',
     errors: {
       summaryTitle: 'Please fix the following before you continue:',
-      topicMissing: 'Choose a topic.',
       messageMissing: 'Write your message.',
       messageTooShort: (min: string) => `Your message must be at least ${min} characters long.`,
       messageTooLong: (max: string, over: string) =>

@@ -8,26 +8,35 @@
  */
 import { getDictionary, getLocale, pathTo } from '../../i18n';
 import Icon from '../ui/Icon.astro';
-import type { IconName } from '../ui/icons';
+// Lucide 800d7ece06c5849706e449a2de95437cdc769bf8 · public/lucide-license.txt
+import Blocks from './lucide/blocks.svg';
+import FolderKanban from './lucide/folder-kanban.svg';
+import Split from './lucide/split.svg';
+import SlidersHorizontal from './lucide/sliders-horizontal.svg';
+import Columns2 from './lucide/columns-2.svg';
+import Bookmark from './lucide/bookmark.svg';
+import Library from './lucide/library.svg';
+import Users from './lucide/users.svg';
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const n = t.lab.nav;
 
-const LAB_SECTIONS = ['build', 'optimize', 'context', 'paste', 'adapt', 'cost', 'saved'] as const;
-const sectionIcons: Record<(typeof LAB_SECTIONS)[number], IconName> = {
-  build: 'layers',
+const LAB_SECTIONS = ['build', 'optimize', 'context', 'paste', 'adapt', 'arena', 'cost', 'saved'] as const;
+const sectionIcons = {
+  build: Blocks,
   optimize: 'beaker',
-  context: 'copy',
-  paste: 'scissors',
-  adapt: 'sliders',
+  context: FolderKanban,
+  paste: Split,
+  adapt: SlidersHorizontal,
+  arena: Columns2,
   cost: 'gauge',
-  saved: 'bookmark',
-};
+  saved: Bookmark,
+} as const;
 
-const relatedLinks: { href: string; label: string; icon: IconName }[] = [
-  { href: pathTo('library', locale), label: t.common.nav.library, icon: 'search' },
-  { href: pathTo('community', locale), label: t.common.nav.community, icon: 'external' },
+const relatedLinks = [
+  { href: pathTo('library', locale), label: t.common.nav.library, Symbol: Library },
+  { href: pathTo('community', locale), label: t.common.nav.community, Symbol: Users },
 ];
 ---
 
@@ -67,25 +76,30 @@ const relatedLinks: { href: string; label: string; icon: IconName }[] = [
 
   <ol class="lab-nav__list" id="lab-nav-list" data-lab-nav-list>
     {
-      LAB_SECTIONS.map((id) => (
-        <li class="lab-nav__item">
-          <a
-            class="lab-nav__link"
-            href={`#${id}`}
-            data-lab-nav-link={id}
-            data-tooltip={n.items[id].name}
-            aria-label={n.items[id].name + ' ' + n.items[id].hint}
-          >
-            <span class="lab-nav__icon" aria-hidden="true">
-              <Icon name={sectionIcons[id]} size={18} />
-            </span>
-            <span class="lab-nav__text">
-              <span class="lab-nav__name">{n.items[id].name}</span>
-              <span class="lab-nav__hint">{n.items[id].hint}</span>
-            </span>
-          </a>
-        </li>
-      ))
+      LAB_SECTIONS.map((id) => {
+        const SectionIcon = sectionIcons[id];
+        return (
+          <li class="lab-nav__item">
+            <a
+              class="lab-nav__link"
+              href={`#${id}`}
+              data-lab-nav-link={id}
+              data-tooltip={n.items[id].name}
+              aria-label={n.items[id].name + ' ' + n.items[id].hint}
+            >
+              <span class="lab-nav__icon" aria-hidden="true">
+                {typeof SectionIcon === 'string'
+                  ? <Icon name={SectionIcon} size={18} />
+                  : <SectionIcon class="icon" width={18} height={18} focusable="false" />}
+              </span>
+              <span class="lab-nav__text">
+                <span class="lab-nav__name">{n.items[id].name}</span>
+                <span class="lab-nav__hint">{n.items[id].hint}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })
     }
   </ol>
 
@@ -102,7 +116,7 @@ const relatedLinks: { href: string; label: string; icon: IconName }[] = [
               aria-label={item.label}
             >
               <span class="lab-nav__icon" aria-hidden="true">
-                <Icon name={item.icon} size={17} />
+                <item.Symbol class="icon" width={17} height={17} focusable="false" />
               </span>
               <span class="lab-nav__text">
                 <span class="lab-nav__name">{item.label}</span>
@@ -282,6 +296,10 @@ const relatedLinks: { href: string; label: string; icon: IconName }[] = [
     color: var(--color-ink-soft);
   }
 
+  .lab-nav__link:hover .lab-nav__hint {
+    color: color-mix(in srgb, var(--color-ink-soft) 85%, var(--color-ink));
+  }
+
   .lab-nav__lower {
     display: grid;
     gap: 0.375rem;
@@ -301,35 +319,81 @@ const relatedLinks: { href: string; label: string; icon: IconName }[] = [
       z-index: 10;
     }
 
-    .lab-workspace[data-nav-collapsed] .lab-nav {
-      padding-inline: 0.5rem;
-      align-items: center;
+    /* C preview: unit mass, stiffness 210, damping 21, sampled every 20ms.
+       Limit the inward overshoot to 38% so the narrow rail keeps its icons. */
+    .lab-workspace {
+      --rail-spring: linear(0, .0364, .126, .2444, .3736, .5012, .619, .7224, .8092, .8792,
+        .9335, .9737, 1.0018, 1.0202, 1.0309, 1.0359, 1.0367, 1.0347, 1.031, 1.0265,
+        1.0217, 1.0171, 1.0129, 1.0093, 1.0063, 1.0038, 1.002, 1.0006, .9997, .9991, 1);
+      --rail-motion: 600ms var(--rail-spring);
     }
 
-    .lab-workspace[data-nav-collapsed] .lab-nav__title,
-    .lab-workspace[data-nav-collapsed] .lab-nav__text,
-    .lab-workspace[data-nav-collapsed] .lab-nav__group-label {
-      display: none;
+    .lab-workspace[data-nav-collapsed] {
+      --rail-spring: linear(0, .0364, .126, .2444, .3736, .5012, .619, .7224, .8092, .8792,
+        .9335, .9737, 1.0007, 1.0077, 1.0118, 1.0136, 1.0139, 1.0132, 1.0118, 1.0101,
+        1.0083, 1.0065, 1.0049, 1.0035, 1.0024, 1.0015, 1.0008, 1.0002, .9997, .9991, 1);
     }
 
-    .lab-workspace[data-nav-collapsed] .lab-nav__head {
-      justify-content: center;
-      padding-inline: 0;
-      width: 100%;
+    .lab-nav__text {
+      overflow: clip;
+      flex: 1;
     }
 
-    .lab-workspace[data-nav-collapsed] .lab-nav__list,
-    .lab-workspace[data-nav-collapsed] .lab-nav__secondary,
-    .lab-workspace[data-nav-collapsed] .lab-nav__lower {
-      width: 100%;
-      justify-items: center;
+    /* Keep the expanded line breaks while the grid track changes width. */
+    .lab-nav__name, .lab-nav__hint {
+      inline-size: calc(10.4375rem - 4 * var(--border-width));
     }
 
+    .lab-nav__group-label { min-width: 0; max-block-size: 1lh; }
+    .lab-nav__title { flex: 1; min-width: 0; }
+    .lab-workspace[data-nav-collapsed] .lab-nav { padding-inline: .6875rem; }
+    .lab-workspace[data-nav-collapsed] .lab-nav__head { padding-inline: .25rem; gap: 0; }
+    .lab-workspace[data-nav-collapsed] .lab-nav__title { opacity: 0; }
+    .lab-workspace[data-nav-collapsed] .lab-nav__group-label { max-block-size: 0; opacity: 0; }
+    .lab-workspace[data-nav-collapsed] .lab-nav__lower { gap: 0; }
     .lab-workspace[data-nav-collapsed] .lab-nav__link {
-      justify-content: center;
-      inline-size: 2.75rem;
-      block-size: 2.75rem;
-      padding: 0;
+      gap: 0;
+      padding: 0 .3125rem;
+    }
+
+    .lab-workspace[data-nav-collapsed] .lab-nav__text {
+      opacity: 0;
+      max-block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :root:not([data-motion='reduce']) .lab-workspace {
+        transition: grid-template-columns var(--rail-motion);
+      }
+
+      :root:not([data-motion='reduce']) .lab-nav { transition: padding-inline var(--rail-motion); }
+
+      :root:not([data-motion='reduce']) :is(.lab-nav__head, .lab-nav__lower) {
+        transition: padding-inline var(--rail-motion), gap var(--rail-motion);
+      }
+      :root:not([data-motion='reduce']) .lab-nav__group-label {
+        transition: max-block-size var(--rail-motion), opacity 120ms;
+      }
+
+      :root:not([data-motion='reduce']) .lab-nav__link {
+        transition: padding var(--rail-motion), gap var(--rail-motion),
+          background-color var(--duration-fast) var(--ease-out),
+          color var(--duration-fast) var(--ease-out),
+          border-color var(--duration-fast) var(--ease-out),
+          box-shadow var(--duration-fast) var(--ease-out);
+      }
+
+      :root:not([data-motion='reduce']) .lab-nav__text {
+        transition: max-block-size var(--rail-motion), opacity 120ms ease-out 90ms;
+      }
+
+      :root:not([data-motion='reduce']) .lab-workspace:not([data-nav-collapsed]) .lab-nav__text {
+        max-block-size: 4rem;
+      }
+
+      :root:not([data-motion='reduce']) .lab-workspace[data-nav-collapsed] .lab-nav__text {
+        transition-delay: 0s;
+      }
     }
 
     /* Accessible tooltip visible on BOTH hover and keyboard focus-visible when collapsed */

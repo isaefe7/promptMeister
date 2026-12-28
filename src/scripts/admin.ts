@@ -1,3 +1,4 @@
+import { enhanceFields } from './text-fields';
 /**
  * Community moderation page (src/views/AdminView.astro). Reads shares and their versions through the administrators'
  * RLS policies; reviews waiting versions with public.review_community_version() and takes prompts down or puts them
@@ -249,6 +250,7 @@ async function setup(root: HTMLElement) {
       nodes = ((data ?? []) as Pkg[]).map(pkgCard);
     }
     list.replaceChildren(...(nodes.length ? nodes : [el('li', { text: s.empty })]));
+    enhanceFields(list);
   }
 
   filter.addEventListener('change', () => {

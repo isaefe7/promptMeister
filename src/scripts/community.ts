@@ -1,3 +1,4 @@
+import { copyWithNotice } from './clipboard';
 /**
  * Community list (src/views/CommunityView.astro): public prompts from the registry functions in Supabase (no SDK),
  * rendered with DOM calls and textContent only (shared text is user content). The database searches and filters by
@@ -66,15 +67,7 @@ async function setup(root: HTMLElement) {
   const copyButton = (label: string, text: () => string) => {
     const b = el('button', { class: 'btn btn--secondary btn--sm', text: label });
     b.type = 'button';
-    b.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(text());
-        b.textContent = s.copied;
-        setTimeout(() => (b.textContent = label), 1500);
-      } catch {
-        // clipboard blocked: the text is visible in the card
-      }
-    });
+    b.addEventListener('click', () => { void copyWithNotice(b, text(), s.copied); });
     return b;
   };
   const labLink = (id: string, version?: number) => `${lab}?community=${encodeURIComponent(id)}${version ? `&version=${version}` : ''}#build`;
@@ -133,6 +126,8 @@ async function setup(root: HTMLElement) {
     });
     const open = el('a', { class: 'btn btn--primary btn--sm', text: s.openInLab });
     open.href = labLink(item.id);
+    const arena = el('a', { class: 'btn btn--secondary btn--sm', text: s.openInArena });
+    arena.href = labLink(item.id).replace('#build', '#arena');
     const date = fmtDate(item.reviewed_at);
     return el(
       'li',
@@ -156,7 +151,7 @@ async function setup(root: HTMLElement) {
       ),
       el('p', { class: 'community-card__hint', text: fill(s.cliHint, { address }) }),
       details,
-      el('div', { class: 'community-card__actions' }, open),
+      el('div', { class: 'community-card__actions' }, open, arena),
     );
   }
 

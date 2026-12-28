@@ -51,7 +51,19 @@ export function initLabNav() {
     }
   };
 
+  const builder = workspace.querySelector<HTMLElement>('#build');
+  const views = workspace.querySelectorAll<HTMLButtonElement>('[data-lab-view]');
+  function selectView(output: boolean) {
+    builder?.toggleAttribute('data-output', output);
+    views.forEach(button => button.setAttribute('aria-pressed', String((button.dataset.labView === 'output') === output)));
+  }
+  views.forEach(button => button.addEventListener('click', () => selectView(button.dataset.labView === 'output')));
+  workspace.querySelector('[data-lab-clear]')?.addEventListener('click', () => selectView(false), true);
+  workspace.querySelector('[data-lab-load]')?.addEventListener('click', () => selectView(false));
+  lab?.addEventListener('lab:load-draft', () => selectView(false));
+
   const show = (id: string, { focus = false } = {}) => {
+    if (id === 'build') selectView(false);
     const target = ids.includes(id) ? id : ids[0]!;
     for (const panel of panels) panel.hidden = panel.dataset.labPanel !== target;
     for (const link of links) {
@@ -59,7 +71,7 @@ export function initLabNav() {
       else link.removeAttribute('aria-current');
     }
     const clear = workspace.querySelector<HTMLElement>('[data-lab-clear]');
-    if (clear) clear.hidden = target === 'optimize' || target === 'context';
+    if (clear) clear.hidden = target === 'optimize' || target === 'context' || target === 'arena';
     const activeLink = links.find((l) => l.dataset.labNavLink === target);
     const name = activeLink?.querySelector('.lab-nav__name')?.textContent ?? '';
     const hint = activeLink?.querySelector('.lab-nav__hint')?.textContent ?? '';
@@ -151,9 +163,18 @@ export function initLabNav() {
   });
 
   desktopQuery.addEventListener('change', (event) => {
-    if (event.matches) setMobileOpen(false);
+    if (!event.matches) return;
+    setMobileOpen(false);
+    // A phone scroll offset can leave the newly visible rail behind the sticky header.
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const rail = nav.getBoundingClientRect();
+    if (header && rail.bottom > header.offsetHeight && rail.top < header.getBoundingClientRect().bottom) {
+      nav.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   });
 
+  collapse?.setAttribute('aria-expanded', 'false');
+  collapse?.setAttribute('aria-label', nav.dataset.expandLabel ?? '');
   collapse?.addEventListener('click', () => {
     const collapsed = !workspace.hasAttribute('data-nav-collapsed');
     workspace.toggleAttribute('data-nav-collapsed', collapsed);

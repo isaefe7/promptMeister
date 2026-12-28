@@ -3,6 +3,19 @@
  * Rounded terminals and smooth geometry pair with Inter and SF Pro; these are UI icons, never the brand logo.
  */
 export const ICON_PATHS = {
+  expand: ['M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'],
+  pen: ['M16 4l4 4M3 21l5-1L21 7q1-2-1-4t-4 0L4 16z'],
+  lock: ['M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3'],
+  eye: ['M2 12Q12-3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0'],
+  dollar: ['M12 2v20M18 7Q18 4 12 4q-6 0-6 4t6 4q6 0 6 4t-6 4q-6 0-6-3'],
+  hash: ['M10 3L6 21M18 3l-4 18M4 8h17M3 16h17'],
+  spark: ['M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3M19 2v6M16 5h6'],
+  chat: ['M5 3h14q3 0 3 3v9q0 3-3 3H9l-6 4v-4q-1-1-1-3V6q0-3 3-3zM7 9h10M7 13h6'],
+  file: ['M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h5'],
+  list: ['M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1'],
+  at: ['M20 17a10 10 0 1 1 2-6q0 7-6 5V8M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0'],
+  link: ['M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2'],
+  braces: ['M8 3Q5 3 5 6v3q0 3-3 3q3 0 3 3v3q0 3 3 3M16 3q3 0 3 3v3q0 3 3 3q-3 0-3 3v3q0 3-3 3'],
   copy: ['M9 9h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z', 'M15 5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h0'],
   check: ['M4.5 12.5l4.8 4.8L19.5 6.8'],
   menu: ['M4 6.5h16', 'M4 12h16', 'M4 17.5h16'],

@@ -44,6 +44,7 @@ const community = {
     show: 'Promptu göster',
     copy: 'Kopyala',
     copied: 'Kopyalandı',
+    openInArena: 'Arena’da karşılaştır',
     openInLab: 'Laboratuvar’da aç',
     report: 'Bir sorun mu var? support@prompt-meister.com adresine yazın.',
   },

@@ -1,0 +1,137 @@
+---
+import ArenaReview from './ArenaReview.astro';
+import { catalog, PRICE_DATE } from '../../lib/arena-pricing';
+import { getLocale } from '../../i18n';
+import tr from '../../i18n/tr/arena';
+import en from '../../i18n/en/arena';
+const t = getLocale(Astro) === 'en' ? en : tr;
+const sides = ['A', 'B'];
+---
+<section id="arena" class="lab-panel" data-lab-panel="arena" data-arena={JSON.stringify(t)} aria-labelledby="arena-title" hidden>
+  <header>
+    <h2 id="arena-title">{t.title}</h2>
+    <p>{t.lead}</p>
+  </header>
+  <div class="row">
+    <label for="arena-prompt">{t.prompt}</label>
+    <button class="btn btn--secondary btn--sm" type="button" data-to-arena="build">{t.draft}</button>
+    <button class="btn btn--secondary btn--sm" type="button" data-to-arena="adapt">{t.adapt}</button>
+  </div>
+  <textarea id="arena-prompt" class="input" rows="5" autocomplete="off" placeholder={t.placeholder}></textarea>
+  <div class="row">
+    <button class="btn btn--primary btn--sm" type="button" data-arena-copy disabled>{t.copy}</button>
+    <button class="btn btn--ghost btn--sm" type="button" data-arena-clear>{t.clear}</button>
+    <span role="status" data-notice></span>
+  </div>
+  <div class="row modes" role="group" aria-label={t.mode}>
+    {[t.manual,t.local,t.cloud].map((label,i) => (
+      <button type="button" class="btn btn--sm" aria-pressed={i===0?'true':'false'} data-mode={i}>{label}</button>
+    ))}
+  </div>
+  <div data-manual>
+    <p>{t.hint}</p>
+    <div class="pair">
+      {sides.map(side => (
+        <article>
+          <h3>{t.model} {side}</h3>
+          <label>{t.name} {side}<input class="input" autocomplete="off" maxlength="128" /></label>
+          <label>{t.settings} {side}<input class="input" autocomplete="off" maxlength="256" /></label>
+          <label>{t.reply} {side}<textarea class="input" rows="12" autocomplete="off"></textarea></label>
+        </article>
+      ))}
+    </div>
+    <p>{t.blindNote}</p>
+    <div class="row">
+      <button type="button" class="btn btn--primary btn--sm" data-review-manual disabled>{t.startReview}</button>
+      <span class="muted" data-review-hint>{t.needBoth}</span>
+    </div>
+  </div>
+  <div data-local hidden>
+    <p data-info>{t.info}</p>
+    <p data-cloud hidden>{t.offlineRates}</p>
+    <div class="row">
+      <button type="button" class="btn btn--secondary btn--sm" data-find>{t.find}</button>
+    </div>
+    <div class="pair">
+      {sides.map(side => <label>{t.model} {side}<select class="input" disabled></select></label>)}
+    </div>
+    <section data-budget hidden aria-labelledby="arena-cost">
+      <h3 id="arena-cost">{t.budget}</h3>
+      <div class="pair">
+        {sides.map(() => <div class="estimate"><strong></strong><p></p></div>)}
+      </div>
+      <strong role="status" data-total></strong>
+      <p data-reserve></p>
+      <p>{t.assumptions} {t.defaults}</p>
+      <details>
+        <summary>{t.rates}</summary>
+        <time datetime={PRICE_DATE}>{PRICE_DATE}</time>
+        {catalog.map(item => <p><a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a> · {item.input.toFixed(2)} / {item.output.toFixed(2)}</p>)}
+      </details>
+    </section>
+    <div data-permission hidden>
+      <p>{t.cloudInfo}</p>
+      <label><input type="checkbox" data-consent /> {t.consent}</label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" data-blind /> {t.blind}</label>
+      <button type="button" class="btn btn--primary btn--sm" data-run disabled>{t.run}</button>
+      <button type="button" class="btn btn--secondary btn--sm" data-stop hidden>{t.stop}</button>
+    </div>
+    <p role="status" data-progress></p>
+    <div data-comparison hidden>
+      <details><summary>{t.last}</summary><p class="text" data-sent></p></details>
+      <div class="pair">
+        {sides.map(() => (
+          <article>
+            <h3></h3>
+            <p class="muted" data-params></p>
+            <p role="status" data-state></p>
+            <p class="text" data-answer></p>
+            <p class="muted" data-counts></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+  <ArenaReview />
+  <p class="guide">{t.guide}</p>
+</section>
+<script>
+  import { initArena } from '../../scripts/arena';
+  initArena();
+</script>
+<style>
+  #arena {
+    background:var(--color-surface);
+    border:1px solid var(--color-rule);
+    border-radius:var(--radius-panel);
+    padding:clamp(1rem,3vw,2rem);
+    container-type:inline-size;
+    overflow-wrap:anywhere;
+    box-shadow:var(--shadow-card);
+  }
+  #arena, .pair, article, [data-manual], [data-local], [data-comparison] {
+    display:grid; gap:1rem; grid-template-columns:minmax(0,1fr); align-content:start;
+  }
+  #arena [hidden], #arena[hidden] {display:none}
+  .row {display:flex; gap:.5rem; flex-wrap:wrap; align-items:center}
+  .row label {margin-inline-end:auto}
+  .modes {border-top:1px solid var(--color-rule); padding-top:1rem}
+  .modes .btn {color:inherit; background:transparent; border:1px solid var(--color-rule)}
+  .modes [aria-pressed=true] {color:var(--color-link); border-color:currentColor; background:var(--color-accent-soft)}
+  article {border:1px solid var(--color-rule); border-radius:var(--radius-control); padding:1rem}
+  label, summary {font-weight:600; font-size:.9rem}
+  summary {cursor:pointer}
+  .input {width:100%; min-width:0; display:block; font-weight:400; margin-top:.3rem}
+  textarea {resize:vertical; line-height:1.55}
+  .text {white-space:pre-wrap}
+  .muted, .guide {font-size:.9rem}
+  [data-budget] {display:grid; gap:.8rem; background:var(--color-code-bg); padding:1rem; border-radius:var(--radius-control); font-size:.9rem}
+  .estimate {background:var(--color-surface); padding:.75rem; border-radius:var(--radius-control)}
+  [data-total] {font-size:1.05rem; font-variant-numeric:tabular-nums}
+  [data-permission] p {margin-bottom:.75rem}
+  .guide {border-inline-start:3px solid var(--color-link); padding-inline-start:1rem}
+  p:empty {display:none}
+  @container (min-width:38rem) {.pair {grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

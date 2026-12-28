@@ -1,8 +1,9 @@
+import { refreshFieldCount } from './text-fields';
 import {expandPlan,fromTemplate,maxSteps,nextWorkflow,previousWorkflow,startWorkflow,stepPrompt,template,type Workflow} from '../lib/workflow';
 import {limit,size,type Summary} from '../lib/context';
 import type tr from '../i18n/tr/context';
 import {localModels,modelCapacity,generateLocal} from '../lib/ollama';
-import {copyText} from './clipboard';
+import { copyWithNotice } from './clipboard';
 
 export function initWorkflow(root:HTMLElement,t:typeof tr,summary:()=>Summary,changed:()=>void,
   download:(name:string,text:string,type:string)=>void) {
@@ -24,6 +25,7 @@ export function initWorkflow(root:HTMLElement,t:typeof tr,summary:()=>Summary,ch
   q('insert').onclick = () => {
     if (!studyDemo || flow?.cursor!==0 || (reply.value && !confirm(t.confirm))) return;
     reply.value = q('demo').querySelector('p')!.textContent ?? '';
+    refreshFieldCount(reply);
     reply.dispatchEvent(new Event('input',{bubbles:true}));
     reply.focus();
   };
@@ -104,6 +106,7 @@ export function initWorkflow(root:HTMLElement,t:typeof tr,summary:()=>Summary,ch
         output+=result.output;
         q('usage').textContent = local.usage+' · '+input+' / '+output;
         step.output = reply.value = result.text;
+        refreshFieldCount(reply);
         if (!all || !result.complete) {
           changed();
           outline();
@@ -126,7 +129,7 @@ export function initWorkflow(root:HTMLElement,t:typeof tr,summary:()=>Summary,ch
     generation++;
     q('preview').hidden = true;
     preview.value = '';
-    q('count').textContent = q('copied').textContent = '';
+    q('count').textContent = '';
     q<HTMLButtonElement>('copy').disabled = false;
   }
   function outline() {
@@ -152,6 +155,7 @@ export function initWorkflow(root:HTMLElement,t:typeof tr,summary:()=>Summary,ch
     q('demo').hidden = !studyDemo || flow?.cursor!==0;
     outline();
     action.value = reply.value = budget.value = '';
+    refreshFieldCount(action);
     if (!flow) return;
     const {cursor,steps} = flow;
     const step = steps[cursor];
@@ -169,8 +173,10 @@ export function initWorkflow(root:HTMLElement,t:typeof tr,summary:()=>Summary,ch
     q('caption').textContent = step ? w.reply : w.result;
     reply.readOnly = !step;
     reply.value = (step ?? steps[steps.length-1]!).output;
+    refreshFieldCount(reply);
     if (step) {
       action.value = step.action;
+      refreshFieldCount(action);
       budget.value = String(step.budget);
       q('advance').textContent = cursor===steps.length-1 ? w.finish : w.advance;
     }
@@ -249,8 +255,7 @@ export function initWorkflow(root:HTMLElement,t:typeof tr,summary:()=>Summary,ch
     } catch { if (ticket===generation) q('count').textContent = t.error; }
   };
   q('copy').onclick = async()=>{
-    const ok = await copyText(preview.value);
-    q('copied').textContent = ok ? t.copied : t.failed;
+    const ok = await copyWithNotice(q('copy'), preview.value, t.copied, t.failed);
     if (!ok) preview.select();
   };
   q('advance').onclick = ()=>{

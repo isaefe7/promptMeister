@@ -1,9 +1,10 @@
+import { refreshFieldCount } from './text-fields';
 import { fields, emptySummary, extract, continuation, conversations, parseSession, size, limit, maxVersions, type Version, type Session } from '../lib/context';
 import { initContextNav } from './context-nav';
 import { initWorkflow } from './workflow';
 import { initProjects } from './projects';
 import { initSemantic } from './semantic-ui';
-import { copyText } from './clipboard';
+import { copyWithNotice } from './clipboard';
 import type tr from '../i18n/tr/context';
 
 function download(name: string, text: string, type: string) {
@@ -40,7 +41,10 @@ export function initContext() {
     return { workflow:workflow.get(), format:'prompt-meister/context-1', current:current(), plan:plan.checked, versions:history, budget:budget.valueAsNumber, style:format() };
   }
   const projects = initProjects(root,t,sessionData,restoreSession,resetDraft,summary=>{
-    for (const key of fields) area(key).value = summary[key];
+    for (const key of fields) {
+      area(key).value = summary[key];
+      refreshFieldCount(area(key));
+    }
     changed();
     projects.render();
   },()=>{ if (!source.value) window.removeEventListener('beforeunload',warn); });
@@ -76,7 +80,10 @@ export function initContext() {
   function load(v: Pick<Version, 'title' | 'summary'>) {
     changed();
     name.value = v.title;
-    for (const key of fields) area(key).value = v.summary[key];
+    for (const key of fields) {
+      area(key).value = v.summary[key];
+      refreshFieldCount(area(key));
+    }
     projects.render();
   }
   function refresh() {
@@ -91,6 +98,7 @@ export function initContext() {
     if (text.length > limit) { q('info').textContent = t.large; return; }
     if (source.value && !confirm(t.confirm)) return;
     source.value = text;
+    refreshFieldCount(source);
     if (title && !name.value) name.value = title;
     changed(false);
     if (size(current().summary)) q('info').textContent = t.stale;
@@ -107,6 +115,7 @@ export function initContext() {
     budget.value = '1500';
     style.value = 'markdown';
     source.value = '';
+    refreshFieldCount(source);
     load({ title:'', summary:emptySummary() });
     plan.checked = false;
     history = [];
@@ -119,6 +128,7 @@ export function initContext() {
   function restoreSession(session:Session) {
     workflow.restore(session.workflow);
     source.value = '';
+    refreshFieldCount(source);
     chats = [];
     chat.replaceChildren();
     q('picker').hidden = true;
@@ -138,6 +148,7 @@ export function initContext() {
       const module = upmSummary(text);
       if (before!==revision || (((source.value && source.value!==text) || size(current().summary)) && !confirm(t.confirm))) return;
       source.value = text;
+      refreshFieldCount(source);
       load({...module,title:name.value || module.title});
       q('info').textContent = t.upmLoaded;
     } catch { if (before===revision) q('info').textContent = t.upmBad; }
@@ -225,8 +236,7 @@ export function initContext() {
     } catch { q('count').textContent = t.error; }
   };
   q('copy').onclick = async () => {
-    const ok = await copyText(out.value);
-    q('copied').textContent = ok ? t.copied : t.failed;
+    const ok = await copyWithNotice(q('copy'), out.value, t.copied, t.failed);
     if (!ok) out.select();
   };
   q('upm').onclick = async()=>{

@@ -61,6 +61,7 @@ const lab: typeof labTr = {
     libraryCta: 'Explore the library',
     learnCta: 'Go to Learn packages',
   },
+  workspace: { info: 'Info', templates: 'Start from a template', edit: 'Edit', output: 'Prompt output' },
   starter: {
     label: 'Starting template',
     blankOption: 'Blank workspace (start from scratch)',
@@ -157,6 +158,7 @@ const lab: typeof labTr = {
       paste: { name: 'Split an existing prompt', hint: 'Paste it, split it, move it into the form' },
       adapt: { name: 'Adapt to a model', hint: 'Convert it to your model’s layout' },
       context: { name: 'Context manager', hint: 'Resume a previous chat' },
+      arena: { name: 'Arena', hint: 'Compare two model responses' },
       optimize: { name: 'Token optimiser', hint: 'Find repeats and split long text' },
       cost: { name: 'Tokens and cost', hint: 'Context window use and price' },
       saved: { name: 'My saved prompts', hint: 'Save, open and share' },

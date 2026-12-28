@@ -20,7 +20,7 @@
 
 Derleme tüm dizine açık sayfaların kanonik adreslerini, açıklamalarını, tek ana başlığını, JSON-LD verisini, iki yönlü dil bağlantılarını ve site haritasını doğrular. Özel hesap sayfaları site haritasında yer almamalıdır.
 
-GitHub üzerinde derlemeden sonra `npm run test:browser` çalışır. Yerelde Google Chrome yüklü olmalıdır. Playwright Core yerel derlemeyi ağ erişimi olmadan açar. Türkçe açık tema ve İngilizce koyu temada 320 piksel genişlikte Laboratuvar ve Topluluk sayfalarını denetler. Token paketi yalnızca maliyet bölümünde istenmeli, Topluluk derleyiciyi indirmemelidir. Klavye odağı, Escape ve axe-core kontrolleri manuel erişilebilirlik testlerinin bir bölümünü kapsar. Cloudflare derlemesi Chrome gerektirmez.
+GitHub üzerinde derlemeden sonra `npm run test:browser` çalışır. Yerelde Google Chrome yüklü olmalıdır. Playwright Core yerel derlemeyi ağ erişimi olmadan açar. Türkçe açık tema ve İngilizce koyu temada 320 piksel genişlikte Laboratuvar ve Topluluk sayfalarını denetler. Token paketi yalnızca sayım gerektiren araçlar açıldığında istenmeli, Topluluk derleyiciyi indirmemelidir. Klavye odağı, Escape ve axe-core kontrolleri manuel erişilebilirlik testlerinin bir bölümünü kapsar. Cloudflare derlemesi Chrome gerektirmez.
 
 ## Veritabanı geçmişi
 

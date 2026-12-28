@@ -45,8 +45,8 @@ const sections: Record<FeatureKey, Feature> = {
     points: [
       'Promptunuzu rol, bağlam, görev, örnekler, kısıtlar, çıktı formatı ve çıkış yolu parçalarına göre düzenlersiniz; kalite kontrol listesi eksik kalan parçaları anında gösterir.',
       "Prompt Kütüphanesi'ndeki herhangi bir promptu tek tıkla başlangıç şablonu olarak açıp kendi işinize uyarlayabilirsiniz.",
-      'Yazdıklarınız yalnızca tarayıcı sekmenizde işlenir, hiçbir sunucuya gönderilmez (giriş yapıp “Kaydet”e basarsanız hesabınıza kaydedilir); çalışmanızı kopyalayabilir ya da Markdown (.md) olarak indirebilirsiniz.',
-      "İleride rafine ettiğiniz promptu tek tıkla Arena'ya gönderip farklı modellerde deneyebileceksiniz (Arena bağlantısı yakında).",
+      'Taslağınızı kopyalayabilir, Markdown olarak indirebilir veya giriş yaparak hesabınıza kaydedebilirsiniz. Yerel çalıştırmayı başlatırsanız prompt bu bilgisayardaki Ollama’ya gönderilir.',
+      'Taslağınızı Arena’ya aktarıp iki modelin yanıtını karşılaştırabilirsiniz.',
       'Hazır bir promptunuz varsa yapıştırabilirsiniz: Laboratuvar her cümlenin hangi parçaya gittiğini renkle gösterir ve tek tıkla form alanlarına aktarır.',
       'Promptunuzu GPT, Claude, Gemini ya da açık modellerin en iyi okuduğu düzene uyarlayabilir, {{değişken}} değerlerini doldurabilir, token sayısını ve kendi sağlayıcı fiyatınızla maliyeti görebilirsiniz.',
     ],
@@ -56,14 +56,12 @@ const sections: Record<FeatureKey, Feature> = {
   arena: {
     anchor: 'arena',
     name: 'Arena',
-    status: 'soon',
-    summary:
-      'Aynı promptun farklı modellerdeki çıktılarını tek tıkla yan yana göreceğiniz bölüm. Amaç bir kazanan ilan etmek değil; işinize hangi yaklaşımın uyduğunu kendi gözünüzle görmeniz.',
+    status: 'preview',
+    summary: 'Aynı prompta verilen iki yanıtı Laboratuvar içinde yan yana inceleyin.',
     points: [
-      'Aynı prompt Claude, Gemini, GPT ve açık modellerde çalıştırılacak; hiçbiri öne çıkarılmayacak. Açık model, herkesin indirip kendi bilgisayarında çalıştırabileceği biçimde yayımlanan modeldir.',
-      "Paylaşılan her prompt Arena'ya bağlı olacak; bir promptun farklı modellerde nasıl sonuç verdiğini doğrudan kartından açabileceksiniz.",
-      'Her çıktının yanında model sürümü ve parametreler, yani yanıtı etkileyen ayarlar görünecek. Örneğin sıcaklık (temperature), yanıtın ne kadar değişken olacağını belirler.',
-      'Bir modele özgü ipuçları, genel ilkeden ayrı bir "Model notu" olarak verilecek.',
+      'İki yerel Ollama modelini aynı ayarlarla sırayla çalıştırın.',
+      'Diğer modellerden aldığınız yanıtları elle yapıştırabilirsiniz.',
+      'Yanıtları doğruluk, eksiksizlik ve istediğiniz biçime uyum açısından inceleyin.',
     ],
     audience:
       'Hangi modelin işine daha uygun olduğunu kendi promptuyla görmek isteyenler; ekibi için model seçen geliştiriciler ve şirket ekipleri.',
@@ -134,24 +132,11 @@ const evidence: Term[] = [
 ];
 
 const principles: Term[] = [
-  { term: 'Aynı prompt, aynı girdi', description: 'Her model birebir aynı prompt metnini ve aynı girdiyi alacak.' },
-  {
-    term: 'Eşdeğer parametreler',
-    description: 'Sıcaklık (temperature) gibi ayarlar modeller arasında eşdeğer tutulacak.',
-  },
-  {
-    term: 'Parametreler çıktının yanında',
-    description: 'Her çıktının hangi model sürümüyle ve hangi ayarlarla üretildiği hemen yanında yazacak.',
-  },
-  {
-    term: 'Görünür puanlama ölçütleri',
-    description: 'Alaka, doğruluk, eksiksizlik ve format uyumu gibi ölçütler puanlamadan önce açıklanacak.',
-  },
-  {
-    term: 'Tarafsız sunum',
-    description:
-      'Hiçbir model ya da sağlayıcı öne çıkarılmayacak. Modele özgü ipuçları ayrı bir "Model notu" olarak verilecek.',
-  },
+  { term: 'Aynı girdi', description: 'Yerel ve bulut karşılaştırmalarında iki model de aynı promptu alır.' },
+  { term: 'Ortak yanıt sınırı', description: 'İki modele aynı çıktı tokenı sınırı uygulanır. Yerel modellerde sıcaklık 0,2 olarak ayarlanır. Bulutta sağlayıcıların varsayılanları geçerlidir.' },
+  { term: 'Kör değerlendirme', description: 'Yanıtları rastgele sırada görebilirsiniz. Model adları ve ayarlar puanlamadan sonra açılır.' },
+  { term: 'Puanlama', description: 'Uygunluk, doğruluk, eksiksizlik ve biçim için ayrı ayrı 0, 1 veya 2 puan verin. Her yanıt en fazla 8 puan alır.' },
+  { term: 'Kişisel sonuç', description: 'Puanlarınız yalnızca bu turdaki yanıtları karşılaştırır. Pencereyi kapattığınızda silinir.' },
 ];
 
 const features = {
@@ -163,8 +148,8 @@ const features = {
   title: 'Özellikler',
   lead: "Prompt Meister, yapay zekâ (YZ) ile çalışırken istediğiniz sonucu almayı öğretmek için altı bölümden oluşacak. Prompt, YZ'ye bir iş yaptırmak için yazdığınız talimat metnidir; her bölüm bu metni daha iyi yazmanın bir adımını üstlenecek.",
   notice: {
-    title: 'Prompt Kütüphanesi, Öğren, Prompt Laboratuvarı ve Topluluk önizlemeleri yayında',
-    body: 'Arena ve Soru-Cevap geliştirme aşamasında; bu yüzden "Yakında" etiketi taşıyor. Aşağıda çalışan önizlemeleri ve diğer bölümlerin nasıl çalışmasını planladığımızı anlatıyoruz.',
+    title: 'Prompt Kütüphanesi, Öğren, Prompt Laboratuvarı, Arena ve Topluluk önizlemeleri yayında',
+    body: 'Aşağıda çalışan önizlemeleri ve geliştirme aşamasındaki Soru-Cevap bölümünü bulabilirsiniz.',
   },
   tocTitle: 'Bu sayfada',
   labels: {
@@ -173,6 +158,7 @@ const features = {
     audience: 'Kimin için?',
     libraryCta: 'Kütüphaneyi incele',
     learnCta: 'Öğren paketlerini incele',
+    arenaCta: 'Arena’yı aç',
     labCta: 'Laboratuvarı aç',
     communityCta: 'Paylaşılan promptları incele',
   },
@@ -209,7 +195,7 @@ const features = {
     anchor: 'adil-karsilastirma',
     tocLabel: 'Adil karşılaştırma',
     heading: "Arena'da adil karşılaştırma",
-    intro: 'Bir karşılaştırma ancak koşullar eşitse anlamlıdır. Arena şu ilkelerle çalışacak:',
+    intro: 'Bir karşılaştırma ancak koşullar eşitse anlamlıdır. Arena’da karşılaştırma ve puanlama şu şekilde çalışır.',
     principles,
   },
 };

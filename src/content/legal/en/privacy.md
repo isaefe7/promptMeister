@@ -100,6 +100,10 @@ When you write to us, the email service you use also processes your message. Tha
 
 The optional Ollama connection contacts 127.0.0.1:11434 on this computer when you request local models. Starting a run sends the goal, constraints, decisions, current task and previous reply to that local service. With autosave enabled, replies are included in the project file.
 
+Manual responses in Arena stay in this tab. Model discovery contacts the same local Ollama address. Starting a comparison sends your prompt to the two selected local models. Arena does not save local inputs or responses.
+
+When cloud access is enabled, confirming and submitting sends the prompt through Cloudflare to the two providers you select (OpenAI, Google or Anthropic). Their own retention terms apply. Prompt Meister does not store comparison text in its database. Supabase verifies your session and stores your account ID, usage date, count and last request time to enforce limits. Deleting your account deletes the counter.
+
 When you start the optional semantic summary in Context manager, your browser downloads MiniLM files from Hugging Face and its file delivery services. They receive your IP address and standard connection information. The files may remain in the browser HTTP cache. The download request excludes your chat text. Analysis takes place on your device.
 
 What you write in the Lab is processed in your browser. If you log in and press "Save", the title, form fields, variable values (except those you mark sensitive) and your model choice are saved to your account so that they can be shown to you again (Article 5(2)(c) KVKK, Article 6(1)(b) GDPR). Saved prompts are kept on Supabase servers in Ireland (Article 9 KVKK); only you can see them, and they are not analysed or used for model training without your explicit consent. You can remove them with "Delete" or by deleting your account. Do not put personal data, passwords or API keys in your prompts.
@@ -110,7 +114,7 @@ If you press "Share to Community" on a saved prompt, its title and form fields a
 
 ## Future features
 
-The Arena (comparing the outputs of the same prompt from different AI models side by side) and the Community features other than sharing and version history (contribution suggestions, profiles) are not yet available. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
+The Community features other than sharing and version history (contribution suggestions, profiles) are not yet available. These features may require new data to be processed, in addition to the account data described above, such as profile and portfolio content, the prompts you write and interaction data. We will update this notice before those features go live and, where required, ask for your explicit consent.
 
 The principle we commit to today is this: the prompts you write and your interaction data will not be analysed, used for model training or licensed without your explicit consent.
 

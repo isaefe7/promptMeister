@@ -60,6 +60,7 @@ const lab = {
     libraryCta: 'Kütüphaneyi incele',
     learnCta: 'Öğren paketlerine git',
   },
+  workspace: { info: 'Bilgi', templates: 'Şablondan başla', edit: 'Düzenle', output: 'Prompt çıktısı' },
   starter: {
     label: 'Başlangıç şablonu',
     blankOption: 'Boş çalışma alanı (sıfırdan kur)',
@@ -156,6 +157,7 @@ const lab = {
       paste: { name: 'Hazır promptu ayrıştır', hint: 'Yapıştırın, parçalara ayırıp forma aktarın' },
       adapt: { name: 'Modele uyarla', hint: 'Seçtiğiniz modelin düzenine çevirin' },
       context: { name: 'Bağlam yöneticisi', hint: 'Kaldığın yerden devam et' },
+      arena: { name: 'Arena', hint: 'İki modelin yanıtını karşılaştırın' },
       optimize: { name: 'Token optimizasyonu', hint: 'Tekrarları bulun, uzun metni bölün' },
       cost: { name: 'Token ve maliyet', hint: 'Bağlam doluluğu ve fiyat hesabı' },
       saved: { name: 'Kayıtlı promptlarım', hint: 'Kaydedin, açın, paylaşın' },

@@ -6,8 +6,10 @@
   "name": "promptmeister",
   "compatibility_date": "2026-11-23",
   "compatibility_flags": ["global_fetch_strictly_public"],
-  // Static output of `npm run build`; no Worker script, Cloudflare serves the files directly.
+  "main": "worker/arena.ts",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/arena/*"],
     "directory": "./dist",
     // Unknown URLs get dist/404.html with a 404 status.
     "not_found_handling": "404-page"

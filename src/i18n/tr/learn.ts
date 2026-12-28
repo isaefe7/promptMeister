@@ -11,6 +11,15 @@ const learn = {
     body: 'Bu önizleme, YZ okuryazarlığının temel omurgasını oluşturan ilk dört paketi içerir. Paketleri sırayla okuyabilir, her paketin sonundaki karşılaştırma ve alıştırmayla öğrendiklerinizi hemen sınayabilirsiniz.',
   },
   list: {
+    intro: 'İlk paketle başlayın veya öğrenmek istediğiniz adımı seçin.',
+    targets: 'Hedefler ve teknikler',
+    about: 'Öğrenme yolu hakkında',
+    summaries: {
+      'yz-nasil-yanit-uretir': 'YZ’nin neden bilgi uydurabildiğini öğrenin ve yanıtı bir kaynağa dayandırmayı deneyin.',
+      'prompt-anatomisi': 'Rol, bağlam ve görev gibi altı parçayı birleştirerek tekrar kullanabileceğiniz bir prompt yazın.',
+      'ornekle-yonlendirme-ve-cikti-kontrolu': 'Örneklerle istediğiniz biçimi gösterin ve yanıtı tablo ya da JSON olarak alın.',
+      'akil-yurutme-degerlendirme-ve-guvenlik': 'Bir görevi adımlara bölün, sonucu ölçütlerle sınayın ve metne gizlenmiş komutları ayırt edin.',
+    },
     heading: 'Öğrenme yolu',
     packageNumber: (order: string) => `Paket ${order}`,
     objectivesLabel: 'Bu pakette',

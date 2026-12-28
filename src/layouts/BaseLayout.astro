@@ -2,6 +2,7 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+import '../styles/text-fields.css';
 import HeadMeta from '../components/layout/HeadMeta.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
@@ -71,6 +72,18 @@ const hreflang = noindex ? {} : exact;
     />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // A browser may skip the outgoing snapshot even on a same-origin navigation.
+      window.addEventListener('pagereveal', (event) => {
+        if (event.viewTransition || !document.referrer || document.documentElement.dataset.motion === 'reduce') return;
+        if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+        const previous = new URL(document.referrer);
+        if (previous.origin !== location.origin || previous.pathname === location.pathname) return;
+        if (performance.getEntriesByType('navigation')[0]?.type === 'reload') return;
+        document.getElementById('main-content')?.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 220, easing: 'ease-in-out' },
+        );
+      });
       // Apply stored visual and accessibility preferences before first paint.
       // Keep keys in sync with THEME_KEY, CONTRAST_KEY, TAB_SIZE_KEY, MOTION_KEY in src/scripts/theme.ts.
       try {
@@ -113,5 +126,10 @@ const hreflang = noindex ? {} : exact;
       <slot />
     </main>
     <SiteFooter />
+    <span class="visually-hidden" role="status" data-copy-announcement></span>
+    <script>
+      import { enhanceFields } from '../scripts/text-fields';
+      enhanceFields(document);
+    </script>
   </body>
 </html>

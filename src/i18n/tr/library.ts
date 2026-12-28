@@ -15,6 +15,8 @@ const library = {
       '"Test edildi" rozetini taşıyan promptlar kayıtlı kanıtla test edildi; diğerleri henüz test edilmedi. Her testin modeli ve sürümü, parametreleri, tarihi, gönderilen prompt, tüm çıktıları ve sonucu prompt sayfasında görünür.',
   },
   filters: {
+    guide: 'Başlangıç önerileri ve teknik sözlüğü',
+    advanced: 'Teknik ve sıralama',
     formLabel: 'Promptları arayın ve süzün',
     search: 'Ara',
     searchHint: 'Başlıkta, açıklamada ve etiketlerde arar. Türkçe karakter yazmanız gerekmez.',
@@ -24,7 +26,7 @@ const library = {
     useCase: 'Kullanım alanı',
     allUseCases: 'Tüm alanlar',
     level: 'Seviye',
-    allLevels: 'Tüm seviyeler',
+    allLevels: 'Tümü',
     sort: 'Sıralama',
     sortLevel: 'Seviyeye göre',
     sortTitle: "A'dan Z'ye",
@@ -68,6 +70,7 @@ const library = {
         'Kopyalamadan önce süslü parantez içinde kalan değişken olup olmadığını kontrol edin.',
       transfer: 'Doldurduğum haliyle yeni sekmede aç',
       transferError: 'Aktarım tamamlanamadı. Yeni sekmelere izin verip tekrar deneyin.',
+      openInArena: 'Arena’da karşılaştır',
       openInLab: 'Şablonu Laboratuvar’da aç',
     },
     why: {

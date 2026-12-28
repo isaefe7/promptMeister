@@ -100,6 +100,10 @@ Bize yazdığınızda sizin kullandığınız e-posta hizmeti de mesajınızı i
 
 İş akışındaki Ollama bağlantısı isteğe bağlıdır. Yerel modelleri aradığınızda tarayıcı bu bilgisayardaki 127.0.0.1:11434 adresine bağlanır. Çalıştırmayı başlattığınızda hedef, kısıtlar, kararlar, adımın görevi ve önceki yanıt yerel Ollama hizmetine gönderilir. Otomatik kayıt açıksa yanıtlar proje dosyasına eklenir.
 
+Arena’da elle girilen yanıtlar sekmede kalır. Yerel modelleri aradığınızda aynı Ollama adresine bağlanılır. Karşılaştırmayı başlattığınızda prompt seçtiğiniz iki yerel modele gönderilir. Arena yerel girdileri ve yanıtları kaydetmez.
+
+Bulut bağlantısı etkin olduğunda, onay verip gönderdiğiniz prompt Cloudflare üzerinden seçtiğiniz iki sağlayıcıya (OpenAI, Google veya Anthropic) iletilir. Sağlayıcıların kendi saklama koşulları geçerlidir. Prompt Meister karşılaştırma metinlerini veritabanında saklamaz. Supabase oturumu doğrular ve kullanım sınırı için hesap kimliğini, kullanım gününü, sayacı ve son istek zamanını tutar. Hesap silinince sayaç da silinir.
+
 Bağlam yöneticisinde isteğe bağlı anlamsal özeti başlattığınızda tarayıcınız Hugging Face ve dosya dağıtım hizmetlerinden MiniLM dosyalarını indirir. Bu hizmetler IP adresinizi ve standart bağlantı bilgilerinizi görür. Dosyalar tarayıcının HTTP önbelleğinde kalabilir. Sohbet metniniz model indirme isteğine eklenmez. Analiz cihazınızda yapılır.
 
 Laboratuvar'da yazdıklarınız tarayıcınızda işlenir. Giriş yapıp "Kaydet"e basarsanız başlık, form alanları, değişken değerleri (hassas işaretlediğiniz değerler hariç) ve model seçiminiz, size yeniden gösterilmek amacıyla hesabınıza kaydedilir (KVKK m.5/2-(c), GDPR m.6/1-(b)). Kayıtlar Supabase'in İrlanda'daki sunucularında tutulur (KVKK m.9); yalnızca siz görürsünüz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz. "Sil" düğmesiyle ya da hesabınızı silerek kaldırabilirsiniz. Promptlarınıza kişisel veri, parola ya da API anahtarı yazmayın.
@@ -110,7 +114,7 @@ Kayıtlı bir promptta "Toplulukta paylaş"a basarsanız kaydın o anki başlı�
 
 ## Gelecekteki özellikler
 
-Arena (aynı promptun farklı YZ modellerindeki çıktılarını yan yana karşılaştırma) ile Topluluk'un paylaşım ve sürüm geçmişi dışındaki özellikleri (katkı önerileri, profiller) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
+Topluluk'un paylaşım ve sürüm geçmişi dışındaki özellikleri (katkı önerileri, profiller) henüz yayında değildir. Bu özellikler, yukarıda anlatılan hesap verilerine ek olarak profil ve portfolyo içeriği, yazdığınız promptlar ve etkileşim verileri gibi yeni verilerin işlenmesini gerektirebilir. Bu metni, söz konusu özellikler yayına girmeden önce güncelleyeceğiz ve gereken durumlarda açık rızanızı isteyeceğiz.
 
 Bugünden taahhüt ettiğimiz ilke şudur: yazdığınız promptlar ve etkileşim verileriniz, açık rızanız olmadan analiz edilmez, model eğitiminde kullanılmaz ve lisanslanmaz.
 

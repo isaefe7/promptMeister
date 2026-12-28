@@ -52,7 +52,6 @@ const requested = catalog(locale).map(({id,title,steps,budget})=>({id,title,step
       <div id="wf-preview" hidden>
         <label>{w.prompt}<textarea readonly class="input" rows="8" id="wf-prompt"></textarea></label>
         <button type="button" class="btn btn--secondary btn--sm" id="wf-copy">{t.copy}</button>
-        <output id="wf-copied"></output>
       </div>
     </div>
     <details id="wf-local">

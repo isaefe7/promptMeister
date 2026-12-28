@@ -196,6 +196,7 @@ export function initAccountDrawer(): void {
     }
     toggle.setAttribute('aria-expanded', String(open));
     root.toggleAttribute('data-open', open);
+    drawer.inert = !open;
     drawer.hidden = !open;
     if (drawerBackdrop) drawerBackdrop.hidden = !open;
     if (open) {
@@ -204,6 +205,7 @@ export function initAccountDrawer(): void {
       document.dispatchEvent(new CustomEvent(DISCLOSURE_EVENT, { detail: NAME }));
       syncScrollAndInert();
       window.requestAnimationFrame(() => {
+        if (!isDrawerOpen()) return;
         (drawerClose ?? drawer.querySelector<HTMLElement>(FOCUSABLE))?.focus();
       });
     } else {

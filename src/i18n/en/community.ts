@@ -45,6 +45,7 @@ const community: typeof tr = {
     show: 'Show the prompt',
     copy: 'Copy',
     copied: 'Copied',
+    openInArena: 'Compare in Arena',
     openInLab: 'Open in the Lab',
     report: 'Something wrong? Write to support@prompt-meister.com.',
   },

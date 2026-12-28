@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "build": "npm test && astro check && astro build && node scripts/verify-dist.mjs && node scripts/verify-seo.mjs",
     "test:browser": "node scripts/browser-check.mjs",
+    "preview:worker": "wrangler dev --local --ip 127.0.0.1 --port 8787",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
@@ -38,6 +39,7 @@
     "playwright-core": "1.66.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2",
+    "wrangler": "4.176.0",
     "yaml": "^2.9.1"
   }
 }

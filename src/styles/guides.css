@@ -33,7 +33,7 @@
 .g-tour>li>span {font:600 1rem/1.8 var(--font-mono)}
 .g-filters {align-items:end;gap:1rem;margin-bottom:1.2rem}
 .g-filters label {min-width:0;flex:1 1 12rem;font-size:.875rem;font-weight:600}
-.g-filters label:first-child {flex:2 1 18rem}
+.g-filters > div:first-child {min-width:0;flex:2 1 18rem}
 .g-filters .input {width:100%;margin-top:.35rem;font-weight:400}
 .g-library output,.g-meta,.g-note {font-size:.92rem;color:var(--color-ink-nav)}
 .g-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1.2rem;margin-block:1rem 2rem;align-items:start}

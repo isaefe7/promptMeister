@@ -80,7 +80,7 @@ const profiles = listProfiles();
         <button type="button" class="btn btn--on-dark btn--sm" data-lab-x-copy disabled>{x.adapt.copy}</button>
         <button type="button" class="btn btn--on-dark btn--sm" data-lab-x-download disabled>{x.adapt.download}</button>
         <button type="button" class="btn btn--on-dark btn--sm" data-lab-x-download-upm disabled>{x.adapt.downloadUpm}</button>
-        <span class="lab-x-out__status" role="status" data-lab-x-copy-status></span>
+        <button type="button" class="btn btn--on-dark btn--sm" data-to-arena="adapt">Arena →</button>
       </div>
     </div>
   </section>
@@ -349,11 +349,6 @@ const profiles = listProfiles();
     background-color: var(--color-surface);
   }
 
-  .lab-x-out__status {
-    font-size: var(--step--1);
-    font-weight: 600;
-    color: var(--color-success);
-  }
 
   .lab-x-table-wrap {
     max-width: 28rem;

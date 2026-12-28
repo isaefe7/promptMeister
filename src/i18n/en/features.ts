@@ -44,10 +44,10 @@ const sections: Record<FeatureKey, Feature> = {
     points: [
       'You edit your prompt part by part — role, context, task, examples, constraints, output format and exit path — while the checklist highlights missing pieces straight away.',
       'You can open any template from the Prompt Library in one click as a starting point and adapt it to your own task.',
-      'Everything you type stays in your browser tab and is never sent to a server (unless you log in and press “Save”, which saves it to your account); copy your finished prompt or export it as Markdown (.md).',
+      'Copy your draft, export it as Markdown, or sign in to save it to your account. Optional local runs send the prompt to Ollama on this computer.',
       'If you already have a prompt, paste it: the Lab shows in colour which part each sentence went to and moves it into the form fields in one click.',
       'You can adapt your prompt to the layout GPT, Claude, Gemini or open models read best, fill in its {{variable}} values, and see the token count and the cost with your own provider’s prices.',
-      'In a future update, you will be able to send your refined prompt straight to the Arena to compare models (Arena link coming soon).',
+      'Send your draft to Arena to compare two model responses.',
     ],
     audience:
       'People who want to adapt a ready-made prompt to their own situation and spend less time and fewer credits on trial and error.',
@@ -55,14 +55,12 @@ const sections: Record<FeatureKey, Feature> = {
   arena: {
     anchor: 'arena',
     name: 'Arena',
-    status: 'soon',
-    summary:
-      'The section where you will see the outputs of the same prompt from different models side by side, in one click. The aim is not to declare a winner but to let you see for yourself which approach suits your task.',
+    status: 'preview',
+    summary: 'Compare two responses to the same prompt side by side in Prompt Lab.',
     points: [
-      'The same prompt will be run on Claude, Gemini, GPT and open models, with none given prominence. An open model is one released so that anyone can download it and run it on their own computer.',
-      'Every shared prompt will be linked to the Arena; you will be able to see how a prompt performs on different models straight from its card.',
-      'Next to each output, the model version and the parameters, meaning the settings that affect the answer, will be shown. For example, temperature controls how much the answer varies.',
-      'Model-specific tips will be given separately from the general principle, as a “Model note”.',
+      'Run two local Ollama models in sequence with matching settings.',
+      'You can also paste responses from other models.',
+      'Check accuracy, completeness and adherence to your requested format.',
     ],
     audience:
       'People who want to see, with their own prompt, which model suits their work better; developers and company teams choosing a model.',
@@ -133,24 +131,11 @@ const evidence: Term[] = [
 ];
 
 const principles: Term[] = [
-  { term: 'Same prompt, same input', description: 'Every model will receive exactly the same prompt text and the same input.' },
-  {
-    term: 'Equivalent parameters',
-    description: 'Settings such as temperature will be kept equivalent across models.',
-  },
-  {
-    term: 'Parameters next to the output',
-    description: 'Each output will show, right beside it, which model version and which settings produced it.',
-  },
-  {
-    term: 'Visible scoring criteria',
-    description: 'Criteria such as relevance, accuracy, completeness and format compliance will be explained before scoring.',
-  },
-  {
-    term: 'Neutral presentation',
-    description:
-      'No model or provider will be given prominence. Model-specific tips will be given separately as a “Model note”.',
-  },
+  { term: 'Same input', description: 'Both models receive the same prompt in local and cloud comparisons.' },
+  { term: 'Shared output limit', description: 'Both models get the same output token limit. Local models use a temperature of 0.2. Cloud providers use their defaults.' },
+  { term: 'Blind review', description: 'You can read responses in random order. Reveal model names and settings after scoring.' },
+  { term: 'Scoring', description: 'Give 0, 1 or 2 points each for relevance, accuracy, completeness and format. Each response can earn up to 8 points.' },
+  { term: 'Personal results', description: 'Your scores apply only to the responses in this round. Closing the review clears them.' },
 ];
 
 const features = {
@@ -162,8 +147,8 @@ const features = {
   title: 'Features',
   lead: 'Prompt Meister will have six sections that help you learn how to get the result you want when working with artificial intelligence (AI). A prompt is the instruction text you write to get AI to do a task; each section will take on one step towards writing that text better.',
   notice: {
-    title: 'The Prompt Library, Learn, Prompt Lab and Community previews are live',
-    body: 'Arena and Q&A are in development, which is why they carry the “Coming soon” label. Below, we describe the live previews and how we plan the remaining sections to work.',
+    title: 'The Prompt Library, Learn, Prompt Lab, Arena and Community previews are live',
+    body: 'Explore the live previews and our plans for Q&A.',
   },
   tocTitle: 'On this page',
   labels: {
@@ -172,6 +157,7 @@ const features = {
     audience: 'Who is it for?',
     libraryCta: 'Explore the library',
     learnCta: 'Explore Learn packages',
+    arenaCta: 'Open Arena',
     labCta: 'Open Prompt Lab',
     communityCta: 'Browse shared prompts',
   },
@@ -208,7 +194,7 @@ const features = {
     anchor: 'fair-comparison',
     tocLabel: 'Fair comparison',
     heading: 'Fair comparison in the Arena',
-    intro: 'A comparison is only meaningful when the conditions are equal. The Arena will work to these principles:',
+    intro: 'A comparison is only meaningful when the conditions are equal. Here is how Arena handles comparisons and scoring.',
     principles,
   },
 };

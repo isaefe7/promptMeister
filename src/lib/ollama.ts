@@ -1,3 +1,4 @@
+export const LOCAL_TEMPERATURE = 0.2;
 const origin = 'http://127.0.0.1:11434/api/';
 type Json = Record<string, unknown>;
 const local = (name:string)=>!!name && !/cloud/i.test(name);
@@ -34,7 +35,7 @@ export async function modelCapacity(model:string,signal:AbortSignal) {
 export async function generateLocal(model:string,prompt:string,capacity:number,output:number,signal:AbortSignal) {
   if (!local(model) || !Number.isInteger(output) || output<32 || output>2048) throw Error('unsupported');
   const data = await request('generate',signal,{model,prompt,stream:false,keep_alive:'2m',
-    options:{num_ctx:capacity,num_predict:output,temperature:0.2}});
+    options:{num_ctx:capacity,num_predict:output,temperature:LOCAL_TEMPERATURE}});
   if (data.done!==true || typeof data.response!=='string' || !data.response.trim()) throw Error('empty');
   if (data.response.length>20000) throw Error('large');
   return {text:data.response.trim(),complete:data.done_reason==='stop',

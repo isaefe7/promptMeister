@@ -69,7 +69,7 @@ const entries = catalog(lang);
     </article>}
     {page==='workflows' && <section class="g-library" aria-label={current.title} data-catalog data-lang={lang}>
       <div class="g-filters js-only">
-        <label>{d.search}<input class="input" type="search" placeholder={d.placeholder} data-query /></label>
+        <div><label for="guide-search">{d.search}</label><input id="guide-search" class="input" type="search" placeholder={d.placeholder} data-query /></div>
         <label>{d.category}<select class="input" data-topic><option value="">{d.all}</option>{d.categories.map((category,i)=><option value={i}>{category}</option>)}</select></label>
         <button class="btn btn--ghost btn--sm" type="button" data-reset>{d.clear}</button>
       </div>

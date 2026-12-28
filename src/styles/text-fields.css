@@ -1,0 +1,232 @@
+/* Selected gallery styles: Studio, Editor, Light ring and Underline. */
+:root {
+  --writing-soft: light-dark(#f2f3f6, #28282c);
+  --writing-muted: light-dark(#61616a, #b0b0b9);
+}
+.field, .writing-line, .writing-box { min-width: 0; }
+.writing-line, .writing-box {
+  display: block;
+  position: relative;
+  width: 100%;
+  color: var(--color-ink);
+  font-weight: 400;
+}
+.field:has(> .writing-editor) > .field__hint { order: 1; }
+.writing-line {
+  container-type: inline-size;
+}
+.writing-line svg, .writing-box svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  pointer-events: none;
+}
+.writing-line > svg {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: .875rem;
+  transform: translateY(-50%);
+  color: var(--writing-muted);
+}
+.writing-line > input.input, input.input.status-modal__input {
+  min-height: 3.125rem;
+  margin: 0;
+  border-radius: 13px;
+  padding-inline: 2.4rem .875rem;
+  caret-color: var(--color-link);
+  font-size: 1rem;
+  line-height: 1.58;
+}
+input.input.status-modal__input { padding-inline-start: .875rem; }
+label > .writing-line, .g-filters .writing-line { margin-block-start: .35rem; }
+.writing-line:focus-within > svg, .field:focus-within > .field__label { color: var(--color-link); }
+.writing-line .input::placeholder, .writing-box .input::placeholder { color: var(--writing-muted); }
+.writing-line > input.input:focus-visible, .writing-dialog .input:focus-visible {
+  border-color: var(--color-focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.writing-line:has(.writing-action) > input.input { padding-inline-end: 3rem; }
+.writing-line > .writing-action, .writing-unit {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  inset-inline-end: .375rem;
+}
+.writing-line > input[type=number] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.writing-unit {
+  color: var(--writing-muted);
+  pointer-events: none;
+  inset-inline-end: .75rem;
+  font: 0.75rem var(--font-mono);
+}
+.writing-line:has(.writing-unit) > input.input { padding-inline-end: 4rem; }
+.writing-line:has(.writing-limit):focus-within > input.input { padding-inline-end: 5rem; }
+.writing-line:not(:focus-within) .writing-limit { display: none; }
+.input-counted .writing-line > input.input { padding-inline-end: 6rem; }
+.input-counted:has(.writing-line) > .char-counter {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-weight: 400;
+}
+.writing-action {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--writing-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.writing-action:is(:hover,:focus-visible,[aria-pressed=true]) {
+  color: var(--color-link);
+  background: var(--color-accent-soft);
+}
+.writing-search-label { display: flex; gap: .4rem; align-items: center; }
+.writing-search-label svg { width: 1rem; height: 1rem; color: var(--writing-muted); }
+.library__search-box:has(.writing-search) .library__search-icon,
+.community__search-box:has(.writing-search) .community__search-icon { display: none; }
+.writing-line.writing-search > input.input {
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  padding-inline-start: 1.125rem;
+  background: linear-gradient(var(--color-surface),var(--color-surface)) padding-box,
+    linear-gradient(110deg,light-dark(#307dc8,#73b9ff),light-dark(#7276c2,#9397e7),light-dark(#337dad,#6cb6ef)) border-box;
+  box-shadow: 0 3px 12px #0071e31a, 0 6px 22px #605df009;
+}
+.writing-search > input::-webkit-search-cancel-button { appearance: none; }
+.writing-search > input:placeholder-shown + button { visibility: hidden; }
+.writing-line.writing-search > input.input:focus {
+  outline: 2px solid var(--color-focus);
+  box-shadow: 0 0 0 4px #0071e329, 0 7px 18px #0071e31c;
+}
+.auth-otp .field__label {
+  text-transform: uppercase;
+  font-size: .75rem;
+  letter-spacing: .05em;
+  color: var(--writing-muted);
+}
+.auth-otp input.input[data-otp-input] {
+  border: none;
+  border-bottom: 2px solid var(--color-input-border);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+  font: 600 1.45rem/1.5 var(--font-mono);
+  letter-spacing: .35em;
+  caret-color: var(--color-link);
+}
+.auth-otp input.input[data-otp-input]:focus {
+  border-color: var(--color-focus);
+  box-shadow: 0 1px 0 var(--color-focus);
+  outline: none;
+}
+.auth-otp input.input[data-otp-input][aria-invalid=true] { border-color: var(--color-error); }
+
+.writing-box {
+  --writing-font: var(--font-sans);
+  background: var(--color-field);
+  border: 1px solid var(--color-input-border);
+  border-radius: 13px;
+  overflow: hidden;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+.writing-box.writing-editor {
+  --writing-font: var(--font-mono);
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / .035);
+}
+.writing-caption {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding-inline-start: .85rem;
+  background: var(--writing-soft);
+  border-bottom: 1px solid var(--color-rule);
+}
+.writing-caption > svg { width: 1rem; height: 1rem; color: var(--color-link); }
+.writing-box .writing-caption > label {
+  flex: 1;
+  margin: 0;
+  padding: .6rem .75rem .6rem 0;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: text;
+}
+.writing-box textarea.input:not([readonly]) {
+  display: block;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  outline: none;
+  font: 400 1rem/1.58 var(--writing-font);
+  caret-color: var(--color-link);
+  padding: .75rem .875rem;
+  resize: vertical;
+  min-height: 6rem;
+  width: 100%;
+}
+.writing-editor textarea.input:not([readonly]) { font-size: .875rem; line-height: 1.65; }
+.writing-box:focus-within {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.writing-box:has(textarea:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.writing-box:has(.is-dragging) { border: 2px dashed var(--color-focus); background: var(--color-accent-soft); }
+.writing-box:has([aria-invalid=true]) { border: 2px solid var(--color-error); }
+.writing-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: .16rem .6rem .16rem .4rem;
+  gap: .125rem;
+  font: 400 .75rem/1.45 var(--font-mono);
+  color: var(--writing-muted);
+}
+.writing-tools svg { width: 1rem; height: 1rem; }
+.writing-editor .writing-tools { border-top: 1px solid var(--color-rule); }
+.writing-tools > :last-child {
+  position: static;
+  margin: 0 0 0 auto;
+  border: none;
+  padding: 0;
+  font: inherit;
+  background: none;
+}
+.writing-dialog {
+  margin: auto;
+  width: min(46rem,94vw);
+  max-height: 92dvh;
+  padding: clamp(1rem,3vw,1.5rem);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.writing-dialog::backdrop { background: rgb(0 0 0 / .42); backdrop-filter: blur(4px); }
+.writing-dialog h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.writing-dialog textarea.input { height: 50dvh; margin-block: 1rem; font: 1rem/1.6 var(--font-mono); }
+.writing-dialog > div { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.writing-dialog > div > span { margin-inline-end: auto; color: var(--writing-muted); font: .8125rem var(--font-mono); }
+@container (max-width: 15rem) {
+  .writing-line:has(.writing-limit):focus-within > input.input { padding-inline-end: .625rem; }
+  .writing-line > .writing-unit { display: none; }
+  .writing-line:has(.writing-unit) > input.input { padding-inline-end: .625rem; }
+}
+@media (max-width: 48rem) {
+  .writing-editor textarea.input:not([readonly]) { font-size: 1rem; }
+}
+@media (forced-colors: active) {
+  .writing-line.writing-search > input.input { border-color: FieldText; }
+  .auth-otp input.input[data-otp-input]:focus { outline: 2px solid Highlight; }
+}

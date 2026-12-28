@@ -79,6 +79,11 @@ const communityPath = pathTo('community', locale);
                 <Button href={communityPath} icon="arrow-right" iconPosition="end">{f.labels.communityCta}</Button>
               </p>
             )}
+            {feature.key === 'arena' && (
+              <p class="feature-action">
+                <Button href={labPath + '#arena'} icon="arrow-right" iconPosition="end">{f.labels.arenaCta}</Button>
+              </p>
+            )}
             {feature.key === 'lab' && (
               <p class="feature-action">
                 <Button href={labPath} icon="arrow-right" iconPosition="end">{f.labels.labCta}</Button>

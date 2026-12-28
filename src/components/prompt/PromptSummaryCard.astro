@@ -64,6 +64,9 @@ const searchText = normalizeForSearch(
     border-radius: var(--radius-panel);
     background-color: var(--card-bg, var(--color-surface));
     box-shadow: var(--shadow-card);
+  }
+
+  .prompt-card:not(.card-lift) {
     transition:
       border-color var(--duration-base) var(--ease-out),
       box-shadow var(--duration-base) var(--ease-out),
@@ -71,12 +74,12 @@ const searchText = normalizeForSearch(
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .prompt-card:hover {
+    .prompt-card:not(.card-lift):hover {
       transform: translateY(-2px);
     }
   }
 
-  .prompt-card:hover {
+  .prompt-card:not(.card-lift):hover {
     border-color: var(--color-rule-strong);
     box-shadow: var(--shadow-card-hover);
   }
@@ -102,6 +105,7 @@ const searchText = normalizeForSearch(
   }
 
   .prompt-card:hover .prompt-card__link,
+  .prompt-card.card-lift:has(:focus-visible) .prompt-card__link,
   .prompt-card__link:hover {
     color: var(--color-link);
     text-decoration: none;

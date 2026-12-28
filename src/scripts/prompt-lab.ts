@@ -1,3 +1,4 @@
+import { enhanceFields } from './text-fields';
 /**
  * Browser logic for Prompt Laboratuvarı (src/views/PromptLabView.astro).
  * - Runs strictly in memory in the browser tab: no server calls, no cookies, no localStorage.
@@ -183,6 +184,7 @@ function setupLab(root: HTMLElement) {
 
     row.append(inWrap, outWrap, actions);
     examplesContainer.append(row);
+    enhanceFields(row);
     renumberExamples();
   };
 

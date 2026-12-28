@@ -1,5 +1,6 @@
+import { refreshFieldCount } from './text-fields';
 import { MAX_TEXT, MODELS, cost, optimise, plan, splitToBudget, type Counter } from '../lib/optimizer';
-import { copyText } from './clipboard';
+import { copyWithNotice } from './clipboard';
 import type tr from '../i18n/tr/optimizer';
 
 function save(name: string, text: string) {
@@ -40,7 +41,6 @@ export function initOptimizer() {
     part.value = '';
     q('parts').hidden = true;
     put('part-label', '');
-    put('part-status', '');
   }
 
   const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -57,7 +57,6 @@ export function initOptimizer() {
     output.value = '';
     q('repeats').replaceChildren();
     put('message', '');
-    put('copy-status', '');
     resetParts();
   }
 
@@ -140,6 +139,7 @@ export function initOptimizer() {
     if (source.value && text !== source.value && !confirm(t.replace)) return;
     invalidate();
     source.value = text;
+    refreshFieldCount(source);
     source.setSelectionRange(0, 0);
     source.scrollTop = 0;
     guardSource();
@@ -206,11 +206,10 @@ export function initOptimizer() {
   };
   for (const key of ['window', 'reserve', 'history']) input(key).oninput = () => { if (count) balance(); };
   for (const key of ['requests', 'in-rate', 'out-rate']) input(key).oninput = prices;
-  for (const [key, area, status] of [['copy', output, 'copy-status'], ['part-copy', part, 'part-status']] as const) {
+  for (const [key, area] of [['copy', output], ['part-copy', part]] as const) {
     q(key).onclick = async () => {
-      const ok = await copyText(area.value);
+      const ok = await copyWithNotice(q(key), area.value, t.copied, t.manual);
       if (!ok) { area.focus(); area.select(); }
-      put(status, ok ? t.copied : t.manual);
     };
   }
   q('upm').onclick = async()=>{
@@ -226,7 +225,6 @@ export function initOptimizer() {
     q('parts').hidden = false;
     part.value = item.text;
     put('part-label', t.part + ' ' + (index + 1) + ' / ' + chunks.length + ' · ' + fmt(item.tokens) + ' token');
-    put('part-status', '');
     q<HTMLButtonElement>('prev').disabled = index === 0;
     q<HTMLButtonElement>('next').disabled = index === chunks.length - 1;
   }

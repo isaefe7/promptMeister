@@ -13,6 +13,15 @@ const learn: typeof learnTr = {
     body: 'This preview covers the four foundational packages of AI literacy. Work through them in order and test your understanding with the before-and-after comparison and short exercise at the end of each package.',
   },
   list: {
+    intro: 'Start with the first package or choose a step to explore.',
+    targets: 'Goals and techniques',
+    about: 'About this learning path',
+    summaries: {
+      'yz-nasil-yanit-uretir': 'Learn why AI can invent facts and practice grounding an answer in a source.',
+      'prompt-anatomisi': 'Combine six elements, including role, context and task, to write a reusable prompt.',
+      'ornekle-yonlendirme-ve-cikti-kontrolu': 'Show the format you want with examples and get the answer as a table or JSON.',
+      'akil-yurutme-degerlendirme-ve-guvenlik': 'Break a task into steps, evaluate the result against criteria and spot instructions hidden in text.',
+    },
     heading: 'Learning path',
     packageNumber: (order: string) => `Package ${order}`,
     objectivesLabel: 'In this package',

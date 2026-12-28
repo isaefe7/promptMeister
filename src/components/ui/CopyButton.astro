@@ -42,11 +42,8 @@ const iconSize = size === 'sm' ? 15 : 17;
     data-failed-label={failedLabel}
   >
     <span class="copy__icon copy__icon--idle"><Icon name="copy" size={iconSize} /></span>
-    <span class="copy__icon copy__icon--done"><Icon name="check" size={iconSize} /></span>
     <span class="copy__label" data-copy-label>{label}</span>
   </button>
-  <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
-  <span class="copy__error" data-copy-error hidden>{failedLabel}</span>
 </span>
 
 <style>
@@ -61,36 +58,11 @@ const iconSize = size === 'sm' ? 15 : 17;
     display: none;
   }
 
-  .copy__button[data-state='copied'] {
-    border-color: var(--color-success);
-    color: var(--color-success);
-  }
-
-  .copy__error {
-    flex-basis: 100%;
-    font-size: var(--step--1);
-    font-weight: 600;
-    color: var(--color-error);
-  }
-
-  .copy__icon {
-    display: inline-flex;
-  }
-
-  .copy__icon--done,
-  .copy__button[data-state='copied'] .copy__icon--idle {
-    display: none;
-  }
-
-  .copy__button[data-state='copied'] .copy__icon--done {
-    display: inline-flex;
-  }
+  .copy__icon { display: inline-flex; }
 </style>
 
 <script>
-  import { copyText } from '../../scripts/clipboard';
-
-  const RESET_DELAY_MS = 2000;
+  import { copyWithNotice } from '../../scripts/clipboard';
 
   function resolveText(button: HTMLButtonElement): string {
     const fixed = button.dataset.copyText;
@@ -100,43 +72,9 @@ const iconSize = size === 'sm' ? 15 : 17;
     return document.querySelector(selector)?.textContent ?? '';
   }
 
-  function announce(button: HTMLButtonElement, message: string) {
-    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
-    if (!status) return;
-    status.textContent = '';
-    window.setTimeout(() => {
-      status.textContent = message;
-    }, 50);
-  }
-
-  function bind(button: HTMLButtonElement) {
-    if (button.dataset.copyBound === 'true') return;
-    button.dataset.copyBound = 'true';
-    let timer: number | undefined;
-    const label = button.querySelector<HTMLElement>('[data-copy-label]');
-    const error = button.parentElement?.querySelector<HTMLElement>('[data-copy-error]');
-
-    const restore = () => {
-      delete button.dataset.state;
-      if (label) label.textContent = button.dataset.label ?? '';
-    };
-
-    button.addEventListener('click', async () => {
-      if (error) error.hidden = true;
-      const copied = await copyText(resolveText(button));
-      window.clearTimeout(timer);
-      if (copied) {
-        button.dataset.state = 'copied';
-        if (label) label.textContent = button.dataset.copiedLabel ?? '';
-        announce(button, button.dataset.copiedLabel ?? '');
-        timer = window.setTimeout(restore, RESET_DELAY_MS);
-      } else {
-        restore();
-        if (error) error.hidden = false;
-        announce(button, button.dataset.failedLabel ?? '');
-      }
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button => {
+    button.addEventListener('click', () => {
+      void copyWithNotice(button, resolveText(button), button.dataset.copiedLabel, button.dataset.failedLabel);
     });
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(bind);
+  });
 </script>

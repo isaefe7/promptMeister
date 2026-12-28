@@ -16,6 +16,14 @@ import {
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
 const f = t.contact.form;
+const topics = t.contact.topics;
+const icons = {
+  genel: 'chat',
+  'prompt-onerisi': 'spark',
+  'is-birligi': 'user',
+  'hata-bildirimi': 'alert',
+  'basin-ve-medya': 'file',
+} as const;
 const email = t.common.site.email;
 const min = formatNumber(MESSAGE_MIN_LENGTH, locale);
 const max = formatNumber(MESSAGE_MAX_LENGTH, locale);
@@ -39,7 +47,6 @@ const TOPIC = '{topic}';
   data-tpl-subject={f.mail.subject(TOPIC)}
   data-to-label={f.mail.toLabel}
   data-subject-label={f.mail.subjectLabel}
-  data-msg-topic-missing={f.errors.topicMissing}
   data-msg-message-missing={f.errors.messageMissing}
   data-msg-too-short={f.errors.messageTooShort(min)}
   data-tpl-too-long={f.errors.messageTooLong(max, OVER)}
@@ -49,125 +56,194 @@ const TOPIC = '{topic}';
   data-tpl-counter-over-live={f.counterOverLive(OVER)}
   data-result-opened={f.result.opened}
 >
-  {/* Fields have no name attribute: even a native submit (script failed) sends nothing. */}
-  {/* Form and result stay hidden until the script below has run (see setup()). */}
-  <form class="contact-form__form" novalidate data-contact-form hidden>
-    <div
-      class="error-summary"
-      role="alert"
-      tabindex="-1"
-      aria-labelledby="contact-errors-title"
-      data-error-summary
-      hidden
-    >
-      <p class="error-summary__title" id="contact-errors-title">{f.errors.summaryTitle}</p>
-      <ul class="error-summary__list" data-error-list></ul>
+  <fieldset class="topics" hidden>
+    <legend>{topics.heading}</legend>
+    <div class="choices">
+      {CONTACT_TOPICS.map((id, index) => (
+        <label class="choice">
+          <input
+            type="radio"
+            name="contact-topic"
+            value={id}
+            checked={index === 0}
+            class="visually-hidden"
+            data-label={topics.items[id].label}
+            data-description={topics.items[id].description}
+            data-placeholder={topics.items[id].placeholder}
+          />
+          <Icon name={icons[id]} size={18} />
+          {topics.items[id].label}
+        </label>
+      ))}
+    </div>
+    <p class="topic-help" aria-live="polite"></p>
+  </fieldset>
+  <div class="contact-main">
+    {/* Fields have no name attribute: even a native submit (script failed) sends nothing. */}
+    {/* Form and result stay hidden until the script below has run (see setup()). */}
+    <form class="contact-form__form" aria-label={f.heading} novalidate data-contact-form hidden>
+      <div
+        class="error-summary"
+        role="alert"
+        tabindex="-1"
+        aria-labelledby="contact-errors-title"
+        data-error-summary
+        hidden
+      >
+        <p class="error-summary__title" id="contact-errors-title">{f.errors.summaryTitle}</p>
+        <ul class="error-summary__list" data-error-list></ul>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="contact-message">{f.messageLabel}</label>
+        <p class="field__hint" id="contact-message-hint">{f.messageHint(min, max)}</p>
+        <textarea
+          class="input contact-form__message"
+          id="contact-message"
+          rows="8"
+          required
+          aria-describedby="contact-message-hint contact-message-counter"
+          data-control="message"></textarea>
+        <p class="contact-form__counter" id="contact-message-counter" data-counter>{f.counter('0', max)}</p>
+        <p class="visually-hidden" aria-live="polite" data-counter-live></p>
+        <p class="field__error contact-error" id="contact-message-error" data-error="message" hidden>
+          <Icon name="alert" size={16} />
+          <span><span class="visually-hidden">{f.errorPrefix}</span>{' '}<span data-error-text></span></span>
+        </p>
+      </div>
+
+      <details>
+        <summary>{f.addName}</summary>
+        <div class="field">
+          <label class="field__label" for="contact-name">
+            {f.nameLabel}{' '}<span class="contact-form__optional">{f.optional}</span>
+          </label>
+          <p class="field__hint" id="contact-name-hint">{f.nameHint}</p>
+          <input
+            class="input"
+            id="contact-name"
+            type="text"
+            autocomplete="name"
+            maxlength="100"
+            aria-describedby="contact-name-hint"
+            data-control="name"
+          />
+        </div>
+      </details>
+
+      <div class="contact-form__actions">
+        <Button type="submit" variant="primary" icon="mail">{f.submit}</Button>
+      </div>
+    </form>
+
+    <div class="contact-result" data-result hidden>
+      <p class="contact-result__status" role="status" data-result-status></p>
+      <div class="contact-result__fallback" data-result-fallback hidden>
+        <p class="contact-result__title">{f.result.fallbackTitle}</p>
+        <ul class="contact-result__options">
+          <li>
+            <span>{f.result.addressOption}</span>
+            <a class="contact-result__email" href={`mailto:${email}`}>{email}</a>
+          </li>
+          <li>
+            <span>{f.result.copyOption}</span>
+            <span data-result-copy>
+              <CopyButton
+                text=""
+                label={f.result.copyLabel}
+                copiedLabel={f.result.copiedLabel}
+                failedLabel={t.common.actions.copyFailed}
+                size="md"
+              />
+            </span>
+          </li>
+        </ul>
+      </div>
     </div>
 
-    <div class="field">
-      <label class="field__label" for="contact-topic">{f.topicLabel}</label>
-      <select class="input" id="contact-topic" required data-control="topic">
-        {
-          CONTACT_TOPICS.map((id, index) => (
-            <option value={id} selected={index === 0}>
-              {t.contact.topics.items[id].label}
-            </option>
-          ))
-        }
-      </select>
-      <p class="field__error contact-error" id="contact-topic-error" data-error="topic" hidden>
-        <Icon name="alert" size={16} />
-        <span><span class="visually-hidden">{f.errorPrefix}</span>{' '}<span data-error-text></span></span>
-      </p>
-    </div>
+    <p class="contact-form__nojs" data-contact-nojs>{f.noScript}</p>
 
-    <div class="field">
-      <label class="field__label" for="contact-name">
-        {f.nameLabel}{' '}<span class="contact-form__optional">{f.optional}</span>
-      </label>
-      <p class="field__hint" id="contact-name-hint">{f.nameHint}</p>
-      <input
-        class="input"
-        id="contact-name"
-        type="text"
-        autocomplete="name"
-        maxlength="100"
-        aria-describedby="contact-name-hint"
-        data-control="name"
-      />
-    </div>
-
-    <div class="field">
-      <label class="field__label" for="contact-message">{f.messageLabel}</label>
-      <p class="field__hint" id="contact-message-hint">{f.messageHint(min, max)}</p>
-      <textarea
-        class="input contact-form__message"
-        id="contact-message"
-        rows="8"
-        required
-        aria-describedby="contact-message-hint contact-message-counter"
-        data-control="message"></textarea>
-      <p class="contact-form__counter" id="contact-message-counter" data-counter>{f.counter('0', max)}</p>
-      <p class="visually-hidden" aria-live="polite" data-counter-live></p>
-      <p class="field__error contact-error" id="contact-message-error" data-error="message" hidden>
-        <Icon name="alert" size={16} />
-        <span><span class="visually-hidden">{f.errorPrefix}</span>{' '}<span data-error-text></span></span>
-      </p>
-    </div>
-
-    <div class="contact-form__actions">
-      <Button type="submit" variant="primary" icon="mail">{f.submit}</Button>
-    </div>
-  </form>
-
-  <div class="contact-result" data-result hidden>
-    <p class="contact-result__status" role="status" data-result-status></p>
-    <div class="contact-result__fallback" data-result-fallback hidden>
-      <p class="contact-result__title">{f.result.fallbackTitle}</p>
-      <ul class="contact-result__options">
-        <li>
-          <span>{f.result.addressOption}</span>
-          <a class="contact-result__email" href={`mailto:${email}`}>{email}</a>
-        </li>
-        <li>
-          <span>{f.result.copyOption}</span>
-          <span data-result-copy>
-            <CopyButton
-              text=""
-              label={f.result.copyLabel}
-              copiedLabel={f.result.copiedLabel}
-              failedLabel={t.common.actions.copyFailed}
-              size="md"
-            />
-          </span>
-        </li>
-      </ul>
+    <div class="contact-form__note">
+      <Callout>
+        <p>{f.note.before}<a href={pathTo('privacy', locale)}>{f.note.link}</a>{f.note.after}</p>
+      </Callout>
     </div>
   </div>
-
-  <p class="contact-form__nojs" data-contact-nojs>{f.noScript}</p>
-
-  <div class="contact-form__note">
-    <Callout>
-      <p>{f.note.before}<a href={pathTo('privacy', locale)}>{f.note.link}</a>{f.note.after}</p>
-    </Callout>
-  </div>
+  <slot />
 </div>
 
 <style>
   .contact-form {
-    min-width: 0;
-    max-width: 42rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
   }
 
-  .contact-form > * + * {
-    margin-block-start: var(--space-m);
+  .contact-form > *, .topics {
+    min-width: 0;
+  }
+
+  .topics {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .topics legend {
+    font-size: 1.3125rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    padding: 0;
+    margin-bottom: 0.875rem;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4375rem;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    cursor: pointer;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule-strong);
+    padding: 0.5625rem 0.8125rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 550;
+  }
+
+  .choice:has(:checked) {
+    background: var(--color-button-bg);
+    border-color: var(--color-button-border);
+    color: var(--color-button-text);
+  }
+
+  .choice:hover {
+    border-color: var(--color-accent-line);
+  }
+
+  .choice:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .topic-help {
+    margin-top: 0.875rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-soft);
   }
 
   .contact-form__form {
     display: grid;
-    gap: var(--space-m);
-    padding: clamp(1.375rem, 4vw, 2rem);
+    gap: 1rem;
+    padding: 1.125rem;
     border-radius: var(--radius-panel);
     border: var(--border-width) solid var(--color-rule);
     background-color: var(--color-surface);
@@ -178,11 +254,70 @@ const TOPIC = '{topic}';
     min-width: 0;
   }
 
-  /*
-   * Without a working script the form cannot build the draft, so only the e-mail route is offered.
-   * The form starts hidden and setup() reveals it; it does not rely on html.js, which is set
-   * even when this module fails to load.
-   */
+  .contact-form__message {
+    height: 7.8125rem;
+    min-height: 6.25rem;
+  }
+
+  .contact-form__actions :global(.btn) {
+    width: 100%;
+  }
+
+  #contact-message-hint {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  details summary {
+    color: var(--color-link);
+    font-size: 0.875rem;
+    font-weight: 550;
+    cursor: pointer;
+    padding-block: 0.25rem;
+  }
+
+  details .field, .contact-form__note {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 56.25rem) {
+    .contact-form {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 1.125rem 2.75rem;
+    }
+
+    .contact-main {
+      grid-column: 2;
+      grid-row: 1 / 4;
+    }
+
+    .choices {
+      display: grid;
+      gap: 0.5625rem;
+    }
+
+    .choice {
+      padding: 0.9375rem 1.125rem;
+      border-radius: 0.9375rem;
+      font-size: 1rem;
+      gap: 0.75rem;
+    }
+
+    .choice:has(:checked)::after {
+      content: '✓';
+      margin-left: auto;
+    }
+
+    .contact-form__form {
+      gap: 1.25rem;
+      padding: 1.625rem;
+    }
+
+    .contact-form__message {
+      height: 12.375rem;
+    }
+  }
+
 
   .contact-form__optional {
     font-weight: 400;
@@ -306,22 +441,6 @@ const TOPIC = '{topic}';
 <script>
   import { buildMailtoUrl } from '../../lib/mailto';
 
-  type FieldKey = 'topic' | 'message';
-  type Control = HTMLSelectElement | HTMLTextAreaElement;
-
-  interface Field {
-    key: FieldKey;
-    control: Control;
-    error: HTMLElement;
-    errorText: HTMLElement;
-    validate: () => string;
-  }
-
-  interface FieldError {
-    field: Field;
-    text: string;
-  }
-
   /** Replaces {name} placeholders in a single pass, so inserted values are never re-read. */
   function fill(template: string | undefined, values: Record<string, string>): string {
     return (template ?? '').replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
@@ -340,26 +459,12 @@ const TOPIC = '{topic}';
     else control.removeAttribute('aria-describedby');
   }
 
-  function setFieldError(field: Field, text: string) {
-    const invalid = text !== '';
-    field.errorText.textContent = text;
-    field.error.hidden = !invalid;
-    // The error joins the description only while it is shown, so an empty error is never read out.
-    toggleDescribedBy(field.control, field.error.id, invalid);
-    if (invalid) field.control.setAttribute('aria-invalid', 'true');
-    else field.control.removeAttribute('aria-invalid');
-  }
-
-  function focusField(field: Field) {
-    // Bring the label into view too; CSS scroll-behavior and scroll-padding apply.
-    const wrapper = field.control.closest<HTMLElement>('.field') ?? field.control;
-    wrapper.scrollIntoView({ block: 'start' });
-    field.control.focus({ preventScroll: true });
-  }
-
   function setup(root: HTMLElement) {
     const form = root.querySelector<HTMLFormElement>('[data-contact-form]');
-    const topic = root.querySelector<HTMLSelectElement>('[data-control="topic"]');
+    const picker = root.querySelector<HTMLFieldSetElement>('.topics');
+    const help = root.querySelector<HTMLElement>('.topic-help');
+    const error = root.querySelector<HTMLElement>('[data-error="message"]');
+    const errorText = error?.querySelector<HTMLElement>('[data-error-text]');
     const name = root.querySelector<HTMLInputElement>('[data-control="name"]');
     const message = root.querySelector<HTMLTextAreaElement>('[data-control="message"]');
     const summary = root.querySelector<HTMLElement>('[data-error-summary]');
@@ -372,7 +477,7 @@ const TOPIC = '{topic}';
     const copyButton = root.querySelector<HTMLButtonElement>('[data-result-copy] [data-copy]');
     if (
       !form ||
-      !topic ||
+      !picker || !help || !error || !errorText ||
       !name ||
       !message ||
       !summary ||
@@ -393,14 +498,19 @@ const TOPIC = '{topic}';
     const near = Number(data.near);
     const numberFormat = new Intl.NumberFormat(data.intlLocale);
     const format = (value: number) => numberFormat.format(value);
-    const topicValues = Array.from(topic.options, (option) => option.value);
+    const topics = Array.from(picker.querySelectorAll<HTMLInputElement>('input[type=radio]'));
+    const first = topics[0];
+    if (!first) return;
+    const requested = new URLSearchParams(window.location.search).get(data.topicParam ?? '');
+    const initial = topics.find(({ value }) => value === requested);
+    if (initial) initial.checked = true;
 
-    // Optional preselection from the URL, e.g. ?konu=prompt-onerisi. Unknown values are ignored.
-    const requestedTopic = new URLSearchParams(window.location.search).get(data.topicParam ?? '');
-    if (requestedTopic && topicValues.includes(requestedTopic)) topic.value = requestedTopic;
-
-    const validateTopic = (): string =>
-      topic.value !== '' && topicValues.includes(topic.value) ? '' : (data.msgTopicMissing ?? '');
+    const selected = () => topics.find((input) => input.checked) ?? first;
+    const updateTopic = () => {
+      const { description, placeholder } = selected().dataset;
+      help.textContent = description ?? '';
+      message.placeholder = placeholder ?? '';
+    };
 
     const validateMessage = (): string => {
       const value = message.value;
@@ -412,44 +522,32 @@ const TOPIC = '{topic}';
       return '';
     };
 
-    const fields: Field[] = [];
-    const addField = (key: FieldKey, control: Control, validate: () => string) => {
-      const error = root.querySelector<HTMLElement>(`[data-error="${key}"]`);
-      const errorText = error?.querySelector<HTMLElement>('[data-error-text]');
-      if (error && errorText) fields.push({ key, control, error, errorText, validate });
-    };
-    addField('topic', topic, validateTopic);
-    addField('message', message, validateMessage);
-
-    const renderSummary = (errors: FieldError[]) => {
-      const items = errors.map(({ field, text }) => {
-        const item = document.createElement('li');
-        item.dataset.for = field.key;
-        const link = document.createElement('a');
-        link.setAttribute('href', `#${field.control.id}`);
-        link.textContent = text;
-        link.addEventListener('click', (event) => {
-          event.preventDefault();
-          focusField(field);
-        });
-        item.append(link);
-        return item;
-      });
-      summaryList.replaceChildren(...items);
-      summary.hidden = items.length === 0;
+    const focusMessage = () => {
+      message.closest('.field')?.scrollIntoView({ block: 'start' });
+      message.focus({ preventScroll: true });
     };
 
-    /** After the first submit: drops fixed fields from the summary and keeps the others current. */
-    const syncSummary = (field: Field, text: string) => {
-      const item = summaryList.querySelector<HTMLElement>(`[data-for="${field.key}"]`);
-      if (!item) return;
-      if (text === '') {
-        item.remove();
-      } else {
-        const link = item.querySelector('a');
-        if (link && link.textContent !== text) link.textContent = text;
+    const showError = (text: string) => {
+      errorText.textContent = text;
+      error.hidden = !text;
+      toggleDescribedBy(message, error.id, !!text);
+      summary.hidden = !text;
+      summaryList.replaceChildren();
+      if (!text) {
+        message.removeAttribute('aria-invalid');
+        return;
       }
-      if (summaryList.children.length === 0) summary.hidden = true;
+      message.setAttribute('aria-invalid', 'true');
+      const link = document.createElement('a');
+      link.href = '#' + message.id;
+      link.textContent = text;
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        focusMessage();
+      });
+      const item = document.createElement('li');
+      item.append(link);
+      summaryList.append(item);
     };
 
     let liveTimer: number | undefined;
@@ -501,27 +599,12 @@ const TOPIC = '{topic}';
 
     let submitted = false;
 
-    for (const field of fields) {
-      const revalidate = () => {
-        if (!submitted) return;
-        const text = field.validate();
-        setFieldError(field, text);
-        syncSummary(field, text);
-      };
-      field.control.addEventListener('blur', revalidate);
-      if (field.control instanceof HTMLSelectElement) {
-        field.control.addEventListener('change', revalidate);
-      } else {
-        // While typing, an error is only cleared once the field is valid; new errors wait for blur or submit.
-        field.control.addEventListener('input', () => {
-          if (!submitted || field.control.getAttribute('aria-invalid') !== 'true') return;
-          if (field.validate() === '') {
-            setFieldError(field, '');
-            syncSummary(field, '');
-          }
-        });
-      }
-    }
+    message.addEventListener('blur', () => {
+      if (submitted) showError(validateMessage());
+    });
+    message.addEventListener('input', () => {
+      if (!error.hidden && !validateMessage()) showError('');
+    });
 
     message.addEventListener('input', updateCounter);
 
@@ -529,6 +612,10 @@ const TOPIC = '{topic}';
     const onEdit = () => {
       if (result.dataset.state === 'shown') hideResult();
     };
+    picker.addEventListener('change', () => {
+      updateTopic();
+      onEdit();
+    });
     form.addEventListener('input', onEdit);
     form.addEventListener('change', onEdit);
 
@@ -536,24 +623,15 @@ const TOPIC = '{topic}';
       event.preventDefault();
       submitted = true;
 
-      const errors: FieldError[] = [];
-      for (const field of fields) {
-        const text = field.validate();
-        setFieldError(field, text);
-        if (text !== '') errors.push({ field, text });
-      }
-
-      if (errors.length > 0) {
+      const problem = validateMessage();
+      showError(problem);
+      if (problem) {
         hideResult();
-        renderSummary(errors);
-        // The summary (role="alert") announces every error; focus goes to the first invalid field.
-        const first = errors[0];
-        if (first) focusField(first.field);
+        focusMessage();
         return;
       }
 
-      renderSummary([]);
-      const topicLabel = topic.selectedOptions[0]?.textContent?.trim() || topic.value;
+      const topicLabel = selected().dataset.label ?? '';
       const subject = fill(data.tplSubject, { topic: topicLabel });
       const text = message.value.trim();
       const senderName = name.value.trim();
@@ -569,6 +647,8 @@ const TOPIC = '{topic}';
     updateCounter();
 
     // Everything is wired up: show the form instead of the no-script note.
+    updateTopic();
+    picker.hidden = false;
     form.hidden = false;
     result.hidden = false;
     const noScript = root.querySelector<HTMLElement>('[data-contact-nojs]');

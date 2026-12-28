@@ -173,12 +173,14 @@ const panelId = 'language-panel';
 
   const root = document.querySelector<HTMLElement>('[data-lang-switcher]');
   const toggle = root?.querySelector<HTMLButtonElement>('[data-lang-toggle]');
+  const panel = root?.querySelector<HTMLElement>('[data-lang-panel]');
 
-  if (root && toggle) {
+  if (root && toggle && panel) {
     const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
     const setOpen = (open: boolean) => {
       if (open === isOpen()) return;
       toggle.setAttribute('aria-expanded', String(open));
+      panel.inert = !open;
       root.toggleAttribute('data-open', open);
       if (open) document.dispatchEvent(new CustomEvent(DISCLOSURE_EVENT, { detail: NAME }));
     };

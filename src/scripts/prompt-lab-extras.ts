@@ -1,3 +1,5 @@
+import { copyWithNotice } from './clipboard';
+import { enhanceFields } from './text-fields';
 /**
  * SyntaPrompt add-ons of the Prompt Laboratuvarı (src/components/lab/LabPaste.astro, LabExtras.astro).
  * The Lab form itself stays in src/scripts/prompt-lab.ts; this script only listens to its `lab:render` event
@@ -154,6 +156,7 @@ function setup(lab: HTMLElement, box: HTMLElement) {
         return wrap;
       }),
     );
+    enhanceFields(container);
   }
 
   function currentInputs(): Record<string, string> | undefined {
@@ -305,15 +308,12 @@ function setup(lab: HTMLElement, box: HTMLElement) {
   retryBudget.addEventListener('click', () => void renderBudget());
   q('.lab-x-fields--budget').addEventListener('input', () => void renderBudget());
 
-  const copyStatus = q('[data-lab-x-copy-status]');
+  const copyButton = q<HTMLElement>('[data-lab-x-copy]');
   const outputText = () => (compiled ? (view === 'text' ? compiled.text : JSON.stringify(compiled.messages, null, 2)) : '');
   const baseName = () => toDownloadFilename(draft?.title ?? '').replace(/\.md$/, '');
-  q('[data-lab-x-copy]').addEventListener('click', async () => {
+  copyButton.addEventListener('click', async () => {
     if (!compiled) return;
-    try {
-      await navigator.clipboard.writeText(outputText());
-      copyStatus.textContent = x.adapt.copied;
-    } catch {
+    if (!await copyWithNotice(copyButton, outputText(), x.adapt.copied)) {
       const range = document.createRange();
       range.selectNodeContents(outputEl);
       window.getSelection()?.removeAllRanges();
@@ -712,7 +712,7 @@ function setup(lab: HTMLElement, box: HTMLElement) {
       changed();
     };
     window.addEventListener('message', receive);
-    opener.postMessage({ type: 'lab:ready', template }, location.origin);
+    opener.postMessage({ type: 'lab:ready', template, panel: 'adapt' }, location.origin);
   }
 
   // ?community=<id>[&version=<n>] (from the Community page): load that approved share, or one of its versions.
@@ -726,7 +726,11 @@ function setup(lab: HTMLElement, box: HTMLElement) {
         lab.dispatchEvent(new Event('lab:new'));
         if (profiles.some((pr) => pr.id === shared.target)) targetEl.value = shared.target;
         loadDraft({ ...shared.draft, title: shared.draft.title || shared.title });
-        lab.dispatchEvent(new CustomEvent<string>('lab:show-panel', { detail: 'build' }));
+        if (location.hash === '#arena') {
+          lab.dispatchEvent(new Event('arena:community'));
+        } else {
+          lab.dispatchEvent(new CustomEvent<string>('lab:show-panel', { detail: 'build' }));
+        }
       })
       .catch(() => undefined);
   }

@@ -2,11 +2,11 @@
 import Badge from '../components/ui/Badge.astro';
 import Button from '../components/ui/Button.astro';
 import Callout from '../components/ui/Callout.astro';
-import PageHeader from '../components/ui/PageHeader.astro';
+import Icon from '../components/ui/Icon.astro';
 import Section from '../components/ui/Section.astro';
 import { getDictionary, getLocale, lessonPath } from '../i18n';
 import { formatNumber } from '../lib/format';
-import { getLessons, lessonSlug } from '../lib/lessons';
+import { getLessons, lessonSlug, lessonTranslationKey } from '../lib/lessons';
 
 const locale = getLocale(Astro);
 const t = getDictionary(locale);
@@ -15,68 +15,92 @@ const taxonomy = t.common.taxonomy;
 const lessons = await getLessons(locale);
 ---
 
-<PageHeader title={l.title} lead={l.lead}>
-  <p><Badge status="preview" /></p>
-</PageHeader>
+<header class="learn-header container">
+  <h1>{l.title}</h1>
+  <Badge status="preview" />
+  <p>{l.list.intro}</p>
+</header>
 
-<Section labelledBy="learn-path-heading">
-  <div class="learn-page">
-    <Callout title={l.notice.title}>
-      <p>{l.notice.body}</p>
-    </Callout>
+<section class="learn-page container" aria-labelledby="learn-path-heading">
+  <h2 id="learn-path-heading">{l.list.heading}</h2>
+  <ol class="package-list" data-learning-path>
+    {lessons.map((entry) => {
+      const { order, title, level, objectives, techniques } = entry.data;
+      const href = lessonPath(locale, lessonSlug(entry));
+      const number = formatNumber(order, locale);
+      const panelId = `package-${order}`;
+      const summaries: Record<string, string> = l.list.summaries;
+      return (
+        <li class="step">
+          <h3 class="step-heading" hidden>
+            <button class="pick" type="button" aria-controls={panelId} aria-expanded="false">
+              <span class="number" aria-hidden="true">{number.padStart(2, '0')}</span>
+              <span>
+                <span class="visually-hidden">{l.list.packageNumber(number)}. </span>
+                <span class="level">{taxonomy.levels[level].label}</span>
+                {title}
+              </span>
+              <Icon name="chevron-down" size={18} />
+            </button>
+          </h3>
+          <div class="package-card card-lift" id={panelId}>
+            <h3 class="package-title"><a href={href}>{title}</a></h3>
+            <p>{summaries[lessonTranslationKey(entry)] ?? entry.data.summary}</p>
+            <details>
+              <summary>{l.list.targets}</summary>
+              <ul class="objectives">
+                {objectives.map((objective) => <li>{objective}</li>)}
+              </ul>
+              <ul class="package-tags" aria-label={l.list.techniquesLabel}>
+                {techniques.map((id) => <li class="package-tag">{taxonomy.techniques[id].label}</li>)}
+              </ul>
+            </details>
+            <Button href={href} class="package-action" icon="arrow-right" iconPosition="end">
+              {l.list.openCta}
+            </Button>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+  <details class="path-info">
+    <summary>{l.list.about}</summary>
+    <p>{l.lead}</p>
+    <Callout title={l.notice.title}><p>{l.notice.body}</p></Callout>
+  </details>
+</section>
 
-    <h2 class="learn-heading" id="learn-path-heading">{l.list.heading}</h2>
+<script>
+  const path = document.querySelector<HTMLElement>('[data-learning-path]');
+  if (path) {
+    const steps = Array.from(path.querySelectorAll<HTMLElement>('.step'), (step) => ({
+      heading: step.querySelector<HTMLElement>('.step-heading')!,
+      button: step.querySelector<HTMLButtonElement>('.pick')!,
+      panel: step.querySelector<HTMLElement>('.package-card')!,
+    }));
 
-    <ol class="package-list">
-      {
-        lessons.map((entry) => {
-          const slug = lessonSlug(entry);
-          const href = lessonPath(locale, slug);
-          const orderText = formatNumber(entry.data.order, locale);
-          return (
-            <li class="package-card">
-              <div class="package-card__meta">
-                <span class="package-chip package-chip--number">{l.list.packageNumber(orderText)}</span>
-                <span class="package-chip package-chip--level">
-                  <span class="visually-hidden">{taxonomy.levelHeading}: </span>
-                  {taxonomy.levels[entry.data.level].label}
-                </span>
-              </div>
+    function show(index: number) {
+      steps.forEach(({ button, panel }, i) => {
+        panel.hidden = i !== index;
+        button.setAttribute('aria-expanded', String(i === index));
+        button.setAttribute('aria-disabled', String(i === index));
+      });
+    }
 
-              <h3 class="package-card__title">
-                <a href={href}>{entry.data.title}</a>
-              </h3>
+    steps.forEach(({ heading, button, panel }, i) => {
+      heading.hidden = false;
+      panel.style.gridRowEnd = `span ${steps.length}`;
+      button.addEventListener('click', () => {
+        if (!panel.hidden) return;
+        show(i);
+        if (button.getBoundingClientRect().top < 80) button.scrollIntoView({ block: 'center' });
+      });
+    });
+    show(0);
+    path.classList.add('interactive');
+  }
+</script>
 
-              <p class="package-card__summary">{entry.data.summary}</p>
-
-              <div class="package-card__objectives">
-                <p class="package-card__label">{l.list.objectivesLabel}</p>
-                <ul>
-                  {entry.data.objectives.map((objective) => (
-                    <li>{objective}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div class="package-card__footer">
-                <ul class="package-tags" aria-label={l.list.techniquesLabel}>
-                  {entry.data.techniques.map((id) => (
-                    <li class="package-tag">{taxonomy.techniques[id].label}</li>
-                  ))}
-                </ul>
-                <p class="package-card__action">
-                  <Button href={href} variant="primary" icon="arrow-right" iconPosition="end">
-                    {l.list.openCta}
-                  </Button>
-                </p>
-              </div>
-            </li>
-          );
-        })
-      }
-    </ol>
-  </div>
-</Section>
 
 <Section tone="surface" labelledBy="learn-howto-heading">
   <div class="learn-howto">
@@ -96,135 +120,211 @@ const lessons = await getLessons(locale);
 </Section>
 
 <style>
+  .learn-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    padding-block: 1.5rem 1.125rem;
+  }
+
+  .learn-header h1 {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    letter-spacing: -0.045em;
+  }
+
+  .learn-header p {
+    flex-basis: 100%;
+    color: var(--color-ink-soft);
+  }
+
   .learn-page {
     display: grid;
-    gap: var(--space-l);
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 1.5rem 2rem;
   }
 
-  .learn-page > * {
-    min-width: 0;
-  }
-
-  .learn-heading {
-    margin-block-start: var(--space-xs);
+  .learn-page h2 {
+    font-size: 1.25rem;
   }
 
   .package-list {
-    display: grid;
-    gap: var(--space-l);
     list-style: none;
-    padding: 0;
-  }
-
-  .package-card {
-    display: grid;
-    gap: var(--space-m);
-    padding: clamp(1.375rem, 3.5vw, 2.25rem);
-    border: var(--border-width) solid var(--color-rule);
+    padding: 0.375rem 1rem;
     border-radius: var(--radius-panel);
-    background-color: var(--color-surface);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-rule);
     box-shadow: var(--shadow-card);
-    transition:
-      border-color var(--duration-base) var(--ease-out),
-      box-shadow var(--duration-base) var(--ease-out);
   }
 
-  .package-card:hover {
-    border-color: var(--color-rule-strong);
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  .package-card > * {
+  .step {
+    position: relative;
     min-width: 0;
   }
 
-  .package-card__meta {
-    display: flex;
-    flex-wrap: wrap;
+  .interactive .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 1.0625rem;
+    top: 2.625rem;
+    bottom: -2.125rem;
+    width: 2px;
+    background: var(--color-rule);
+    pointer-events: none;
+  }
+
+  .pick {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 1.125rem;
+    gap: 0.75rem;
+    width: 100%;
+    text-align: left;
     align-items: center;
-    gap: 0.4375rem;
-  }
-
-  .package-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.1875rem 0.6875rem;
-    border: var(--border-width) solid transparent;
-    border-radius: var(--radius-pill);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
-  .package-chip--number {
-    background-color: var(--color-code-bg);
-    border-color: var(--color-rule-strong);
+    padding: 0.875rem 0;
     color: var(--color-ink);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 610;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
   }
 
-  .package-chip--level {
-    background-color: var(--color-accent-soft);
-    border-color: color-mix(in srgb, var(--color-accent-line) 28%, transparent);
-    color: var(--color-on-accent-soft);
+  .number {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    height: 2.25rem;
+    background: var(--color-page);
+    border: 1px solid var(--color-rule);
+    font-size: 0.875rem;
   }
 
-  .package-card__title {
-    font-size: var(--step-3);
-    letter-spacing: -0.025em;
-    max-width: var(--measure);
+  .pick[aria-expanded='true'] .number {
+    color: var(--color-button-text);
+    background: var(--color-button-bg);
   }
 
-  .package-card__title a {
-    color: var(--color-ink);
-    text-decoration: none;
+  .level {
+    display: block;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+    font-size: 0.75rem;
+    margin-bottom: 0.25rem;
   }
 
-  .package-card__title a:hover {
+  .pick[aria-expanded='true'], .pick:hover, summary {
     color: var(--color-link);
   }
 
-  .package-card__summary {
-    max-width: var(--measure);
-    font-size: var(--step-0);
-    color: var(--color-ink-soft);
+  .pick[aria-expanded='true'] {
+    cursor: default;
   }
 
-  .package-card__objectives {
-    display: grid;
-    gap: var(--space-2xs);
-    max-width: var(--measure);
-    padding: var(--space-s) var(--space-m);
-    border-radius: var(--radius-control);
-    border: var(--border-width) solid var(--color-rule);
-    background-color: var(--color-page);
-    font-size: var(--step--1);
+  .pick[aria-expanded='true'] :global(svg) {
+    transform: rotate(180deg);
   }
 
-  .package-card__label {
-    font-size: 0.78125rem;
-    font-weight: 650;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--color-ink-soft);
-  }
-
-  .package-card__objectives ul {
-    padding-inline-start: 1.3em;
-  }
-
-  .package-card__objectives li + li {
-    margin-block-start: var(--space-3xs);
-  }
-
-  .package-card__footer {
+  .package-card {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-m);
-    padding-block-start: var(--space-s);
-    border-block-start: var(--border-width) solid var(--color-rule);
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.5rem;
+    padding-block: 1rem;
+    border-radius: var(--radius-panel);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
+
+  .package-card > p {
+    color: var(--color-ink-soft);
+  }
+
+  .package-title {
+    font-size: clamp(1.25rem, 1.7vw, 1.5625rem);
+    line-height: 1.2;
+  }
+
+  .package-title a {
+    color: var(--color-ink);
+  }
+
+  .package-card :global(.package-action) {
+    margin-top: auto;
+    width: 100%;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 550;
+    font-size: 0.875rem;
+    padding-block: 0.375rem;
+  }
+
+  .path-info p, .objectives {
+    margin-block: 0.75rem;
+  }
+
+  .objectives {
+    padding-left: 1.25rem;
+  }
+
+  .objectives li + li {
+    margin-top: 0.5rem;
+  }
+
+  @media (width < 50rem) {
+    .interactive .package-title {
+      display: none;
+    }
+
+    .interactive .package-card {
+      padding: 0 0 1.125rem 3rem;
+    }
+  }
+
+  @media (min-width: 50rem) {
+    .interactive {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+      padding: 1.375rem 1.625rem;
+    }
+
+    .interactive .step {
+      display: contents;
+    }
+
+    .interactive .step::before {
+      display: none;
+    }
+
+    .step-heading {
+      grid-column: 1;
+    }
+
+    .pick {
+      min-height: 5.625rem;
+      font-size: 1.125rem;
+    }
+
+    .level {
+      font-size: 0.875rem;
+    }
+
+    .interactive .package-card {
+      grid-column: 2;
+      grid-row-start: 1;
+      background: var(--color-page);
+      padding: 1.625rem;
+      gap: 1rem;
+      font-size: 1rem;
+    }
+  }
+
 
   .package-tags {
     display: flex;
@@ -243,10 +343,6 @@ const lessons = await getLessons(locale);
     font-size: 0.78125rem;
     font-weight: 550;
     line-height: 1.4;
-  }
-
-  .package-card__action {
-    flex: none;
   }
 
   .learn-howto {

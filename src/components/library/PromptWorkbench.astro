@@ -124,6 +124,7 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
         <Button href={labUrl} variant="primary" size="sm" icon="arrow-right" iconPosition="end">
           {w.openInLab}
         </Button>
+        <button type="button" class="btn btn--secondary btn--sm" data-arena-transfer>{w.openInArena}</button>
       </p>
       <p role="status" data-transfer-error hidden>{w.transferError}</p>
     </div>
@@ -309,16 +310,12 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
     const inputs = Array.from(
       form?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-var-input]') ?? [],
     );
-    if (!form) {
-      updateCount();
-      return;
-    }
-
-    transfer?.addEventListener('click', () => {
+    const openLab = (panel: 'arena' | 'adapt') => {
       const url = new URL(root.querySelector<HTMLAnchorElement>('.workbench__lab a')!.href);
       const error = root.querySelector<HTMLElement>('[data-transfer-error]')!;
       error.hidden = true;
-      url.hash = 'adapt';
+      url.hash = panel;
+      const prompt = text.textContent;
       const fields = Object.fromEntries(inputs.map((el) => [el.dataset.varInput!, el.value]));
       const tab = window.open(url, '_blank');
       if (!tab) {
@@ -332,7 +329,9 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
       const send = (event: MessageEvent) => {
         if (event.origin !== location.origin || event.source !== tab || event.data?.type !== 'lab:ready') return;
         if (event.data.template !== url.searchParams.get('template')) return;
-        tab.postMessage({ type: 'lab:fields', fields }, location.origin);
+        if (event.data.panel !== panel) return;
+        const payload = panel === 'arena' ? { type: 'arena:prompt', prompt } : { type: 'lab:fields', fields };
+        tab.postMessage(payload, location.origin);
         cleanup();
       };
       const timeout = window.setTimeout(() => {
@@ -340,7 +339,13 @@ const labUrl = `${pathTo('lab', locale)}?template=${encodeURIComponent(translati
         error.hidden = false;
       }, 30000);
       window.addEventListener('message', send);
-    });
+    };
+    root.querySelector('[data-arena-transfer]')?.addEventListener('click', () => openLab('arena'));
+    transfer?.addEventListener('click', () => openLab('adapt'));
+    if (!form) {
+      updateCount();
+      return;
+    }
     const sync = () => {
       for (const input of inputs) fill(input.dataset.varInput ?? '', input.value);
       refreshCharCounters(form);

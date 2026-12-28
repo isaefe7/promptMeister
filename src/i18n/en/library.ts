@@ -15,6 +15,8 @@ const library = {
       'Prompts with the "Tested" badge were tested with recorded evidence; the others have not been tested yet. Each test shows its model and version, parameters, date, the prompt sent, every output and the result on the prompt page.',
   },
   filters: {
+    guide: 'Getting started and technique glossary',
+    advanced: 'Technique and sorting',
     formLabel: 'Search and filter prompts',
     search: 'Search',
     searchHint: 'Searches titles, descriptions and tags. Accents and special letters are optional.',
@@ -67,6 +69,7 @@ const library = {
         'Before you copy, check whether any variables are still in curly brackets.',
       transfer: 'Open with my values in a new tab',
       transferError: 'Transfer failed. Allow new tabs and try again.',
+      openInArena: 'Compare in Arena',
       openInLab: 'Open template in Prompt Lab',
     },
     why: {

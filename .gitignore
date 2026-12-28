@@ -18,3 +18,7 @@ Thumbs.db
 
 # Wrangler local state (wrangler dev)
 .wrangler/
+
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
